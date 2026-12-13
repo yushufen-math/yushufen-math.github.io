@@ -165,6 +165,15 @@
     .vis-5 { background: linear-gradient(135deg, #ea580c 0%, #e11d48 58%, #be123c 100%); }
     .vis-6 { background: linear-gradient(135deg, #0f766e 0%, #0d9488 52%, #0284c7 100%); }
     .vis-7 { background: linear-gradient(135deg, #6d28d9 0%, #9333ea 52%, #d97706 100%); }
+    .vis-8 { background: linear-gradient(135deg, #b45309 0%, #d97706 55%, #0284c7 100%); }
+    .vis-9 { background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 55%, #7c3aed 100%); }
+    .vis-10 { background: linear-gradient(135deg, #c2410c 0%, #d97706 55%, #7c3aed 100%); }
+    .vis-11 { background: linear-gradient(135deg, #be123c 0%, #e11d48 55%, #f59e0b 100%); }
+    .vis-12 { background: linear-gradient(135deg, #0369a1 0%, #0284c7 55%, #0d9488 100%); }
+    .vis-13 { background: linear-gradient(135deg, #7e22ce 0%, #9333ea 55%, #db2777 100%); }
+    .vis-14 { background: linear-gradient(135deg, #047857 0%, #059669 55%, #0d9488 100%); }
+    .vis-15 { background: linear-gradient(135deg, #c2410c 0%, #ea580c 55%, #b91c1c 100%); }
+    .vis-16 { background: linear-gradient(135deg, #1e3a8a 0%, #0284c7 52%, #d97706 100%); }
 
     .vis-meta { position: relative; z-index: 2; max-width: 62%; }
     .unit-num {
@@ -216,6 +225,15 @@
     .cta-5 { background: #ea580c; }
     .cta-6 { background: #0d9488; }
     .cta-7 { background: #7c3aed; }
+    .cta-8 { background: #b45309; }
+    .cta-9 { background: #4f46e5; }
+    .cta-10 { background: #d97706; }
+    .cta-11 { background: #e11d48; }
+    .cta-12 { background: #0284c7; }
+    .cta-13 { background: #9333ea; }
+    .cta-14 { background: #059669; }
+    .cta-15 { background: #ea580c; }
+    .cta-16 { background: #1d4ed8; }
 
     .cta-sub {
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -369,18 +387,19 @@
 
   <main class="container">
     <section class="hero">
-      <div class="hero-pill">✦ 數學探究與實作・課堂投影 × 互動模擬 × A4 學習單</div>
+      <div class="hero-pill">✦ 108 課綱全學期 16 單元教材・課堂投影 × 3D 模擬 × A4 學習單</div>
       <h1>摺紙裡的數學世界</h1>
       <p>
-        只靠一張色紙與雙手翻摺，從歐氏幾何、三角函數極值、芳賀定理、古希臘三等分角難題、圓錐曲線，一路延伸至 3D 柏拉圖正多面體！每個單元皆支援 <strong>3D 實體摺紙動畫</strong> 與 <strong>課堂探究學習單</strong>。
+        只靠一張色紙與雙手翻摺，完整涵蓋 <strong>18 週全學期 16 個主題單元</strong>：從歐氏幾何、芳賀定理、三等分角與倍立方、圓錐曲線、柏拉圖五立體，一路延伸至白銀黃金比例、一刀剪定理、太空三浦摺疊、魔術六面翻花、無字畢氏定理、龍形碎形與開爾文十四面體！
       </p>
 
       <div class="filter-bar" role="tablist" aria-label="數學主題篩選">
-        <button data-filter="all" class="filter-btn active">全部單元（7）</button>
-        <button data-filter="euclid" class="filter-btn">歐氏幾何・全等相似</button>
+        <button data-filter="all" class="filter-btn active">全部單元（16）</button>
+        <button data-filter="euclid" class="filter-btn">歐氏幾何・比例與證明</button>
         <button data-filter="trig" class="filter-btn">三角函數・幾何極值</button>
         <button data-filter="curves" class="filter-btn">高次方程・圓錐曲線</button>
-        <button data-filter="solid" class="filter-btn">立體幾何・柏拉圖多面體</button>
+        <button data-filter="solid" class="filter-btn">立體幾何・空間密鋪</button>
+        <button data-filter="modern" class="filter-btn">拓撲碎形・航太摺紙</button>
       </div>
     </section>
 
@@ -673,6 +692,343 @@
           </div>
         </div>
       </article>
+
+      <!-- UNIT 8: Silver & Golden Ratio Origami -->
+      <article class="unit-card" data-cats="euclid trig">
+        <div class="card-visual vis-8">
+          <div class="vis-meta">
+            <span class="unit-num">UNIT 08</span>
+            <h2>A4 白銀比例 √2<br/>與黃金矩形 φ</h2>
+            <div class="vis-sub">正八邊形 × 雙對數螺線</div>
+          </div>
+          <svg class="vis-svg" viewBox="0 0 110 110" aria-hidden="true">
+            <rect x="12" y="24" width="86" height="61" rx="4" fill="rgba(255,255,255,0.16)" stroke="#fff" stroke-width="2" />
+            <line x1="65" y1="24" x2="65" y2="85" stroke="#fde047" stroke-width="1.8" />
+            <line x1="65" y1="57" x2="98" y2="57" stroke="#fde047" stroke-width="1.5" />
+            <path d="M12,85 A53,53 0 0 1 65,32 A33,33 0 0 1 98,65" fill="none" stroke="#fde047" stroke-width="2.2" />
+            <text x="55" y="102" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">1 : √2 · 1 : φ</text>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div>
+            <p class="card-desc">
+              解開 A4 影印紙對折永保相似的 <strong>√2 白銀比例</strong>秘密，並從正方形中 4 步摺出 <strong>φ ≈ 1.618 黃金矩形</strong>與 <strong>22.5° 正八邊形</strong>！內建 A0–A6 縮放、雙螺線比較與 tan 22.5° 實驗室。
+            </p>
+            <div class="tags">
+              <span class="tag">ISO A4 白銀比例 √2</span>
+              <span class="tag">黃金比例 φ</span>
+              <span class="tag">正八邊形面積 82.8%</span>
+              <span class="tag">對數螺線</span>
+              <span class="tag">A4 實作底圖</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="cta-main cta-8" href="https://a0935192828-yushufen.github.io/silver-golden-ratio-origami/">進入單元 08 ➜</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/silver-golden-ratio-origami/simulator.html">🌀 模擬器</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/silver-golden-ratio-origami/worksheet.html">🖨️ 學習單</a>
+            <button type="button" class="cta-sub cta-qr" data-qr-id="unit8" title="顯示單元 08 QR Code">📱 QR</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- UNIT 9: Doubling the Cube (Messer-Beloch) -->
+      <article class="unit-card" data-cats="euclid curves solid">
+        <div class="card-visual vis-9">
+          <div class="vis-meta">
+            <span class="unit-num">UNIT 09</span>
+            <h2>破解倍立方難題<br/>摺出 ∛2</h2>
+            <div class="vis-sub">梅瑟法 × 公理六雙拋物線</div>
+          </div>
+          <svg class="vis-svg" viewBox="0 0 110 110" aria-hidden="true">
+            <rect x="16" y="42" width="34" height="34" fill="rgba(255,255,255,0.2)" stroke="#fff" stroke-width="1.8" />
+            <polyline points="16,42 28,30 62,30 62,64 50,76" fill="none" stroke="#fff" stroke-width="1.8" />
+            <rect x="52" y="34" width="42" height="42" fill="rgba(253,224,71,0.28)" stroke="#fde047" stroke-width="2" />
+            <text x="55" y="100" font-size="11" font-weight="bold" fill="#fde047" text-anchor="middle">V₁ : V₂ = 1 : 2</text>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div>
+            <p class="card-desc">
+              挑戰古希臘尺規三大難題之「阿波羅神殿倍立方」！利用 Peter Messer <strong>三等分對齊＋摺紙公理六</strong>，只折 4 步就精準鎖出 <strong>∛2 ≈ 1.2599</strong>，並附 1:2 精準體積雙立方體展開圖！
+            </p>
+            <div class="tags">
+              <span class="tag">古希臘倍立方難題</span>
+              <span class="tag">摺紙公理六</span>
+              <span class="tag">雙拋物線公切線</span>
+              <span class="tag">三次方程 x³=2</span>
+              <span class="tag">1:2 體積展開圖</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="cta-main cta-9" href="https://a0935192828-yushufen.github.io/doubling-cube-origami/">進入單元 09 ➜</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/doubling-cube-origami/simulator.html">🧊 模擬器</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/doubling-cube-origami/worksheet.html">🖨️ 學習單</a>
+            <button type="button" class="cta-sub cta-qr" data-qr-id="unit9" title="顯示單元 09 QR Code">📱 QR</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- UNIT 10: Pentagon Knot & Lucky Star -->
+      <article class="unit-card" data-cats="euclid trig">
+        <div class="card-visual vis-10">
+          <div class="vis-meta">
+            <span class="unit-num">UNIT 10</span>
+            <h2>紙帶打結變正五邊形<br/>與黃金五芒星</h2>
+            <div class="vis-sub">對光透視 × 3D 立體幸運星</div>
+          </div>
+          <svg class="vis-svg" viewBox="0 0 110 110" aria-hidden="true">
+            <polygon points="55,14 91,40 77,82 33,82 19,40" fill="rgba(255,255,255,0.18)" stroke="#fff" stroke-width="2" />
+            <polygon points="55,14 77,82 19,40 91,40 33,82" fill="none" stroke="#fde047" stroke-width="1.8" stroke-linejoin="round" />
+            <text x="55" y="102" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">108° · cos36°=φ/2</text>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div>
+            <p class="card-desc">
+              拿一條長紙帶打個單結慢慢壓平，不用量角器竟自動鎖出精準 <strong>108° 正五邊形</strong>！舉起對光直擊<strong>黃金五芒星</strong>，展開驗證三個全等 72° 等腰梯形，還能延伸捏出立體 20 面幸運星！
+            </p>
+            <div class="tags">
+              <span class="tag">單結正五邊形</span>
+              <span class="tag">黃金三角形相似</span>
+              <span class="tag">cos 36° = φ/2</span>
+              <span class="tag">3D 幸運星膨脹</span>
+              <span class="tag">6 條實作紙帶</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="cta-main cta-10" href="https://a0935192828-yushufen.github.io/pentagon-knot-origami/">進入單元 10 ➜</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/pentagon-knot-origami/simulator.html">⭐ 模擬器</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/pentagon-knot-origami/worksheet.html">🖨️ 學習單</a>
+            <button type="button" class="cta-sub cta-qr" data-qr-id="unit10" title="顯示單元 10 QR Code">📱 QR</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- UNIT 11: Fold-and-Cut Star Theorem -->
+      <article class="unit-card" data-cats="euclid trig modern">
+        <div class="card-visual vis-11">
+          <div class="vis-meta">
+            <span class="unit-num">UNIT 11</span>
+            <h2>一刀剪正五角星<br/>與 MIT 摺剪定理</h2>
+            <div class="vis-sub">10 層 36° 扇形 × 內心直骨架</div>
+          </div>
+          <svg class="vis-svg" viewBox="0 0 110 110" aria-hidden="true">
+            <polygon points="55,14 65,42 94,42 71,59 79,88 55,70 31,88 39,59 16,42 45,42" fill="rgba(253,224,71,0.3)" stroke="#fde047" stroke-width="2" stroke-linejoin="round" />
+            <line x1="16" y1="88" x2="94" y2="20" stroke="#fff" stroke-width="1.5" stroke-dasharray="4,3" />
+            <text x="55" y="103" font-size="10.2" font-weight="bold" fill="#fff" text-anchor="middle">✂ β = 18° 一刀剪</text>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div>
+            <p class="card-desc">
+              重現 1776 年貝琪・羅斯傳奇：摺成 10 層 36° 窄扇形，以 <strong>β = 18°</strong> 直剪一刀綻放黃金五角星！延伸探索 MIT <strong>摺剪定理</strong>，用<strong>角平分線交於內心＋垂線</strong>一刀剪下任意不等邊三角形！
+            </p>
+            <div class="tags">
+              <span class="tag">一刀剪五角星</span>
+              <span class="tag">正弦定理 β=18°</span>
+              <span class="tag">三角形內心等距</span>
+              <span class="tag">MIT 直骨架演算法</span>
+              <span class="tag">13-14-15 實作底圖</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="cta-main cta-11" href="https://a0935192828-yushufen.github.io/fold-and-cut-star-origami/">進入單元 11 ➜</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/fold-and-cut-star-origami/simulator.html">✂️ 模擬器</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/fold-and-cut-star-origami/worksheet.html">🖨️ 學習單</a>
+            <button type="button" class="cta-sub cta-qr" data-qr-id="unit11" title="顯示單元 11 QR Code">📱 QR</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- UNIT 12: Miura-ori Space Solar Array -->
+      <article class="unit-card" data-cats="euclid solid modern">
+        <div class="card-visual vis-12">
+          <div class="vis-meta">
+            <span class="unit-num">UNIT 12</span>
+            <h2>太空太陽能板秘密<br/>三浦摺疊 Miura-ori</h2>
+            <div class="vis-sub">負蒲松比 × 川崎與前川定理</div>
+          </div>
+          <svg class="vis-svg" viewBox="0 0 110 110" aria-hidden="true">
+            <polyline points="14,32 38,22 62,32 86,22 96,32" fill="none" stroke="#fde047" stroke-width="2" />
+            <polyline points="14,56 38,46 62,56 86,46 96,56" fill="none" stroke="#fff" stroke-width="2" />
+            <polyline points="14,80 38,70 62,80 86,70 96,80" fill="none" stroke="#fde047" stroke-width="2" />
+            <line x1="38" y1="22" x2="38" y2="70" stroke="#fff" stroke-width="1.6" />
+            <line x1="62" y1="32" x2="62" y2="80" stroke="#fff" stroke-width="1.6" />
+            <line x1="86" y1="22" x2="86" y2="70" stroke="#fff" stroke-width="1.6" />
+            <text x="55" y="100" font-size="10.2" font-weight="bold" fill="#fff" text-anchor="middle">|M − V| = 2 · ν &lt; 0</text>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div>
+            <p class="card-desc">
+              走進日本 SFU / NASA 航太剛體摺紙！內建<strong>精確單自由度剛體運動學</strong>模擬器，拉動一角即可雙向同步展開！附<strong>負蒲松比儀表板</strong>、<strong>川崎與前川定理檢測站</strong>與 4×4 紅山藍谷摺線圖。
+            </p>
+            <div class="tags">
+              <span class="tag">單自由度剛體摺紙</span>
+              <span class="tag">負蒲松比拉脹</span>
+              <span class="tag">川崎定理 180°</span>
+              <span class="tag">前川定理 |M−V|=2</span>
+              <span class="tag">4×4 摺線與檢測卡</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="cta-main cta-12" href="https://a0935192828-yushufen.github.io/miura-ori-origami/">進入單元 12 ➜</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/miura-ori-origami/simulator.html">🛰️ 模擬器</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/miura-ori-origami/worksheet.html">🖨️ 學習單</a>
+            <button type="button" class="cta-sub cta-qr" data-qr-id="unit12" title="顯示單元 12 QR Code">📱 QR</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- UNIT 13: Hexaflexagon & Topology -->
+      <article class="unit-card" data-cats="modern">
+        <div class="card-visual vis-13">
+          <div class="vis-meta">
+            <span class="unit-num">UNIT 13</span>
+            <h2>魔術六邊形翻花<br/>Hexaflexagon</h2>
+            <div class="vis-sub">3 半扭轉莫比烏斯 × 狀態圖</div>
+          </div>
+          <svg class="vis-svg" viewBox="0 0 110 110" aria-hidden="true">
+            <polygon points="55,14 89,34 89,74 55,94 21,74 21,34" fill="rgba(255,255,255,0.18)" stroke="#fff" stroke-width="2" />
+            <line x1="55" y1="14" x2="55" y2="94" stroke="#fde047" stroke-width="1.6" />
+            <line x1="21" y1="34" x2="89" y2="74" stroke="#fde047" stroke-width="1.6" />
+            <line x1="89" y1="34" x2="21" y2="74" stroke="#fde047" stroke-width="1.6" />
+            <circle cx="55" cy="54" r="9" fill="#fde047" />
+            <text x="55" y="58" font-size="10" font-weight="900" fill="#581c87" text-anchor="middle">C</text>
+            <text x="55" y="106" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">A → B → 隱藏面 C</text>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div>
+            <p class="card-desc">
+              普林斯頓與費曼最愛玩的拓撲紙魔術！10 連正△紙帶捲出 3 半扭轉莫比烏斯環，一捏三星竟然從夾層綻放出<strong>第 3 個隱藏面</strong>！內建 3D 捏星翻花機、莫比烏斯帶與 6 面塔克曼狀態樹。
+            </p>
+            <div class="tags">
+              <span class="tag">三面六邊形翻花</span>
+              <span class="tag">3 半扭轉莫比烏斯</span>
+              <span class="tag">塔克曼狀態轉移圖</span>
+              <span class="tag">面積守恆 18÷6=3</span>
+              <span class="tag">雙條校驗紙帶</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="cta-main cta-13" href="https://a0935192828-yushufen.github.io/hexaflexagon-origami/">進入單元 13 ➜</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/hexaflexagon-origami/simulator.html">🔮 模擬器</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/hexaflexagon-origami/worksheet.html">🖨️ 學習單</a>
+            <button type="button" class="cta-sub cta-qr" data-qr-id="unit13" title="顯示單元 13 QR Code">📱 QR</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- UNIT 14: Origami Pythagorean Theorem -->
+      <article class="unit-card" data-cats="euclid">
+        <div class="card-visual vis-14">
+          <div class="vis-meta">
+            <span class="unit-num">UNIT 14</span>
+            <h2>摺紙證畢氏定理<br/>趙爽弦圖與無字切割</h2>
+            <div class="vis-sub">佩里加爾 5 塊純平移 × 內切圓</div>
+          </div>
+          <svg class="vis-svg" viewBox="0 0 110 110" aria-hidden="true">
+            <rect x="16" y="14" width="76" height="76" rx="4" fill="rgba(255,255,255,0.16)" stroke="#fff" stroke-width="2" />
+            <polygon points="48,14 92,46 60,90 16,58" fill="rgba(253,224,71,0.34)" stroke="#fde047" stroke-width="2.1" />
+            <text x="54" y="57" font-size="13" font-weight="900" fill="#fff" text-anchor="middle">c²</text>
+            <text x="55" y="104" font-size="10.2" font-weight="bold" fill="#fff" text-anchor="middle">a² + b² = c²</text>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div>
+            <p class="card-desc">
+              不靠死背公式，用 1,800 年前的<strong>趙爽弦圖風車四摺</strong>與 1873 年<strong>佩里加爾 5 塊零旋轉純平移拼圖</strong>一眼看穿 a²+b²=c²！再加碼一摺秒證直角三角形內切圓半徑 r=(a+b−c)/2！
+            </p>
+            <div class="tags">
+              <span class="tag">趙爽外／內弦圖</span>
+              <span class="tag">無字面積出入相補</span>
+              <span class="tag">佩里加爾 5 塊純平移</span>
+              <span class="tag">內切圓 r=(a+b−c)/2</span>
+              <span class="tag">6-8-10 實作底圖</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="cta-main cta-14" href="https://a0935192828-yushufen.github.io/pythagorean-origami/">進入單元 14 ➜</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/pythagorean-origami/simulator.html">📐 模擬器</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/pythagorean-origami/worksheet.html">🖨️ 學習單</a>
+            <button type="button" class="cta-sub cta-qr" data-qr-id="unit14" title="顯示單元 14 QR Code">📱 QR</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- UNIT 15: Heighway Dragon Curve -->
+      <article class="unit-card" data-cats="modern curves">
+        <div class="card-visual vis-15">
+          <div class="vis-meta">
+            <span class="unit-num">UNIT 15</span>
+            <h2>對摺的碎形奇蹟<br/>龍形曲線與指數爆炸</h2>
+            <div class="vis-sub">遞迴碼 S(n) × 四龍密鋪 × 登月</div>
+          </div>
+          <svg class="vis-svg" viewBox="0 0 110 110" aria-hidden="true">
+            <polyline points="28,82 44,82 44,66 28,66 28,50 44,50 44,34 60,34 60,50 76,50 76,34 60,34 60,18 76,18 76,26 86,26"
+              fill="none" stroke="#fde047" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+            <circle cx="28" cy="82" r="3.2" fill="#38bdf8" />
+            <text x="55" y="102" font-size="10.2" font-weight="bold" fill="#fff" text-anchor="middle">2ⁿ−1 摺 · n=42 登月</text>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div>
+            <p class="card-desc">
+              把紙帶同向連續對摺 4 次再全拉成 90°，立體重現《侏羅紀公園》經典<strong>海威龍形碎形曲線</strong>！探索 2ⁿ−1 遞迴反序反相碼、<strong>四龍無縫密鋪平面</strong>與「對摺 42 次直達月球」指數爆炸！
+            </p>
+            <div class="tags">
+              <span class="tag">龍形碎形曲線</span>
+              <span class="tag">遞迴反序反相碼</span>
+              <span class="tag">四龍無縫平面密鋪</span>
+              <span class="tag">對數與指數爆炸 2ⁿ</span>
+              <span class="tag">4 條驗證紙帶</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="cta-main cta-15" href="https://a0935192828-yushufen.github.io/dragon-curve-origami/">進入單元 15 ➜</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/dragon-curve-origami/simulator.html">🐉 模擬器</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/dragon-curve-origami/worksheet.html">🖨️ 學習單</a>
+            <button type="button" class="cta-sub cta-qr" data-qr-id="unit15" title="顯示單元 15 QR Code">📱 QR</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- UNIT 16: Kelvin Cell (Truncated Octahedron) -->
+      <article class="unit-card" data-cats="euclid solid modern">
+        <div class="card-visual vis-16">
+          <div class="vis-meta">
+            <span class="unit-num">UNIT 16 · 壓軸</span>
+            <h2>開爾文十四面體<br/>蜂巢與 3D 空間密鋪</h2>
+            <div class="vis-sub">單張 14 面花瓣網 × BCC 晶格</div>
+          </div>
+          <svg class="vis-svg" viewBox="0 0 110 110" aria-hidden="true">
+            <polygon points="55,14 78,24 88,52 78,80 55,90 32,80 22,52 32,24" fill="rgba(255,255,255,0.16)" stroke="#fff" stroke-width="1.9" />
+            <polygon points="43,32 67,32 75,52 67,72 43,72 35,52" fill="rgba(253,224,71,0.34)" stroke="#fde047" stroke-width="2" />
+            <text x="55" y="104" font-size="10.2" font-weight="bold" fill="#fde047" text-anchor="middle">6□＋8⬡ · 100% 密鋪</text>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div>
+            <p class="card-desc">
+              學期總壓軸！透過<strong>單張 14 面花瓣展開圖（23 個零干涉黏貼邊瓣）</strong>3 步摺出 6 正方＋8 正六的<strong>截角八面體</strong>！附正八面體 1/3 截角變形、9 顆 BCC 零縫隙空間密鋪與雙色互扣底圖！
+            </p>
+            <div class="tags">
+              <span class="tag">14 面單張花瓣展開圖</span>
+              <span class="tag">正八面體 1/3 截角</span>
+              <span class="tag">BCC 三維無縫密鋪</span>
+              <span class="tag">泡沫極小表面積</span>
+              <span class="tag">雙色互扣 A＋B 底圖</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="cta-main cta-16" href="https://a0935192828-yushufen.github.io/kelvin-cell-origami/">進入單元 16 ➜</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/kelvin-cell-origami/simulator.html">🫧 模擬器</a>
+            <a class="cta-sub" href="https://a0935192828-yushufen.github.io/kelvin-cell-origami/worksheet.html">🖨️ 學習單</a>
+            <button type="button" class="cta-sub cta-qr" data-qr-id="unit16" title="顯示單元 16 QR Code">📱 QR</button>
+          </div>
+        </div>
+      </article>
     </section>
 
     <!-- Classroom Usage Highlights -->
@@ -722,6 +1078,15 @@
         <button type="button" class="qr-tab" data-qr-tab="unit5">05 柏拉圖①</button>
         <button type="button" class="qr-tab" data-qr-tab="unit6">06 柏拉圖②</button>
         <button type="button" class="qr-tab" data-qr-tab="unit7">07 柏拉圖③</button>
+        <button type="button" class="qr-tab" data-qr-tab="unit8">08 白銀黃金</button>
+        <button type="button" class="qr-tab" data-qr-tab="unit9">09 倍立方</button>
+        <button type="button" class="qr-tab" data-qr-tab="unit10">10 正五邊形</button>
+        <button type="button" class="qr-tab" data-qr-tab="unit11">11 一刀剪星</button>
+        <button type="button" class="qr-tab" data-qr-tab="unit12">12 三浦摺疊</button>
+        <button type="button" class="qr-tab" data-qr-tab="unit13">13 六面翻花</button>
+        <button type="button" class="qr-tab" data-qr-tab="unit14">14 畢氏定理</button>
+        <button type="button" class="qr-tab" data-qr-tab="unit15">15 龍形碎形</button>
+        <button type="button" class="qr-tab" data-qr-tab="unit16">16 開爾文體</button>
       </div>
 
       <div class="qr-stage">
@@ -1135,6 +1500,60 @@
           sub: '12 面／20 面單張展開圖 3 步摺起・黃金矩形・截角足球 C₆₀',
           url: 'https://a0935192828-yushufen.github.io/platonic-solids-3-origami/',
           file: 'unit07-platonic-solids-3-qr.png'
+        },
+        unit8: {
+          title: '單元 08｜A4 白銀比例 √2 與黃金矩形 φ',
+          sub: 'A4 相似對折・正八邊形面積・雙對數螺線與 A4 實作底圖',
+          url: 'https://a0935192828-yushufen.github.io/silver-golden-ratio-origami/',
+          file: 'unit08-silver-golden-ratio-qr.png'
+        },
+        unit9: {
+          title: '單元 09｜破解倍立方難題：摺出 ∛2',
+          sub: '梅瑟四步法・公理六雙拋物線公切線・1:2 雙立方體展開圖',
+          url: 'https://a0935192828-yushufen.github.io/doubling-cube-origami/',
+          file: 'unit09-doubling-cube-qr.png'
+        },
+        unit10: {
+          title: '單元 10｜紙帶打結變正五邊形與黃金五芒星',
+          sub: '單結 108° 正五邊形・對光五芒星・3D 幸運星與 6 條紙帶',
+          url: 'https://a0935192828-yushufen.github.io/pentagon-knot-origami/',
+          file: 'unit10-pentagon-knot-qr.png'
+        },
+        unit11: {
+          title: '單元 11｜一刀剪正五角星與 MIT 摺剪定理',
+          sub: '10 層 36° 扇形 β=18° 一刀剪・任意三角形內心直骨架底圖',
+          url: 'https://a0935192828-yushufen.github.io/fold-and-cut-star-origami/',
+          file: 'unit11-fold-and-cut-star-qr.png'
+        },
+        unit12: {
+          title: '單元 12｜太空太陽能板的秘密：三浦摺疊（Miura-ori）',
+          sub: '單自由度剛體展開・負蒲松比・川崎與前川定理檢測卡',
+          url: 'https://a0935192828-yushufen.github.io/miura-ori-origami/',
+          file: 'unit12-miura-ori-qr.png'
+        },
+        unit13: {
+          title: '單元 13｜魔術六邊形翻花（Hexaflexagon）與拓撲狀態圖',
+          sub: '3 半扭轉莫比烏斯・捏星翻出隱藏面 C・塔克曼狀態圖',
+          url: 'https://a0935192828-yushufen.github.io/hexaflexagon-origami/',
+          file: 'unit13-hexaflexagon-qr.png'
+        },
+        unit14: {
+          title: '單元 14｜摺紙證畢氏定理：趙爽弦圖與無字切割',
+          sub: '風車四摺・佩里加爾 5 塊零旋轉純平移・內切圓半徑摺證',
+          url: 'https://a0935192828-yushufen.github.io/pythagorean-origami/',
+          file: 'unit14-pythagorean-qr.png'
+        },
+        unit15: {
+          title: '單元 15｜對摺的碎形奇蹟：龍形曲線與指數爆炸',
+          sub: '2ⁿ−1 遞迴轉向碼・四龍無縫平面密鋪・對摺 42 次登月計算',
+          url: 'https://a0935192828-yushufen.github.io/dragon-curve-origami/',
+          file: 'unit15-dragon-curve-qr.png'
+        },
+        unit16: {
+          title: '單元 16｜蜂巢與泡沫的極致幾何：開爾文十四面體',
+          sub: '14 面單張花瓣展開圖・1/3 截角法・BCC 3D 無縫空間密鋪',
+          url: 'https://a0935192828-yushufen.github.io/kelvin-cell-origami/',
+          file: 'unit16-kelvin-cell-qr.png'
         }
       };
 
