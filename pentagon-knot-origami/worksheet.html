@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國高中數學探究學習單——UNIT 10：一條紙帶打結變正五邊形與黃金五芒星</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; background: #e2e8f0; color: #0f172a; line-height: 1.44; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid #cbd5e1; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
+    .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tlabel { font-size: 12px; font-weight: 700; color: #475569; }
+    .tbtn { padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; }
+    .tbtn.active { background: #d97706; color: #fff; border-color: #d97706; }
+    .tbtn.print-btn { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+    select.tselect { padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 13px; font-weight: 700; font-family: inherit; }
+
+    .pages-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 12px 40px; overflow-x: auto; }
+    .sheet { width: 210mm; height: 297mm; background: #fff; padding: 11mm 13mm 10mm; box-shadow: 0 10px 30px rgba(15,23,42,0.16); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; flex-shrink: 0; }
+    .sheet.hidden-page { display: none; }
+    .sheet-header { border-bottom: 2px solid #0f172a; padding-bottom: 4.5px; margin-bottom: 6.5px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .sheet-title { font-size: 15pt; font-weight: 900; }
+    .sheet-sub { font-size: 8.4pt; color: #475569; margin-top: 1.5px; }
+    .student-meta { display: flex; gap: 9px; font-size: 9pt; font-weight: 700; white-space: nowrap; }
+    .meta-line { display: inline-block; border-bottom: 1px solid #334155; min-width: 36px; text-align: center; }
+    .meta-line.name { min-width: 56px; }
+
+    .intro-banner { background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #d97706; border-radius: 6px; padding: 5.5px 9px; font-size: 8.6pt; margin-bottom: 7px; line-height: 1.46; }
+    .section { margin-bottom: 6.5px; }
+    .sec-title { font-size: 10.2pt; font-weight: 800; background: #f1f5f9; border-left: 4px solid #d97706; padding: 2.5px 8px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+    .sec-title.violet { border-left-color: #7c3aed; }
+    .sec-title.teal { border-left-color: #0d9488; }
+    .sec-tag { font-size: 8pt; font-weight: 600; color: #475569; }
+    .proof-grid { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 9px; align-items: start; }
+    .step-card { border: 1px solid #cbd5e1; border-radius: 7px; padding: 6.5px 9px; background: #fafafa; }
+    .step-list { list-style: none; font-size: 8.45pt; display: flex; flex-direction: column; gap: 3.8px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 5px; line-height: 1.42; }
+    .chk-box { display: inline-block; width: 10.5px; height: 10.5px; border: 1.3px solid #334155; border-radius: 2px; margin-top: 2.5px; flex-shrink: 0; }
+    .step-pill { display: inline-block; padding: 0 4.5px; border-radius: 4px; font-weight: 800; font-size: 7.7pt; background: #fef3c7; color: #b45309; margin-right: 2px; }
+    .diagram-box { border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 6px 4px; background: #fafafa; text-align: center; }
+
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 8.2pt; margin: 4px 0 5px; }
+    table.data-tbl th, table.data-tbl td { border: 1px solid #475569; padding: 3px 4px; text-align: center; }
+    table.data-tbl th { background: #f1f5f9; font-weight: 800; }
+    table.data-tbl td { height: 21px; }
+
+    .blank { display: inline-block; border-bottom: 1.1px solid #334155; min-width: 36px; text-align: center; padding: 0 3px; font-weight: 800; color: transparent; }
+    .blank.xs { min-width: 24px; } .blank.sm { min-width: 38px; } .blank.md { min-width: 58px; } .blank.lg { min-width: 84px; }
+    .ans-cell { color: transparent; font-weight: 800; }
+    .answer-line { border-bottom: 1px dashed #64748b; min-height: 18px; margin-top: 2px; padding: 1px 4px; font-size: 8.3pt; font-weight: 700; color: transparent; }
+    body.show-answers .blank, body.show-answers .ans-cell, body.show-answers .answer-line { color: #dc2626 !important; }
+    body.show-answers .blank { border-bottom-color: #dc2626; }
+    .q-list { font-size: 8.55pt; display: flex; flex-direction: column; gap: 4.5px; }
+    .q-item { line-height: 1.48; }
+    .q-num { font-weight: 900; color: #b45309; margin-right: 3px; }
+
+    .tpl-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 6px; }
+    .tpl-note { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 9px; font-size: 8.35pt; color: #334155; line-height: 1.45; }
+    .tips-grid { width: 100%; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; align-items: center; }
+    .tips-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; font-size: 8.1pt; color: #334155; line-height: 1.44; }
+    .ruler-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; text-align: center; background: #fff; }
+    .ruler-caption { font-size: 7.4pt; font-weight: 700; color: #475569; margin-bottom: 1px; }
+    .sheet-footer { border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.8pt; color: #64748b; font-weight: 600; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; } .toolbar { display: none !important; } .pages-wrap { padding: 0; gap: 0; }
+      .sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="toolbar">
+    <div class="tgroup">
+      <span class="tlabel">版本切換：</span>
+      <button id="btnStudent" class="tbtn active">📝 學生空白版</button>
+      <button id="btnTeacher" class="tbtn">🔴 教師紅字解答版</button>
+    </div>
+    <div class="tgroup">
+      <span class="tlabel">列印範圍：</span>
+      <select id="selScope" class="tselect">
+        <option value="all">全部 4 頁（學習單 + 6 條紙帶 + 黃金五芒星圖）</option>
+        <option value="ws">僅印第 1–2 頁（A4 雙面學習單）</option>
+        <option value="tpl">僅印第 3–4 頁（6 條紙帶＋大型五芒星底圖）</option>
+        <option value="p3">僅印第 3 頁（底圖 A：6 條 2.0 cm 打結紙帶）</option>
+        <option value="p4">僅印第 4 頁（底圖 B：大型黃金五芒星實測圖）</option>
+      </select>
+    </div>
+    <div class="tgroup">
+      <button id="btnPrint" class="tbtn print-btn">🖨️ 列印 / 存成 PDF</button>
+      <a class="tbtn" href="./simulator.html">⭐ 3D 模擬器</a>
+      <a class="tbtn" href="./index.html">🏠 首頁</a>
+      <a class="tbtn" href="../index.html">📚 總目錄</a>
+    </div>
+  </div>
+
+  <div class="paper-tools" role="group" aria-label="學習單預覽比例"><button aria-pressed="true">整頁預覽</button><button aria-pressed="false">原尺寸</button></div><div class="pages-wrap">
+    <!-- PAGE 1 -->
+    <article id="page1" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 10｜一條紙帶打結變「正五邊形」與黃金五芒星</div>
+            <div class="sheet-sub">國高中數學探究與實作｜等腰梯形・黃金三角形相似・三角函數與 3D 幸運星</div>
+          </div>
+          <div class="student-meta">
+            <span>班級：<span class="meta-line"></span></span>
+            <span>座號：<span class="meta-line"></span></span>
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <div class="intro-banner">
+          <strong>⭐ 魔術開箱：</strong>不用量角器、不用圓規，只拿一條寬度均勻的長紙帶「打一個普通單結」再慢慢拉緊壓平，竟然自動鎖出內角精準 <strong>108°</strong> 的正五邊形！舉起對光看看，裡面還藏著一顆閃耀的<strong>黃金五芒星</strong>！
+        </div>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>任務一｜動手打結、對光透視與展開實測</span>
+            <span class="sec-tag">剪下第 3 頁 2.0 cm 紙帶操作 ☑</span>
+          </div>
+          <div class="step-card">
+            <ul class="step-list">
+              <li><span class="chk-box"></span><span><span class="step-pill">步驟 1</span>取 1 條寬 w = 2.0 cm 的長紙帶打一個單結，雙手輕輕拉緊並壓平，形成正五邊形。</span></li>
+              <li><span class="chk-box"></span><span><span class="step-pill">步驟 2</span>將兩端多餘紙尾沿邊線往後折收，把作品舉向日光燈或窗戶透視，觀察內部的<strong>正五芒星</strong>！</span></li>
+              <li><span class="chk-box"></span><span><span class="step-pill">步驟 3</span>輕輕解開紙結攤平，數一數共有幾道交錯摺痕？（<span class="blank xs">4</span> 道），形成幾塊全等梯形？（<span class="blank xs">3</span> 塊）。</span></li>
+              <li><span class="chk-box"></span><span><span class="step-pill">步驟 4</span><strong>彩蛋變身：</strong>再拿另一條紙帶打結收尾，用手指輕捏五條邊的中點往內凹，膨脹成 <strong>3D 立體幸運星</strong>！</span></li>
+            </ul>
+          </div>
+
+          <table class="data-tbl" style="margin-top:6px;">
+            <thead>
+              <tr><th>項目（以第 3 頁 w = 2.00 cm 紙帶為例）</th><th>紙帶寬度 w</th><th>正五邊形邊長 s</th><th>梯形長底（對角線）d</th><th>比值 w / s</th><th>比值 d / s</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>我的實測值</strong></td><td>2.00 cm</td><td></td><td></td><td></td><td></td></tr>
+              <tr><td><strong>數學理論值</strong></td><td class="ans-cell">2.00 cm</td><td class="ans-cell">2.10 cm</td><td class="ans-cell">3.40 cm</td><td class="ans-cell">sin 72° ≈ 0.951</td><td class="ans-cell">φ ≈ 1.618</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="section">
+          <div class="sec-title teal">
+            <span>任務二｜揭開紙帶自動「算」出 108° 的幾何原理</span>
+            <span class="sec-tag">配合 3D 模擬器步驟 4 思考</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">Q1.</span>正五邊形的內角和為 (5 − 2) × 180° = <span class="blank sm">540°</span>，故每個內角為 <span class="blank sm">108°</span>，每個外角為 <span class="blank sm">72°</span>。</div>
+            <div class="q-item"><span class="q-num">Q2.</span>解開紙帶後，每一塊都是上底 s、下底 d、兩腰 s 的<strong>等腰梯形</strong>，其底角恰為 <span class="blank sm">72°</span>、頂角恰為 <span class="blank sm">108°</span>。請用三角函數寫出紙帶寬度 w 與邊長 s 的關係：
+              <div class="answer-line">高 w = 腰長 × sin 72° ⇒ w = s · sin 72°（故 s = w / sin 72° ≈ 1.0515 w）！</div>
+            </div>
+            <div class="q-item"><span class="q-num">Q3.</span>為什麼「單結拉平」後的五條邊一定全等？試從「紙帶等寬」與「五重對稱」簡述理由：
+              <div class="answer-line">等寬紙帶在結內三塊全等梯形首尾相扣、毫無空隙，使五個外角均分 360°（每角 72°），且對邊平行距離皆等於紙寬 w，故五邊必全等！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 10：紙帶打結正五邊形與黃金五芒星（學習單正面）</span>
+        <span>第 1 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 2 -->
+    <article id="page2" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">數學證明篇：黃金三角形相似推導 φ 與 cos 36°</div>
+            <div class="sheet-sub">結合國中相似三角形、一元二次方程式與高中三角函數精準值</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+
+        <section class="section">
+          <div class="sec-title violet">
+            <span>任務三｜證明正五邊形「對角線 ÷ 邊長 ＝ 黃金比例 φ」</span>
+            <span class="sec-tag">配合 3D 模擬器實驗 2 完成</span>
+          </div>
+          <div class="proof-grid">
+            <div class="q-list">
+              <div class="q-item"><span class="q-num">Step 1.</span>從正五邊形中取出頂點 A 與底邊 BC 構成的 <strong>△ABC</strong>（如右圖）：因正五邊形對稱，兩對角線 AB = AC = <strong>d</strong>、底邊 BC = <strong>1</strong>，三內角分別為 ∠A = <span class="blank xs">36°</span>、∠B = ∠C = <span class="blank xs">72°</span>（稱為<strong>黃金三角形</strong>）。</div>
+              <div class="q-item"><span class="q-num">Step 2.</span>作 ∠B 的角平分線交 AC 於點 D，使 ∠ABD = ∠DBC = <span class="blank xs">36°</span>。請算出 △BDC 的三個內角：∠DBC = 36°、∠C = 72°、∠BDC = <span class="blank xs">72°</span>！</div>
+              <div class="q-item"><span class="q-num">Step 3.</span>因此 <strong>△ABD</strong> 與 <strong>△BCD</strong> 皆為等腰三角形，故 <strong>AD = BD = BC = <span class="blank xs">1</span></strong>，且剩餘線段 <strong>CD = AC − AD = <span class="blank sm">d − 1</span></strong>。</div>
+              <div class="q-item"><span class="q-num">Step 4.</span>由 AA 相似可知 <strong>△ABC ∼ △BCD</strong>，利用「腰 : 底」對應成比例列式求解 d：
+                <div style="text-align:center; font-weight:800; margin:2px 0;">d / 1 = 1 / (d − 1) &nbsp;⇒&nbsp; d² − d − 1 = 0</div>
+                <div class="answer-line">由公式解取正根得 d = (1 + √5) / 2 = φ ≈ 1.61803！</div>
+              </div>
+              <div class="q-item"><span class="q-num">Step 5.</span><strong>高中三角函數神招（免背 cos 36° 與 sin 18°）！</strong>在等腰 △ABD（兩腰 1、底邊 AB = φ）中作底邊高，立刻得：
+                <div class="answer-line">cos 36° = (AB / 2) / AD = φ / 2 = (1 + √5) / 4；又由 cos 72° = sin 18° = (√5 − 1) / 4！</div>
+              </div>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 155 180" width="100%" xmlns="http://www.w3.org/2000/svg">
+                <!-- Golden Triangle A(77.5,14), B(32,154), C(123,154) -->
+                <!-- D on AC at 1/PHI from A: (77.5 + 45.5*0.618, 14 + 140*0.618) = (105.6, 100.5) -->
+                <polygon points="77.5,14 32,154 105.6,100.5" fill="rgba(124,58,237,0.14)" stroke="#7c3aed" stroke-width="1.5"/>
+                <polygon points="32,154 123,154 105.6,100.5" fill="rgba(251,191,36,0.28)" stroke="#d97706" stroke-width="1.5"/>
+                <circle cx="105.6" cy="100.5" r="2.8" fill="#dc2626"/>
+                <g font-size="8.2" font-weight="800">
+                  <text x="77.5" y="11" text-anchor="middle" fill="#6d28d9">A (36°)</text>
+                  <text x="20" y="158" fill="#b45309">B</text>
+                  <text x="128" y="158" fill="#b45309">C (72°)</text>
+                  <text x="112" y="102" fill="#dc2626">D</text>
+                  <text x="44" y="88" fill="#6d28d9">d = φ</text>
+                  <text x="96" y="55" fill="#6d28d9">1</text>
+                  <text x="118" y="132" fill="#dc2626">φ−1</text>
+                  <text x="77.5" y="167" text-anchor="middle" fill="#b45309">BC = 1</text>
+                  <text x="77.5" y="177" text-anchor="middle" fill="#475569" font-size="7.5">△ABC ∼ △BCD（36°–72°–72°）</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>任務四｜五芒星內接小正五邊形的面積比例挑戰</span>
+            <span class="sec-tag">配合第 4 頁大型五芒星實測圖</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">1.</span>若外層大正五邊形邊長為 <strong>1</strong>，對角線長為 <strong>φ</strong>，則五芒星每一段突出星臂長為 <span class="blank sm">1/φ</span>（≈ 0.618），中央倒立小正五邊形的邊長為 φ − 2(1/φ) = <span class="blank sm">1/φ²</span>（≈ 0.382）。</div>
+            <div class="q-item"><span class="q-num">2.</span>因大小兩正五邊形相似，邊長比為 1 : 1/φ²，請問中央倒立小正五邊形面積佔外大正五邊形的幾分之幾？
+              <div class="answer-line">面積比 ＝ (邊長比)² ＝ (1 / φ²)² ＝ 1 / φ⁴ ≈ 1 / 6.854 ≈ 0.1459（約 14.6%！）。</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 10：紙帶打結正五邊形與黃金五芒星（學習單背面）</span>
+        <span>第 2 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 3: Template A (6 Exact 20mm x 170mm Ready-to-Cut Paper Knot Strips!) -->
+    <article id="page3" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實體底圖 A｜6 條即剪打結紙帶（精準寬度 2.00 cm × 長 17.0 cm）</div>
+            <div class="sheet-sub">列印請選「實際大小（100%）」・沿黑實線剪下長條即可打結！第 1–2 條附 72° 摺痕對照線，第 3–6 條自由練習與捏 3D 幸運星！</div>
+          </div>
+        </header>
+      </div>
+      <div class="tpl-wrap">
+        <div class="tpl-note">
+          <strong>✂️ 課堂實作說明：</strong>剪下任一條紙帶打單結並輕輕拉緊壓平（切勿拉太急導致皺摺）！用<strong>第 1–2 條</strong>打好後檢查摺痕是否剛好落在藍色 72° 虛線上；用<strong>第 3–6 條</strong>挑戰盲打並捏出立體幸運星！
+        </div>
+        <svg width="174mm" height="174mm" viewBox="0 0 174 174" xmlns="http://www.w3.org/2000/svg">
+          <!-- Strip 1 (x=12..32): Guided Amber with exact 72° creases -->
+          <rect x="12" y="2" width="20" height="170" fill="#fffbeb" stroke="#0f172a" stroke-width="0.6"/>
+          <g stroke="#2563eb" stroke-width="0.55" stroke-dasharray="2.5,1.8">
+            <line x1="12" y1="44.00" x2="32" y2="50.50"/>
+            <line x1="12" y1="78.03" x2="32" y2="71.53"/>
+            <line x1="12" y1="99.06" x2="32" y2="105.56"/>
+            <line x1="12" y1="133.09" x2="32" y2="126.59"/>
+          </g>
+          <g font-size="2.9" font-weight="800" fill="#b45309" text-anchor="middle">
+            <text x="22" y="24">紙帶 1</text><text x="22" y="29" font-size="2.5">72° 輔助線</text>
+            <text x="22" y="62">梯形 1</text><text x="22" y="89">梯形 2</text><text x="22" y="117">梯形 3</text>
+            <text x="22" y="152" font-size="2.5" fill="#64748b">尾端收折</text>
+          </g>
+
+          <!-- Strip 2 (x=38..58): Guided Violet with exact 72° creases -->
+          <rect x="38" y="2" width="20" height="170" fill="#f5f3ff" stroke="#0f172a" stroke-width="0.6"/>
+          <g stroke="#2563eb" stroke-width="0.55" stroke-dasharray="2.5,1.8">
+            <line x1="38" y1="44.00" x2="58" y2="50.50"/>
+            <line x1="38" y1="78.03" x2="58" y2="71.53"/>
+            <line x1="38" y1="99.06" x2="58" y2="105.56"/>
+            <line x1="38" y1="133.09" x2="58" y2="126.59"/>
+          </g>
+          <g font-size="2.9" font-weight="800" fill="#6d28d9" text-anchor="middle">
+            <text x="48" y="24">紙帶 2</text><text x="48" y="29" font-size="2.5">72° 輔助線</text>
+            <text x="48" y="62">梯形 1</text><text x="48" y="89">梯形 2</text><text x="48" y="117">梯形 3</text>
+            <text x="48" y="152" font-size="2.5" fill="#64748b">尾端收折</text>
+          </g>
+
+          <!-- Strips 3–6: Clean Freehand Knot & 3D Lucky Star Strips (width = 20.0 mm!) -->
+          <rect x="64" y="2" width="20" height="170" fill="#fef3c7" stroke="#0f172a" stroke-width="0.6"/>
+          <text x="74" y="87" font-size="3.1" font-weight="800" fill="#b45309" text-anchor="middle" transform="rotate(-90 74 87)">紙帶 3｜自由打結正五邊形（寬 2.0 cm）</text>
+
+          <rect x="90" y="2" width="20" height="170" fill="#fce7f3" stroke="#0f172a" stroke-width="0.6"/>
+          <text x="100" y="87" font-size="3.1" font-weight="800" fill="#be185d" text-anchor="middle" transform="rotate(-90 100 87)">紙帶 4｜對光透視五芒星（寬 2.0 cm）</text>
+
+          <rect x="116" y="2" width="20" height="170" fill="#e0f2fe" stroke="#0f172a" stroke-width="0.6"/>
+          <text x="126" y="87" font-size="3.1" font-weight="800" fill="#0369a1" text-anchor="middle" transform="rotate(-90 126 87)">紙帶 5｜3D 立體幸運星（寬 2.0 cm）</text>
+
+          <rect x="142" y="2" width="20" height="170" fill="#ccfbf1" stroke="#0f172a" stroke-width="0.6"/>
+          <text x="152" y="87" font-size="3.1" font-weight="800" fill="#0f766e" text-anchor="middle" transform="rotate(-90 152 87)">紙帶 6｜3D 立體幸運星（寬 2.0 cm）</text>
+        </svg>
+        <div class="tips-grid">
+          <div class="tips-box"><strong>⭐ 膨脹幸運星秘訣：</strong>正五邊形收好尾端後，將大拇指指甲輕輕壓在「每條邊的正中央」往中心一推，五邊依序推完就會自動鼓成可愛的 3D 幸運星！</div>
+          <div class="ruler-box">
+            <div class="ruler-caption">比例校正尺（實測應精準為 5.0 cm）：</div>
+            <svg width="56mm" height="11mm" viewBox="0 0 56 11" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="6" x2="53" y2="6" stroke="#0f172a" stroke-width="0.5"/>
+              <g stroke="#0f172a" stroke-width="0.45"><line x1="3" y1="2.5" x2="3" y2="6"/><line x1="13" y1="3.5" x2="13" y2="6"/><line x1="23" y1="3.5" x2="23" y2="6"/><line x1="33" y1="3.5" x2="33" y2="6"/><line x1="43" y1="3.5" x2="43" y2="6"/><line x1="53" y1="2.5" x2="53" y2="6"/></g>
+              <g font-size="2.9" fill="#334155" text-anchor="middle"><text x="3" y="10">0</text><text x="13" y="10">1</text><text x="23" y="10">2</text><text x="33" y="10">3</text><text x="43" y="10">4</text><text x="53" y="10">5 cm</text></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜底圖 A：6 條 2.0 cm 即剪打結紙帶（100% 原比例）</span>
+        <span>第 3 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 4: Template B (Giant Real-Scale Golden Pentagram Measurement Sheet) -->
+    <article id="page4" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實體底圖 B｜大型黃金五芒星實測圖（外邊長精準 8.00 cm）</div>
+            <div class="sheet-sub">拿出直尺直接量測圖上四層線段，親眼見證每一層比值全部都是 φ ≈ 1.618！</div>
+          </div>
+        </header>
+      </div>
+      <div class="tpl-wrap">
+        <div class="tpl-note" style="background:#f5f3ff; border-color:#ddd6fe;">
+          <strong>📏 直尺實測挑戰：</strong>請依序量出 ① 紅線對角線（約 <strong>12.93 cm</strong>）、② 黑線外邊長（<strong>8.00 cm</strong>）、③ 藍線星臂長（約 <strong>4.94 cm</strong>）、④ 紫線內五邊形邊長（約 <strong>3.05 cm</strong>），兩兩相除皆精準等於 <strong>1.618 (φ)</strong>！
+        </div>
+        <!-- Regular Pentagon centered at (87, 92), R = 68 mm -> side = 79.94 mm (~8.00 cm), diag = 129.34 mm -->
+        <!-- P0=(87.00, 24.00), P1=(22.33, 70.99), P2=(47.03, 147.01), P3=(126.97, 147.01), P4=(151.67, 70.99) -->
+        <!-- Inner pentagon R_in = 68 / PHI^2 = 25.97 mm, inverted: -->
+        <!-- Q0=(87.00, 117.97), Q1=(111.70, 100.03), Q2=(102.27, 70.99), Q3=(71.73, 70.99), Q4=(62.30, 100.03) -->
+        <svg width="174mm" height="174mm" viewBox="0 0 174 174" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="166" height="166" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.4" stroke-dasharray="2,2"/>
+          <!-- Outer Pentagon -->
+          <polygon points="87.00,24.00 22.33,70.99 47.03,147.01 126.97,147.01 151.67,70.99" fill="#fffbeb" stroke="#0f172a" stroke-width="0.8"/>
+          <!-- 5 Pentagram Diagonals -->
+          <g stroke="#d97706" stroke-width="0.7">
+            <line x1="87.00" y1="24.00" x2="47.03" y2="147.01"/>
+            <line x1="87.00" y1="24.00" x2="126.97" y2="147.01"/>
+            <line x1="22.33" y1="70.99" x2="151.67" y2="70.99"/>
+            <line x1="22.33" y1="70.99" x2="126.97" y2="147.01"/>
+            <line x1="151.67" y1="70.99" x2="47.03" y2="147.01"/>
+          </g>
+          <!-- Inner Inverted Pentagon -->
+          <polygon points="87.00,117.97 111.70,100.03 102.27,70.99 71.73,70.99 62.30,100.03" fill="#ede9fe" stroke="#7c3aed" stroke-width="0.75"/>
+          <!-- Highlighted Measurement Segments -->
+          <line x1="22.33" y1="70.99" x2="151.67" y2="70.99" stroke="#dc2626" stroke-width="1.15"/>
+          <line x1="87.00" y1="24.00" x2="71.73" y2="70.99" stroke="#2563eb" stroke-width="1.15"/>
+          <line x1="71.73" y1="70.99" x2="102.27" y2="70.99" stroke="#7c3aed" stroke-width="1.25"/>
+          <g font-size="3.4" font-weight="800" text-anchor="middle">
+            <text x="87" y="16" fill="#0f172a">正五邊形 × 黃金五芒星（所有相鄰線段比 ＝ φ ≈ 1.618）</text>
+            <text x="87" y="67.5" fill="#dc2626">① 對角線 d = 12.93 cm (φ)</text>
+            <text x="87" y="155" fill="#0f172a">② 外邊長 s = 8.00 cm (1)</text>
+            <text x="72" y="47" fill="#2563eb" text-anchor="end">③ 星臂 4.94 cm (1/φ)</text>
+            <text x="87" y="96" fill="#6d28d9">④ 內五邊形邊長</text>
+            <text x="87" y="101.5" font-size="3.0" fill="#6d28d9">3.05 cm (1/φ²)</text>
+            <text x="87" y="165" font-size="3.1" fill="#475569">驗算：12.93 ÷ 8.00 ＝ 8.00 ÷ 4.94 ＝ 4.94 ÷ 3.05 ≈ 1.618！</text>
+          </g>
+        </svg>
+        <div class="tips-grid">
+          <div class="tips-box"><strong>✨ 延伸創意活動：</strong>可以在中央倒立紫色小正五邊形裡，用紅筆再連出「第二層更小的五芒星」，體會畢達哥拉斯學派震驚世界的無窮自相似幾何！</div>
+          <div class="ruler-box">
+            <div class="ruler-caption">比例校正尺（實測應精準為 5.0 cm）：</div>
+            <svg width="56mm" height="11mm" viewBox="0 0 56 11" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="6" x2="53" y2="6" stroke="#0f172a" stroke-width="0.5"/>
+              <g stroke="#0f172a" stroke-width="0.45"><line x1="3" y1="2.5" x2="3" y2="6"/><line x1="13" y1="3.5" x2="13" y2="6"/><line x1="23" y1="3.5" x2="23" y2="6"/><line x1="33" y1="3.5" x2="33" y2="6"/><line x1="43" y1="3.5" x2="43" y2="6"/><line x1="53" y1="2.5" x2="53" y2="6"/></g>
+              <g font-size="2.9" fill="#334155" text-anchor="middle"><text x="3" y="10">0</text><text x="13" y="10">1</text><text x="23" y="10">2</text><text x="33" y="10">3</text><text x="43" y="10">4</text><text x="53" y="10">5 cm</text></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜底圖 B：大型黃金五芒星實測圖（100% 原比例）</span>
+        <span>第 4 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      const btnPrint = document.getElementById('btnPrint'), btnStudent = document.getElementById('btnStudent'), btnTeacher = document.getElementById('btnTeacher'), selScope = document.getElementById('selScope');
+      const pages = { p1: document.getElementById('page1'), p2: document.getElementById('page2'), p3: document.getElementById('page3'), p4: document.getElementById('page4') };
+      btnPrint.addEventListener('click', () => window.print());
+      btnStudent.addEventListener('click', () => { document.body.classList.remove('show-answers'); btnStudent.classList.add('active'); btnTeacher.classList.remove('active'); });
+      btnTeacher.addEventListener('click', () => { document.body.classList.add('show-answers'); btnTeacher.classList.add('active'); btnStudent.classList.remove('active'); });
+      selScope.addEventListener('change', () => {
+        const map = { all: ['p1','p2','p3','p4'], ws: ['p1','p2'], tpl: ['p3','p4'], p3: ['p3'], p4: ['p4'] };
+        const vis = new Set(map[selScope.value] || map.all);
+        Object.keys(pages).forEach(k => pages[k].classList.toggle('hidden-page', !vis.has(k)));
+      });
+    })();
+  </script>
+<script>
+(()=>{
+ const wrap=document.querySelector('.pages-wrap'),buttons=document.querySelectorAll('.paper-tools button')
+ let full=false
+ function size(){
+  wrap.style.setProperty('--paper-scale',full?1:Math.min(1,(wrap.clientWidth-6)/(210*96/25.4)))
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(full))))
+  if(!full)wrap.scrollLeft=0
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const pages=[...wrap.querySelectorAll('.sheet')].filter(p=>p.offsetHeight)
+  const current=pages.find(p=>p.getBoundingClientRect().bottom>60)
+  const y=current?.getBoundingClientRect().top
+  full=!!i;size()
+  if(current)window.scrollBy(0,current.getBoundingClientRect().top-y)
+ })
+ window.addEventListener('resize',size);size()
+})()
+</script></body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>摺紙裡的數學世界｜3D 摺紙幾何互動教學總目錄</title>
+  <title>摺紙裡的數學世界｜3D 摺紙幾何互動教學總目錄</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="./app.js"></script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpolygon points='16,5 27,25 5,25' fill='rgba(255,255,255,0.25)' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='18' r='2.5' fill='%23fff'/%3E%3C/svg%3E" />
   <style>
     :root[data-theme="light"] {
@@ -364,7 +364,53 @@
     .qr-act-btn.primary:hover { opacity: 0.92; color: #fff; }
     .qr-act-btn.copied { background: #059669; color: #fff; border-color: #059669; }
     .cta-qr { white-space: nowrap; }
-  </style>
+  
+nav,.tools{display:flex;gap:10px;max-width:600px;margin:16px auto}
+nav a{flex:1;background:var(--card);border:2px solid var(--border);border-radius:16px;padding:14px 4px;color:var(--fg);font-weight:800;font-size:19px;text-decoration:none}
+nav span{display:block;font-size:13px;font-weight:500;margin-top:4px}
+nav a[aria-current=true]{background:#1d4ed8;color:white;border-color:transparent}
+nav a:last-child[aria-current=true]{background:#08766f}
+input,select,#clear{border:1px solid var(--border);background:var(--card);color:var(--fg);padding:8px;border-radius:10px;font-size:16px;min-width:0}
+input{flex:1;width:0}
+#result{text-align:center;margin:0 0 14px}
+#clear{font-size:14px;cursor:pointer;margin-left:6px}
+#plan{text-align:left;max-width:600px;margin:auto;padding:12px;background:var(--card);border-radius:12px}
+summary{font-weight:bold;cursor:pointer}
+ol{padding-left:32px;line-height:2}
+ol a{color:var(--primary);display:block;padding:6px}
+.prompt{font-weight:700;line-height:1.65;margin-bottom:10px}
+.info{font-size:14px;color:var(--primary);margin-bottom:8px}
+body:not(.teacher) :is(.card-desc,.tags,.cta-qr,#btnShowQr,#btnCopyUrl){display:none}
+.cards-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.unit-card{min-width:0;max-width:480px;width:100%;justify-self:center}
+.card-visual{height:auto;min-height:154px;padding:16px}
+.vis-svg{width:34%;height:auto}
+.vis-meta{max-width:65%;overflow-wrap:anywhere}
+.qr-dialog{max-height:92vh;max-height:92dvh;overflow:auto;min-width:0}
+.qr-dialog>*{flex-shrink:0;min-width:0}
+.qr-dialog .qr-canvas,.qr-dialog.qr-large .qr-canvas{max-width:100%;height:auto}
+.qr-url-box,footer{overflow-wrap:anywhere}
+body :is(button,.cta-main,.cta-sub){min-height:44px}
+@media(max-width:680px){
+.topbar{position:static}
+.topbar-inner,.top-actions{justify-content:center}
+.top-actions{gap:4px}
+.top-actions .tbtn{font-size:13px;padding:6px}
+.container{width:100%;padding:16px 12px}
+.hero{padding:12px 0;margin-bottom:8px}
+.hero h1{font-size:24px}
+.filter-bar{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.filter-bar .filter-btn{font-size:13px;padding:4px;border-radius:10px}
+.vis-meta h2{font-size:18px}
+.card-actions .cta-main{flex-basis:100%}
+.card-actions .cta-sub{flex:1 1 auto;padding:8px 4px}
+.qr-dialog{padding:12px}
+.qr-tabs{max-height:130px;overflow:auto}
+.qr-head{position:sticky;top:0;background:var(--card);z-index:3}
+}
+#guide:not([hidden]),.prep{display:block;background:#07665f;color:white;text-decoration:none;padding:14px;border-radius:12px;text-align:center;font-weight:bold;max-width:600px;margin:10px auto}
+body:not(.teacher) .prep{display:none}
+.challenge{display:block;padding:13px;text-align:center;background:#204ba2;color:white;border-radius:12px;text-decoration:none;max-width:600px;margin:10px auto;font-weight:700}.teacher .challenge{display:none}</style>
 </head>
 <body>
   <header class="topbar">
@@ -387,15 +433,18 @@
 
   <main class="container">
     <section class="hero">
-      <div class="hero-pill">✦ 108 課綱全學期 16 單元教材・課堂投影 × 3D 模擬 × A4 學習單</div>
-      <h1>摺紙裡的數學世界</h1>
-      <p>
-        只靠一張色紙與雙手翻摺，完整涵蓋 <strong>18 週全學期 16 個主題單元</strong>：從歐氏幾何、芳賀定理、三等分角與倍立方、圓錐曲線、柏拉圖五立體，一路延伸至白銀黃金比例、一刀剪定理、太空三浦摺疊、魔術六面翻花、無字畢氏定理、龍形碎形與開爾文十四面體！
-      </p>
 
-      <div class="filter-bar" role="tablist" aria-label="數學主題篩選">
+<h1>一張紙，摺出無限可能</h1>
+<p>從動手摺紙到數學證明，探索 16 個幾何主題。</p>
+<nav aria-label="選擇入口"><a href="#student">學生探索<span>跟著動畫動手摺</span></a><a href="#teacher">老師備課<span>排課、投影與列印</span></a></nav><details style="max-width:600px;margin:10px auto;text-align:left;padding:12px;border:1px solid var(--border);border-radius:12px"><summary><span role="status" id="packStatus">正在檢查離線教材…</span>　·　安裝說明</summary>
+  <p>首次請連網開啟，等候教材備妥。每台裝置都要各自準備。清除網站資料會移除教材與學習進度。</p>
+  <p>iPhone 或 iPad 請用 Safari 點「分享」再選「加入主畫面」。Android 請從 Chrome 選單選「安裝應用程式」或「加到主畫面」。安裝後請再次確認教材狀態。</p>
+  <button class="tbtn" id="installApp" hidden style="display:revert">安裝摺紙數學</button> <button class="tbtn" id="retryPack">檢查更新／重試</button></details><style>#installApp[hidden]{display:none!important}</style>
+<a class="challenge" href="student.html">我的學習進度與徽章 →</a><a id="guide" href="teacher.html" hidden>查看 18 週備課教案與材料表 →</a><details id="plan" hidden><summary>18 週教學進度建議</summary><ol><li>認識摺線與基本操作</li></ol></details>
+<div class="tools"><input type="search" id="find" aria-label="搜尋教材" placeholder="搜尋單元或定理，如芳賀"><select id="level" aria-label="活動難度"><option value="">所有難度</option><option>入門</option><option>進階</option><option>挑戰</option></select></div>
+      <div class="filter-bar" role="group" aria-label="數學主題篩選">
         <button data-filter="all" class="filter-btn active">全部單元（16）</button>
-        <button data-filter="euclid" class="filter-btn">歐氏幾何・比例與證明</button>
+        <button data-filter="euclid" class="filter-btn">比例與平面證明</button>
         <button data-filter="trig" class="filter-btn">三角函數・幾何極值</button>
         <button data-filter="curves" class="filter-btn">高次方程・圓錐曲線</button>
         <button data-filter="solid" class="filter-btn">立體幾何・空間密鋪</button>
@@ -403,7 +452,7 @@
       </div>
     </section>
 
-    <section class="cards-grid">
+    <div id="result"><output></output> <button id="clear">清除篩選</button></div><section class="cards-grid">
       <!-- UNIT 1: Equilateral Triangle Origami -->
       <article class="unit-card" data-cats="euclid trig">
         <div class="card-visual vis-1">
@@ -434,7 +483,7 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-1" href="https://yushufen-math.github.io/equilateral-triangle-origami/">進入單元 01 互動網 ➜</a>
+            <a class="cta-main cta-1" href="./equilateral-triangle-origami/index.html">進入單元 01 互動網 ➜</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit1" title="顯示單元 01 QR Code">📱 QR</button>
           </div>
         </div>
@@ -472,7 +521,7 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-2" href="https://yushufen-math.github.io/square-trisection-origami/">進入單元 02 互動網 ➜</a>
+            <a class="cta-main cta-2" href="./square-trisection-origami/index.html">進入單元 02 互動網 ➜</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit2" title="顯示單元 02 QR Code">📱 QR</button>
           </div>
         </div>
@@ -510,9 +559,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-3" href="https://yushufen-math.github.io/angle-trisection-origami/">進入單元 03 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/angle-trisection-origami/simulator.html">🧊 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/angle-trisection-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-3" href="./angle-trisection-origami/index.html">進入單元 03 ➜</a>
+            <a class="cta-sub" href="./angle-trisection-origami/simulator.html">🧊 模擬器</a>
+            <a class="cta-sub" href="./angle-trisection-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit3" title="顯示單元 03 QR Code">📱 QR</button>
           </div>
         </div>
@@ -553,9 +602,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-4" href="https://yushufen-math.github.io/conic-origami/">進入單元 04 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/conic-origami/simulator.html">🧊 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/conic-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-4" href="./conic-origami/index.html">進入單元 04 ➜</a>
+            <a class="cta-sub" href="./conic-origami/simulator.html">🧊 模擬器</a>
+            <a class="cta-sub" href="./conic-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit4" title="顯示單元 04 QR Code">📱 QR</button>
           </div>
         </div>
@@ -599,9 +648,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-5" href="https://yushufen-math.github.io/platonic-solids-1-origami/">進入單元 05 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/platonic-solids-1-origami/simulator.html">🧊 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/platonic-solids-1-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-5" href="./platonic-solids-1-origami/index.html">進入單元 05 ➜</a>
+            <a class="cta-sub" href="./platonic-solids-1-origami/simulator.html">🧊 模擬器</a>
+            <a class="cta-sub" href="./platonic-solids-1-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit5" title="顯示單元 05 QR Code">📱 QR</button>
           </div>
         </div>
@@ -641,9 +690,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-6" href="https://yushufen-math.github.io/platonic-solids-2-origami/">進入單元 06 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/platonic-solids-2-origami/simulator.html">💎 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/platonic-solids-2-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-6" href="./platonic-solids-2-origami/index.html">進入單元 06 ➜</a>
+            <a class="cta-sub" href="./platonic-solids-2-origami/simulator.html">💎 模擬器</a>
+            <a class="cta-sub" href="./platonic-solids-2-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit6" title="顯示單元 06 QR Code">📱 QR</button>
           </div>
         </div>
@@ -685,9 +734,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-7" href="https://yushufen-math.github.io/platonic-solids-3-origami/">進入單元 07 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/platonic-solids-3-origami/simulator.html">⚽ 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/platonic-solids-3-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-7" href="./platonic-solids-3-origami/index.html">進入單元 07 ➜</a>
+            <a class="cta-sub" href="./platonic-solids-3-origami/simulator.html">⚽ 模擬器</a>
+            <a class="cta-sub" href="./platonic-solids-3-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit7" title="顯示單元 07 QR Code">📱 QR</button>
           </div>
         </div>
@@ -723,9 +772,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-8" href="https://yushufen-math.github.io/silver-golden-ratio-origami/">進入單元 08 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/silver-golden-ratio-origami/simulator.html">🌀 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/silver-golden-ratio-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-8" href="./silver-golden-ratio-origami/index.html">進入單元 08 ➜</a>
+            <a class="cta-sub" href="./silver-golden-ratio-origami/simulator.html">🌀 模擬器</a>
+            <a class="cta-sub" href="./silver-golden-ratio-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit8" title="顯示單元 08 QR Code">📱 QR</button>
           </div>
         </div>
@@ -760,9 +809,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-9" href="https://yushufen-math.github.io/doubling-cube-origami/">進入單元 09 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/doubling-cube-origami/simulator.html">🧊 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/doubling-cube-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-9" href="./doubling-cube-origami/index.html">進入單元 09 ➜</a>
+            <a class="cta-sub" href="./doubling-cube-origami/simulator.html">🧊 模擬器</a>
+            <a class="cta-sub" href="./doubling-cube-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit9" title="顯示單元 09 QR Code">📱 QR</button>
           </div>
         </div>
@@ -796,9 +845,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-10" href="https://yushufen-math.github.io/pentagon-knot-origami/">進入單元 10 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/pentagon-knot-origami/simulator.html">⭐ 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/pentagon-knot-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-10" href="./pentagon-knot-origami/index.html">進入單元 10 ➜</a>
+            <a class="cta-sub" href="./pentagon-knot-origami/simulator.html">⭐ 模擬器</a>
+            <a class="cta-sub" href="./pentagon-knot-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit10" title="顯示單元 10 QR Code">📱 QR</button>
           </div>
         </div>
@@ -832,9 +881,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-11" href="https://yushufen-math.github.io/fold-and-cut-star-origami/">進入單元 11 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/fold-and-cut-star-origami/simulator.html">✂️ 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/fold-and-cut-star-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-11" href="./fold-and-cut-star-origami/index.html">進入單元 11 ➜</a>
+            <a class="cta-sub" href="./fold-and-cut-star-origami/simulator.html">✂️ 模擬器</a>
+            <a class="cta-sub" href="./fold-and-cut-star-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit11" title="顯示單元 11 QR Code">📱 QR</button>
           </div>
         </div>
@@ -872,9 +921,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-12" href="https://yushufen-math.github.io/miura-ori-origami/">進入單元 12 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/miura-ori-origami/simulator.html">🛰️ 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/miura-ori-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-12" href="./miura-ori-origami/index.html">進入單元 12 ➜</a>
+            <a class="cta-sub" href="./miura-ori-origami/simulator.html">🛰️ 模擬器</a>
+            <a class="cta-sub" href="./miura-ori-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit12" title="顯示單元 12 QR Code">📱 QR</button>
           </div>
         </div>
@@ -912,9 +961,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-13" href="https://yushufen-math.github.io/hexaflexagon-origami/">進入單元 13 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/hexaflexagon-origami/simulator.html">🔮 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/hexaflexagon-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-13" href="./hexaflexagon-origami/index.html">進入單元 13 ➜</a>
+            <a class="cta-sub" href="./hexaflexagon-origami/simulator.html">🔮 模擬器</a>
+            <a class="cta-sub" href="./hexaflexagon-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit13" title="顯示單元 13 QR Code">📱 QR</button>
           </div>
         </div>
@@ -949,9 +998,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-14" href="https://yushufen-math.github.io/pythagorean-origami/">進入單元 14 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/pythagorean-origami/simulator.html">📐 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/pythagorean-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-14" href="./pythagorean-origami/index.html">進入單元 14 ➜</a>
+            <a class="cta-sub" href="./pythagorean-origami/simulator.html">📐 模擬器</a>
+            <a class="cta-sub" href="./pythagorean-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit14" title="顯示單元 14 QR Code">📱 QR</button>
           </div>
         </div>
@@ -986,9 +1035,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-15" href="https://yushufen-math.github.io/dragon-curve-origami/">進入單元 15 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/dragon-curve-origami/simulator.html">🐉 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/dragon-curve-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-15" href="./dragon-curve-origami/index.html">進入單元 15 ➜</a>
+            <a class="cta-sub" href="./dragon-curve-origami/simulator.html">🐉 模擬器</a>
+            <a class="cta-sub" href="./dragon-curve-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit15" title="顯示單元 15 QR Code">📱 QR</button>
           </div>
         </div>
@@ -1022,9 +1071,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <a class="cta-main cta-16" href="https://yushufen-math.github.io/kelvin-cell-origami/">進入單元 16 ➜</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/kelvin-cell-origami/simulator.html">🫧 模擬器</a>
-            <a class="cta-sub" href="https://yushufen-math.github.io/kelvin-cell-origami/worksheet.html">🖨️ 學習單</a>
+            <a class="cta-main cta-16" href="./kelvin-cell-origami/index.html">進入單元 16 ➜</a>
+            <a class="cta-sub" href="./kelvin-cell-origami/simulator.html">🫧 模擬器</a>
+            <a class="cta-sub" href="./kelvin-cell-origami/worksheet.html">🖨️ 學習單</a>
             <button type="button" class="cta-sub cta-qr" data-qr-id="unit16" title="顯示單元 16 QR Code">📱 QR</button>
           </div>
         </div>
@@ -1069,7 +1118,7 @@
         <button type="button" id="btnQrClose" class="qr-close" aria-label="關閉 QR Code 視窗">✕</button>
       </div>
 
-      <div class="qr-tabs" role="tablist" aria-label="選擇 QR Code 目標頁面">
+      <div class="qr-tabs" role="group" aria-label="選擇 QR Code 目標頁面">
         <button type="button" class="qr-tab active" data-qr-tab="home">🏠 總目錄首頁</button>
         <button type="button" class="qr-tab" data-qr-tab="unit1">01 正△</button>
         <button type="button" class="qr-tab" data-qr-tab="unit2">02 等分</button>
@@ -1083,7 +1132,7 @@
         <button type="button" class="qr-tab" data-qr-tab="unit10">10 正五邊形</button>
         <button type="button" class="qr-tab" data-qr-tab="unit11">11 一刀剪星</button>
         <button type="button" class="qr-tab" data-qr-tab="unit12">12 三浦摺疊</button>
-        <button type="button" class="qr-tab" data-qr-tab="unit13">13 六面翻花</button>
+        <button type="button" class="qr-tab" data-qr-tab="unit13">13 六邊形翻花</button>
         <button type="button" class="qr-tab" data-qr-tab="unit14">14 畢氏定理</button>
         <button type="button" class="qr-tab" data-qr-tab="unit15">15 龍形碎形</button>
         <button type="button" class="qr-tab" data-qr-tab="unit16">16 開爾文體</button>
@@ -1456,103 +1505,103 @@
         home: {
           title: '摺紙裡的數學世界｜教學總目錄',
           sub: '掃描後即可一次瀏覽全部 7 個摺紙數學單元',
-          url: 'https://yushufen-math.github.io/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/':new URL('./',location.href).href,
           file: 'origami-math-home-qr.png'
         },
         unit1: {
           title: '單元 01｜正方形中摺正△與最大正△',
           sub: '5 款和紙色・純摺法／原理切換・線上批改學習單',
-          url: 'https://yushufen-math.github.io/equilateral-triangle-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/equilateral-triangle-origami/':new URL('./equilateral-triangle-origami/',location.href).href,
           file: 'unit01-equilateral-triangle-qr.png'
         },
         unit2: {
           title: '單元 02｜正方形三、五、七等分與芳賀定理',
           sub: '芳賀第一定理・相似三角形・3D 互動模擬',
-          url: 'https://yushufen-math.github.io/square-trisection-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/square-trisection-origami/':new URL('./square-trisection-origami/',location.href).href,
           file: 'unit02-square-trisection-qr.png'
         },
         unit3: {
           title: '單元 03｜銳角三等分摺紙（阿部恒法）',
           sub: '6 步 3D 摺紙動畫・公理六挑戰・A4 學習單',
-          url: 'https://yushufen-math.github.io/angle-trisection-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/angle-trisection-origami/':new URL('./angle-trisection-origami/',location.href).href,
           file: 'unit03-angle-trisection-qr.png'
         },
         unit4: {
           title: '單元 04｜圓錐曲線摺紙（拋物線・橢圓・雙曲線）',
           sub: '中垂線包絡・光學反射光束・5 頁 A4 三合一底圖',
-          url: 'https://yushufen-math.github.io/conic-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/conic-origami/':new URL('./conic-origami/',location.href).href,
           file: 'unit04-conic-origami-qr.png'
         },
         unit5: {
           title: '單元 05｜柏拉圖立體（一）：正四面體 × 正六面體',
           sub: '單張展開圖 3 步摺起・雙版本底圖・唯有五種與 1:3 切割',
-          url: 'https://yushufen-math.github.io/platonic-solids-1-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/platonic-solids-1-origami/':new URL('./platonic-solids-1-origami/',location.href).href,
           file: 'unit05-platonic-solids-1-qr.png'
         },
         unit6: {
           title: '單元 06｜柏拉圖立體（二）：正八面體與對偶魔法',
           sub: '單張展開圖 3 步摺起・對偶變形・二面角互補與空間密鋪',
-          url: 'https://yushufen-math.github.io/platonic-solids-2-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/platonic-solids-2-origami/':new URL('./platonic-solids-2-origami/',location.href).href,
           file: 'unit06-platonic-solids-2-qr.png'
         },
         unit7: {
           title: '單元 07｜柏拉圖立體（三）：正十二 × 正二十面體',
           sub: '12 面／20 面單張展開圖 3 步摺起・黃金矩形・截角足球 C₆₀',
-          url: 'https://yushufen-math.github.io/platonic-solids-3-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/platonic-solids-3-origami/':new URL('./platonic-solids-3-origami/',location.href).href,
           file: 'unit07-platonic-solids-3-qr.png'
         },
         unit8: {
           title: '單元 08｜A4 白銀比例 √2 與黃金矩形 φ',
           sub: 'A4 相似對折・正八邊形面積・雙對數螺線與 A4 實作底圖',
-          url: 'https://yushufen-math.github.io/silver-golden-ratio-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/silver-golden-ratio-origami/':new URL('./silver-golden-ratio-origami/',location.href).href,
           file: 'unit08-silver-golden-ratio-qr.png'
         },
         unit9: {
           title: '單元 09｜破解倍立方難題：摺出 ∛2',
           sub: '梅瑟四步法・公理六雙拋物線公切線・1:2 雙立方體展開圖',
-          url: 'https://yushufen-math.github.io/doubling-cube-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/doubling-cube-origami/':new URL('./doubling-cube-origami/',location.href).href,
           file: 'unit09-doubling-cube-qr.png'
         },
         unit10: {
           title: '單元 10｜紙帶打結變正五邊形與黃金五芒星',
           sub: '單結 108° 正五邊形・對光五芒星・3D 幸運星與 6 條紙帶',
-          url: 'https://yushufen-math.github.io/pentagon-knot-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/pentagon-knot-origami/':new URL('./pentagon-knot-origami/',location.href).href,
           file: 'unit10-pentagon-knot-qr.png'
         },
         unit11: {
           title: '單元 11｜一刀剪正五角星與 MIT 摺剪定理',
           sub: '10 層 36° 扇形 β=18° 一刀剪・任意三角形內心直骨架底圖',
-          url: 'https://yushufen-math.github.io/fold-and-cut-star-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/fold-and-cut-star-origami/':new URL('./fold-and-cut-star-origami/',location.href).href,
           file: 'unit11-fold-and-cut-star-qr.png'
         },
         unit12: {
           title: '單元 12｜太空太陽能板的秘密：三浦摺疊（Miura-ori）',
           sub: '單自由度剛體展開・負蒲松比・川崎與前川定理檢測卡',
-          url: 'https://yushufen-math.github.io/miura-ori-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/miura-ori-origami/':new URL('./miura-ori-origami/',location.href).href,
           file: 'unit12-miura-ori-qr.png'
         },
         unit13: {
           title: '單元 13｜魔術六邊形翻花（Hexaflexagon）與拓撲狀態圖',
           sub: '3 半扭轉莫比烏斯・捏星翻出隱藏面 C・塔克曼狀態圖',
-          url: 'https://yushufen-math.github.io/hexaflexagon-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/hexaflexagon-origami/':new URL('./hexaflexagon-origami/',location.href).href,
           file: 'unit13-hexaflexagon-qr.png'
         },
         unit14: {
           title: '單元 14｜摺紙證畢氏定理：趙爽弦圖與無字切割',
           sub: '風車四摺・佩里加爾 5 塊零旋轉純平移・內切圓半徑摺證',
-          url: 'https://yushufen-math.github.io/pythagorean-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/pythagorean-origami/':new URL('./pythagorean-origami/',location.href).href,
           file: 'unit14-pythagorean-qr.png'
         },
         unit15: {
           title: '單元 15｜對摺的碎形奇蹟：龍形曲線與指數爆炸',
           sub: '2ⁿ−1 遞迴轉向碼・四龍無縫平面密鋪・對摺 42 次登月計算',
-          url: 'https://yushufen-math.github.io/dragon-curve-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/dragon-curve-origami/':new URL('./dragon-curve-origami/',location.href).href,
           file: 'unit15-dragon-curve-qr.png'
         },
         unit16: {
           title: '單元 16｜蜂巢與泡沫的極致幾何：開爾文十四面體',
           sub: '14 面單張花瓣展開圖・1/3 截角法・BCC 3D 無縫空間密鋪',
-          url: 'https://yushufen-math.github.io/kelvin-cell-origami/',
+          url: location.protocol==='file:'?'https://yushufen-math.github.io/kelvin-cell-origami/':new URL('./kelvin-cell-origami/',location.href).href,
           file: 'unit16-kelvin-cell-qr.png'
         }
       };
@@ -1707,20 +1756,65 @@
         a.click();
       });
 
-      filterBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          filterBtns.forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          const f = btn.dataset.filter;
-          cards.forEach((c) => {
-            if (f === 'all') c.classList.remove('hidden-card');
-            else {
-              const cats = (c.dataset.cats || '').split(' ');
-              c.classList.toggle('hidden-card', !cats.includes(f));
-            }
-          });
-        });
-      });
+
+const questions=[
+'把正三角形轉一個角度，能摺出更大的三角形嗎？',
+'不用尺，怎麼找到紙邊的三分之一？',
+'一條摺線能同時讓兩個點落在指定的直線上嗎？',
+'為什麼許多直摺線會圍出一條曲線？',
+'每個頂點有幾個面相遇？','連起正八面體相鄰面的中心，會得到什麼立體？',
+'為什麼正十二面體和正二十面體的面數與頂點數剛好對調？',
+'A4 紙對半摺，長寬比會變嗎？','體積加倍，正方體的邊長要變成幾倍？',
+'紙帶打一個結，為什麼會出現五邊形？','怎麼摺，才能一刀剪出五角星？',
+'拉動一個角，整張紙會怎麼展開？','翻花裡藏了多少個看不見的面？',
+'把四個直角三角形重新排列，哪些面積保持不變？',
+'多對摺一次，展開後會多幾段？','哪些面能讓立體之間不留空隙？']
+const levels=[0,0,2,1,1,1,2,0,2,0,0,1,1,0,1,2]
+const times=[50,50,100,100,50,50,100,50,100,25,25,50,50,50,50,100]
+const get=selector=>document.querySelector(selector)
+const plan=get('#plan'),find=get('#find'),level=get('#level')
+const topics=['trig','euclid','curves','curves','solid','solid','solid','euclid','curves','euclid','modern','modern','modern','euclid','modern','solid']
+cards.forEach((card,i)=>{
+ const title=card.querySelector('h2').textContent
+ const li=document.createElement('li'),link=document.createElement('a')
+ link.textContent=title
+ link.href=card.querySelector('.cta-main').href
+ li.append(link);plan.querySelector('ol').append(li)
+ card.querySelector('.card-body').insertAdjacentHTML('beforeend','<a class="prep" href="teacher.html#w'+(i+2)+'">第 '+(i+2)+' 週備課筆記 →</a>')
+ card.querySelector('.card-body').insertAdjacentHTML('beforeend','<a class="challenge" href="student.html#u'+(i+1)+'">單元小測驗 →</a>')
+ card.dataset.level=['入門','進階','挑戰'][levels[i]]
+ card.querySelector('.card-body').insertAdjacentHTML('afterbegin','<div><div class="info"></div><div class="prompt"></div></div>')
+ card.dataset.search=(card.textContent+questions[i]+title.replaceAll('△','三角形')+String(i+1).padStart(2,'0')).toLowerCase().replace(/\s/g,'')
+})
+plan.querySelector('ol').insertAdjacentHTML('beforeend','<li>作品展示與數學說明</li>')
+plan.insertAdjacentHTML('beforeend','<p>每週以一個主題安排，100 分鐘活動可分兩節進行。難度與時間可依班級調整。</p>')
+let topic='all'
+function update(){
+ const teacher=location.hash==='#teacher'
+ document.body.classList.toggle('teacher',teacher)
+ plan.hidden=!teacher
+ get('#guide').hidden=!teacher
+ document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',String(a.hash===(teacher?'#teacher':'#student'))))
+ filterBtns.forEach(b=>{
+ const active=b.dataset.filter===topic
+ b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))
+ })
+ let n=0
+ cards.forEach((c,i)=>{
+ const show=(!level.value||c.dataset.level===level.value)&&(topic==='all'||topics[i]===topic|| (topic!=="euclid" && c.dataset.cats.split(" ").includes(topic)))&&c.dataset.search.includes(find.value.toLowerCase().replace(/\s/g,''))
+ c.classList.toggle('hidden-card',!show)
+ if(show)n++
+ c.querySelector('.info').textContent=c.dataset.level+' ・ '+(teacher?'建議授課 ':'約 ')+times[i]+' 分鐘'
+ c.querySelector('.prompt').textContent=(teacher?'課堂提問｜':'')+questions[i]
+ c.querySelector('.cta-main').textContent=teacher?'查看單元教材 →':'開始學習 →'
+ })
+ get('output').textContent=n?'顯示 '+n+' / 16 個單元':'找不到單元，請換個關鍵字'
+}
+filterBtns.forEach(b=>b.onclick=()=>{topic=b.dataset.filter;update()})
+find.oninput=level.onchange=update
+get('#clear').onclick=()=>{topic='all';find.value=level.value='';update()}
+window.addEventListener('hashchange',update)
+update()
     })();
   </script>
 </body>

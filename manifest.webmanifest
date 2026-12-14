@@ -1,0 +1,1 @@
+{"name": "摺紙裡的數學世界", "short_name": "摺紙數學", "lang": "zh-Hant", "start_url": "./index.html", "scope": "./", "display": "standalone", "background_color": "#f2f6fa", "theme_color": "#123e61", "icons": [{"src": "fold-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "fold-512.png", "sizes": "512x512", "type": "image/png"}]}

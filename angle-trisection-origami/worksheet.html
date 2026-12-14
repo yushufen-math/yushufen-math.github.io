@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高一數學探究學習單——摺紙破譯古希臘難題：銳角三等分（含實體底圖）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      line-height: 1.44;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Sticky Screen Toolbar */
+    .toolbar {
+      position: sticky; top: 0; z-index: 50;
+      background: #ffffff; border-bottom: 1px solid #cbd5e1;
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tlabel { font-size: 12px; font-weight: 700; color: #475569; }
+    .tbtn {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .tbtn:hover { background: #f1f5f9; }
+    .tbtn.active { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+    .tbtn.print-btn { background: #0f766e; color: #ffffff; border-color: #0f766e; }
+    .tbtn.print-btn:hover { background: #115e59; }
+    select.tselect {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f8fafc; font-size: 13px; font-weight: 600; color: #0f172a;
+      font-family: inherit; cursor: pointer;
+    }
+
+    .pages-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 18px; padding: 20px 12px 40px;
+      overflow-x: auto;
+    }
+
+    /* A4 Sheet */
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      padding: 11mm 13mm 10mm;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sheet-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 4.5px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .sheet-title { font-size: 15.5pt; font-weight: 800; letter-spacing: 0.3px; color: #0f172a; }
+    .sheet-sub { font-size: 8.5pt; color: #475569; margin-top: 1.5px; }
+    .student-meta { display: flex; gap: 9px; font-size: 9pt; font-weight: 600; white-space: nowrap; }
+    .meta-line { display: inline-block; border-bottom: 1px solid #334155; min-width: 38px; text-align: center; }
+    .meta-line.name { min-width: 60px; }
+
+    .intro-banner {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e;
+      border-radius: 6px; padding: 5.5px 9px; font-size: 8.8pt; color: #1e293b;
+      margin-bottom: 7px; line-height: 1.48;
+    }
+    .intro-banner strong { color: #0f172a; }
+
+    .section { margin-bottom: 7px; }
+    .sec-title {
+      font-size: 10.3pt; font-weight: 800; color: #0f172a;
+      background: #f1f5f9; border-left: 4px solid #2563eb;
+      padding: 2.5px 8px; margin-bottom: 5px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sec-title.teal { border-left-color: #0d9488; }
+    .sec-title.amber { border-left-color: #d97706; }
+    .sec-title.emerald { border-left-color: #059669; }
+    .sec-title.violet { border-left-color: #7c3aed; }
+    .sec-tag { font-size: 8.1pt; font-weight: 600; color: #475569; }
+
+    .act-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 9px;
+      align-items: start;
+      margin-bottom: 5px;
+    }
+    .proof-grid {
+      display: grid;
+      grid-template-columns: 1.38fr 0.92fr;
+      gap: 9px;
+      align-items: start;
+      margin-bottom: 5px;
+    }
+
+    .step-list { list-style: none; font-size: 8.9pt; display: flex; flex-direction: column; gap: 4.5px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 5px; line-height: 1.45; }
+    .chk-box {
+      display: inline-block; width: 11px; height: 11px;
+      border: 1.3px solid #334155; border-radius: 2px;
+      margin-top: 3px; flex-shrink: 0;
+    }
+    .step-pill {
+      display: inline-block; padding: 0 5px; border-radius: 4px; font-weight: 800; font-size: 8.2pt;
+      background: #e2e8f0; color: #0f172a; margin-right: 2px;
+    }
+    .step-pill.key { background: #dbeafe; color: #1d4ed8; }
+
+    .diagram-stack { display: flex; flex-direction: column; gap: 6px; }
+    .diagram-box {
+      border: 1px solid #cbd5e1; border-radius: 7px;
+      padding: 4px 5px 3px; background: #fafafa; text-align: center;
+    }
+    .diagram-caption { font-size: 7.8pt; color: #475569; margin-top: 1px; font-weight: 600; }
+
+    /* Tables */
+    table.data-tbl {
+      width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 4px 0 5px;
+    }
+    table.data-tbl th, table.data-tbl td {
+      border: 1px solid #475569; padding: 3.5px 4px; text-align: center;
+    }
+    table.data-tbl th { background: #f1f5f9; font-weight: 700; }
+    table.data-tbl td { height: 22px; }
+
+    /* Blanks & Teacher Key */
+    .blank {
+      display: inline-block; border-bottom: 1.1px solid #334155;
+      min-width: 44px; text-align: center; padding: 0 3px;
+      font-weight: 700; color: transparent; vertical-align: baseline;
+    }
+    .blank.xs { min-width: 24px; }
+    .blank.sm { min-width: 34px; }
+    .blank.md { min-width: 58px; }
+    .blank.lg { min-width: 88px; }
+
+    .answer-line {
+      border-bottom: 1px dashed #64748b; min-height: 18px;
+      margin-top: 2px; padding: 1px 4px; font-size: 8.6pt; font-weight: 600; color: transparent;
+    }
+    .ans-inline { color: transparent; font-weight: 700; }
+
+    body.show-answers .blank,
+    body.show-answers .answer-line,
+    body.show-answers .ans-inline { color: #dc2626 !important; }
+    body.show-answers .teacher-badge { display: inline-block; }
+    .teacher-badge {
+      display: none; font-size: 8.3pt; font-weight: 800; color: #dc2626;
+      border: 1.4px solid #dc2626; border-radius: 4px; padding: 0 5px; margin-left: 6px;
+    }
+
+    .proof-box {
+      background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 7px;
+      padding: 6px 8px; font-size: 8.75pt; display: flex; flex-direction: column; gap: 4.5px;
+      line-height: 1.48;
+    }
+    .proof-step-line { padding-left: 2px; }
+    .proof-tag {
+      display: inline-block; font-size: 7.8pt; font-weight: 800; padding: 0 5px;
+      border-radius: 4px; color: #fff; margin-right: 4px; vertical-align: 1px;
+    }
+
+    .challenge-list {
+      font-size: 8.75pt; padding-left: 17px; display: flex; flex-direction: column; gap: 6px;
+      line-height: 1.48;
+    }
+
+    .self-check-tbl {
+      width: 100%; border-collapse: collapse; font-size: 8.3pt; margin-top: 4px;
+    }
+    .self-check-tbl th, .self-check-tbl td {
+      border: 1px solid #94a3b8; padding: 3px 6px; text-align: left;
+    }
+    .self-check-tbl th { background: #f1f5f9; text-align: center; font-weight: 700; }
+    .self-check-tbl td.stars { text-align: center; width: 22%; color: #475569; letter-spacing: 2px; }
+
+    .sheet-footer {
+      border-top: 1px solid #cbd5e1; padding-top: 3.5px; font-size: 7.8pt;
+      color: #64748b; display: flex; justify-content: space-between;
+    }
+
+    /* Template Pages (3, 4) */
+    .template-wrap {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between; padding: 2mm 0 2mm;
+    }
+    .template-svg-box { display: flex; align-items: center; justify-content: center; width: 100%; }
+    .tips-grid {
+      width: 100%; display: grid; grid-template-columns: 1.35fr 1fr; gap: 8mm;
+      align-items: end; border-top: 1px dashed #94a3b8; padding-top: 3.5mm;
+    }
+    .tips-box { font-size: 8.6pt; color: #334155; line-height: 1.52; }
+    .tips-box strong { color: #0f172a; }
+    .ruler-box { text-align: right; }
+    .ruler-caption { font-size: 7.8pt; color: #475569; margin-bottom: 2px; }
+
+    .hidden-page { display: none !important; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #ffffff; }
+      .no-print { display: none !important; }
+      .pages-wrap { padding: 0; gap: 0; display: block; overflow: visible; }
+      .sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+      .sheet:last-of-type { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <!-- Sticky Screen Toolbar -->
+  <div class="toolbar no-print">
+    <button id="btnPrint" class="tbtn print-btn">🖨️ 一鍵列印 / 另存 PDF（A4 100%）</button>
+
+    <div class="tgroup">
+      <span class="tlabel">版本：</span>
+      <button id="btnStudent" class="tbtn active">學生空白版</button>
+      <button id="btnTeacher" class="tbtn">教師解答版（紅字）</button>
+    </div>
+
+    <div class="tgroup">
+      <span class="tlabel">列印範圍：</span>
+      <select id="selScope" class="tselect">
+        <option value="all">全部 4 頁（高一學習單正反面 ＋ 兩款 15 cm 實體底圖）</option>
+        <option value="ws">只印學習單（第 1～2 頁，適合雙面影印）</option>
+        <option value="tpl">只印實體摺紙底圖（第 3～4 頁，適合印描圖紙或色紙）</option>
+        <option value="p3">只印第 3 頁（60° 經典底圖 15×15 cm）</option>
+        <option value="p4">只印第 4 頁（自由角挑戰底圖 15×15 cm）</option>
+      </select>
+    </div>
+    <div class="tgroup"><a class="tbtn" href="./index.html" style="text-decoration:none;">🏠 首頁</a><a class="tbtn" href="../index.html" style="text-decoration:none;">📚 總目錄</a></div>
+  </div>
+
+  <div class="paper-tools" role="group" aria-label="學習單預覽比例"><button aria-pressed="true">整頁預覽</button><button aria-pressed="false">原尺寸</button></div><div class="pages-wrap">
+    <!-- ==================== PAGE 1: WORKSHEET FRONT (HANDS-ON FOLDING + EXPERIMENT) ==================== -->
+    <article id="page1" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">高一數學探究學習單——摺紙破譯古希臘難題：銳角三等分<span class="teacher-badge">教師參考解答版</span></div>
+            <div class="sheet-sub">阿部恒（Hisashi Abe）摺紙三等分角法｜適用高一數學（線對稱・全等三角形・銳角三角比・三次方程初探）</div>
+          </div>
+          <div class="student-meta">
+            <span>班級<span class="meta-line"></span></span>
+            <span>座號<span class="meta-line"></span></span>
+            <span>姓名<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <div class="intro-banner">
+          <strong>【課堂引導】</strong>古希臘數學家曾提出著名的「尺規作圖三大難題」之一：<strong>能否只用無刻度直尺與圓規，將任意角三等分？</strong>（例如把 60° 精準分成三個 20°）。十九世紀數學家已嚴格證明這是<strong>不可能的</strong>！然而，日本數學家<strong>阿部恒（Hisashi Abe）</strong>發現，只要拿一張正方形色紙，運用 6 個摺紙步驟就能精準三等分任意銳角！現在就跟著步驟親手試試看吧！
+        </div>
+
+        <!-- Task 1: 6-Step Folding Guide -->
+        <section class="section">
+          <div class="sec-title teal">
+            <span>任務一｜一張紙六步完成銳角三等分（先動手摺出來！）</span>
+            <span class="sec-tag">器材：第 3 頁 60° 底圖（或 15 cm 色紙）、直尺、量角器</span>
+          </div>
+
+          <div class="act-grid">
+            <ul class="step-list">
+              <li>
+                <span class="chk-box"></span>
+                <div><span class="step-pill">步驟①</span><strong>準備銳角 L</strong>：剪下第 3 頁 15×15 cm 正方形底圖，左下角頂點為 <strong>O</strong>，紅線 <strong>L</strong> 與底邊夾角 θ = 60°（若用空白色紙，可從 O 任意摺出一條斜線 L）。</div>
+              </li>
+              <li>
+                <span class="chk-box"></span>
+                <div><span class="step-pill">步驟②</span><strong>摺出任意水平線 L₂</strong>：在紙張下半部任選一個高度（參考底圖標記 2h = 5 cm），將下緣向上平摺（<strong>左邊對齊左邊</strong>），壓實後展開，得水平摺痕 <strong>L₂</strong>（交左邊於 <strong>P₂</strong>）。</div>
+              </li>
+              <li>
+                <span class="chk-box"></span>
+                <div><span class="step-pill">步驟③</span><strong>底邊向上摺至 L₂，得平分線 L₁</strong>：將色紙最下方的<strong>底邊向上翻摺對齊 L₂</strong>（左下角 <strong>O 對準 P₂</strong>），壓實後展開，得平分線 <strong>L₁</strong>（交左邊於 <strong>P₁</strong>），此時 <strong>OP₁ = P₁P₂ = h</strong>。</div>
+              </li>
+              <li>
+                <span class="chk-box"></span>
+                <div><span class="step-pill key">步驟④ ★關鍵</span><strong>同時雙點對雙線（摺紙公理六）</strong>：抓起左下角往右上方翻摺並微調角度，使以下兩件事<strong>同時發生</strong>：<br>
+                ① 左下角 <strong>O</strong> 落在水平線 <strong>L₁</strong> 上（落點記為 <strong>O'</strong>）<br>
+                ② 左邊點 <strong>P₂</strong> 落在射線 <strong>L</strong> 上（落點記為 <strong>P₂'</strong>）<br>
+                確認兩點同時對準後壓實摺痕 <strong>M</strong>！（中點 P₁ 的落點記為 <strong>P₁'</strong>）</div>
+              </li>
+              <li>
+                <span class="chk-box"></span>
+                <div><span class="step-pill">步驟⑤</span><strong>壓出上三等分線 OP₁'</strong>：保持步驟④摺合，觀察翻上去的摺痕 <strong>L₁'</strong> 正好指回左下角原 <strong>O</strong>！沿它延伸壓痕到 O，展開後沿 O、P₁' 壓實整條摺痕 <strong>OP₁'</strong>。</div>
+              </li>
+              <li>
+                <span class="chk-box"></span>
+                <div><span class="step-pill">步驟⑥</span><strong>底邊摺向 OP₁'，得下三等分線 OO'</strong>：將<strong>底邊向上對摺與 OP₁' 重合</strong>（摺痕正好通過 O'），展開即得射線 <strong>OO'</strong>，完成三等分！</div>
+              </li>
+            </ul>
+
+            <!-- Clean Exact SVG Diagrams -->
+            <div class="diagram-stack">
+              <div class="diagram-box">
+                <svg viewBox="0 0 215 112" width="100%" height="106">
+                  <!-- Square paper (left portion shown cleanly) -->
+                  <rect x="28" y="8" width="142" height="92" fill="#fffdf7" stroke="#334155" stroke-width="1.4"/>
+                  <!-- Ray L (60 deg) -->
+                  <line x1="28" y1="100" x2="81.1" y2="8" stroke="#dc2626" stroke-width="1.7"/>
+                  <text x="85" y="18" font-size="8.5" font-weight="700" fill="#dc2626">射線 L (θ)</text>
+                  <!-- L2 (y=2h=40px -> y=60) and L1 (y=h=20px -> y=80) -->
+                  <line x1="28" y1="60" x2="170" y2="60" stroke="#0f766e" stroke-width="1.3" stroke-dasharray="4 3"/>
+                  <line x1="28" y1="80" x2="170" y2="80" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="4 3"/>
+                  <text x="174" y="63" font-size="8.5" font-weight="700" fill="#0f766e">L₂ (2h)</text>
+                  <text x="174" y="83" font-size="8.5" font-weight="700" fill="#0d9488">L₁ (h)</text>
+                  <!-- Fold arrow bottom -> L2 -->
+                  <path d="M 102 98 Q 114 80 102 63" fill="none" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="3 2"/>
+                  <polygon points="102,61 99,67 105,66" fill="#0d9488"/>
+                  <text x="112" y="76" font-size="7.5" font-weight="700" fill="#0d9488">底邊摺向 L₂</text>
+                  <!-- Equal h brackets -->
+                  <line x1="21" y1="60" x2="21" y2="100" stroke="#0d9488" stroke-width="1.2"/>
+                  <text x="11" y="73" font-size="8" font-weight="700" fill="#0f766e">h</text>
+                  <text x="11" y="93" font-size="8" font-weight="700" fill="#0d9488">h</text>
+                  <!-- Dots -->
+                  <circle cx="28" cy="100" r="2.8" fill="#0f172a"/>
+                  <circle cx="28" cy="80" r="2.6" fill="#0d9488"/>
+                  <circle cx="28" cy="60" r="2.8" fill="#0f766e"/>
+                  <text x="16" y="106" font-size="8.5" font-weight="700" fill="#0f172a">O</text>
+                  <text x="14" y="83" font-size="8.5" font-weight="700" fill="#0d9488">P₁</text>
+                  <text x="14" y="62" font-size="8.5" font-weight="700" fill="#0f766e">P₂</text>
+                </svg>
+                <div class="diagram-caption">圖 A｜步驟 ②～③：建立等距水平摺痕 L₂、L₁（OP₁ = P₁P₂ = h）</div>
+              </div>
+
+              <div class="diagram-box">
+                <svg viewBox="0 0 215 128" width="100%" height="122">
+                  <!-- Ghost original square -->
+                  <rect x="28" y="8" width="142" height="106" fill="#fffdf7" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3 2"/>
+                  <!-- Exact folded flap for 60 deg, h=22px (2h=44px) -->
+                  <!-- Crease M: bottom x=28+22/sin40=62.2, left y=114-22/(2*sin^2 20)=20.0 -->
+                  <!-- Stationary polygon -->
+                  <polygon points="62.2,114 170,114 170,8 28,8 28,20.0" fill="#fffdf7" stroke="#334155" stroke-width="1.3"/>
+                  <!-- Lines L, L1, L2 -->
+                  <line x1="28" y1="114" x2="89.2" y2="8" stroke="#dc2626" stroke-width="1.5"/>
+                  <line x1="28" y1="70" x2="170" y2="70" stroke="#0f766e" stroke-width="1.1" stroke-dasharray="4 3"/>
+                  <line x1="28" y1="92" x2="170" y2="92" stroke="#0d9488" stroke-width="1.2" stroke-dasharray="4 3"/>
+                  <!-- Folded Flap (back blue translucent): M endpoints (62.2,114), (28,20.0), O'=(28+60.4,92)=(88.4,92) -->
+                  <polygon points="62.2,114 28,20.0 88.4,92" fill="rgba(191,219,254,0.68)" stroke="#2563eb" stroke-width="1.5"/>
+                  <!-- Crease M -->
+                  <line x1="62.2" y1="114" x2="28" y2="20.0" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 3"/>
+                  <text x="34" y="42" font-size="8.2" font-weight="700" fill="#2563eb">摺痕 M</text>
+                  <!-- Folded L1' segment from K(28+22*cot40=54.2, 92) to P1'(28+46.3=74.3, 114-38.9=75.1) -->
+                  <line x1="28" y1="114" x2="74.3" y2="75.1" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="3 2"/>
+                  <!-- P2'=(28+32.2=60.2, 114-55.7=58.3) -->
+                  <!-- Curved arrows O->O' and P2->P2' -->
+                  <path d="M 31 115 Q 58 122 85 95" fill="none" stroke="#059669" stroke-width="1.3" stroke-dasharray="3 2"/>
+                  <polygon points="87,93 81,95 85,99" fill="#059669"/>
+                  <path d="M 30 68 Q 43 52 57 57" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="3 2"/>
+                  <polygon points="59,58 53,55 54,60" fill="#dc2626"/>
+                  <!-- Origin ghost dots -->
+                  <circle cx="28" cy="114" r="2.8" fill="#fff" stroke="#059669" stroke-width="1.3"/>
+                  <circle cx="28" cy="70" r="2.8" fill="#fff" stroke="#dc2626" stroke-width="1.3"/>
+                  <text x="12" y="118" font-size="8" font-weight="700" fill="#059669">原 O</text>
+                  <text x="10" y="73" font-size="8" font-weight="700" fill="#dc2626">原 P₂</text>
+                  <!-- Landed dots O', P1', P2' -->
+                  <circle cx="88.4" cy="92" r="3" fill="#059669"/>
+                  <circle cx="74.3" cy="75.1" r="2.6" fill="#2563eb"/>
+                  <circle cx="60.2" cy="58.3" r="3" fill="#dc2626"/>
+                  <text x="93" y="96" font-size="8.3" font-weight="800" fill="#059669">O' (∈ L₁)</text>
+                  <text x="79" y="76" font-size="8.2" font-weight="800" fill="#2563eb">P₁'</text>
+                  <text x="65" y="57" font-size="8.3" font-weight="800" fill="#dc2626">P₂' (∈ L)</text>
+                  <text x="174" y="73" font-size="8" font-weight="700" fill="#0f766e">L₂</text>
+                  <text x="174" y="95" font-size="8" font-weight="700" fill="#0d9488">L₁</text>
+                  <text x="92" y="17" font-size="8.2" font-weight="700" fill="#dc2626">L</text>
+                </svg>
+                <div class="diagram-caption">圖 B｜步驟 ④ 關鍵對齊：O → L₁ (O')、P₂ → L (P₂')，摺痕 L₁' 直指原 O</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Task 2: Hands-on Measurement & Variable Exploration -->
+        <section class="section">
+          <div class="sec-title amber">
+            <span>任務二｜實測檢驗與變因探索（高度 h 會影響結果嗎？）</span>
+            <span class="sec-tag">請用量角器量測三個等分角並記錄</span>
+          </div>
+
+          <p style="font-size:8.75pt;margin-bottom:3px">
+            請分別使用<strong>第 3 頁（60° 底圖）</strong>與<strong>第 4 頁（自選另一銳角，並刻意選擇不同高度 2h）</strong>完成兩次摺紙，將實測數據填入下表：
+          </p>
+
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:14%">實作底圖</th>
+                <th style="width:11%">原銳角 θ</th>
+                <th style="width:13%">所選 h (cm)</th>
+                <th style="width:12%">量得 ∠1<br><span style="font-weight:500;font-size:7.5pt">(∠AOO')</span></th>
+                <th style="width:12%">量得 ∠2<br><span style="font-weight:500;font-size:7.5pt">(∠O'OP₁')</span></th>
+                <th style="width:12%">量得 ∠3<br><span style="font-weight:500;font-size:7.5pt">(∠P₁'OP₂')</span></th>
+                <th style="width:13%">理論值 θ/3</th>
+                <th style="width:13%">最大誤差</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>底圖 A（指定）</strong></td>
+                <td>60°</td>
+                <td><span class="ans-inline">2.5 cm</span></td>
+                <td><span class="ans-inline">≈ 20°</span></td>
+                <td><span class="ans-inline">≈ 20°</span></td>
+                <td><span class="ans-inline">≈ 20°</span></td>
+                <td><span class="ans-inline">20°</span></td>
+                <td><span class="ans-inline">≤ 1°</span></td>
+              </tr>
+              <tr>
+                <td><strong>底圖 B（自選）</strong></td>
+                <td><span class="ans-inline">如 45° / 75°</span></td>
+                <td><span class="ans-inline">如 2.0 / 3.5</span></td>
+                <td><span class="ans-inline">≈ 15° / 25°</span></td>
+                <td><span class="ans-inline">≈ 15° / 25°</span></td>
+                <td><span class="ans-inline">≈ 15° / 25°</span></td>
+                <td><span class="ans-inline">15° / 25°</span></td>
+                <td><span class="ans-inline">≤ 1°</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="font-size:8.8pt;display:flex;flex-direction:column;gap:4px;margin-top:4px">
+            <div>
+              <strong>1. 觀察比較：</strong>與鄰座同學比對你們的 60° 底圖，若兩人的水平線高度 <strong>h 不同</strong>，最後摺出來的三等分角大小是否相同？
+              答：<span class="blank md">完全相同</span>（填「完全相同」或「會改變」）。
+            </div>
+            <div>
+              <strong>2. 操作限制思考：</strong>步驟②雖然說水平線 L₂ 可以「任選高度」，但實作時如果把 L₂ 選得<strong>太高</strong>（h 太大），在步驟④會遇到什麼困難？
+              <div class="answer-line">點 O 翻摺後的落點 O' 會超出正方形色紙右邊界（或 P₂' 超出上邊界），無法在紙內同時對齊。</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>高一數學探究與實作｜銳角三等分摺紙學習單（正面）</span>
+        <span>第 1 頁 / 共 4 頁（可搭配線上 3D 互動網頁對照步驟）</span>
+      </footer>
+    </article>
+
+    <!-- ==================== PAGE 2: WORKSHEET BACK (5-STEP PROOF + GRADE 10 EXTENSIONS) ==================== -->
+    <article id="page2" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">從直覺到嚴謹——五步全等幾何證明與高一數學延伸<span class="teacher-badge">教師參考解答版</span></div>
+            <div class="sheet-sub">先驗證為何三個角必然相等，再用高一三角比與多項式方程式破解「為何摺紙能超越尺規」</div>
+          </div>
+          <div class="student-meta">
+            <span>姓名<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <!-- Task 3: 5-Step Guided Proof -->
+        <section class="section">
+          <div class="sec-title emerald">
+            <span>任務三｜五步完整幾何證明：為什麼 ∠1 = ∠2 = ∠3 = θ / 3？</span>
+            <span class="sec-tag">配合右圖記號（單撇 |、雙撇 ||、三撇 |||）完成填空</span>
+          </div>
+
+          <div class="proof-grid">
+            <div class="proof-box">
+              <div class="proof-step-line">
+                <span class="proof-tag" style="background:#0d9488">步驟① 等長</span>
+                翻摺不改變線段長度。因 L₁ 平分底邊與 L₂，故摺前 OP₁ = P₁P₂ = h；沿 M 翻摺後 O→O'、P₁→P₁'、P₂→P₂'，因此 O'P₁' = <span class="blank xs">h</span>、P₁'P₂' = <span class="blank xs">h</span>。又點 O' 在高度為 h 的 L₁ 上，向底邊作垂足 A，得 O'A = <span class="blank xs">h</span> 且 ∠OAO' = <span class="blank sm">90°</span>。（右圖三處單撇 <strong>|</strong> 皆為 h）
+              </div>
+
+              <div class="proof-step-line">
+                <span class="proof-tag" style="background:#2563eb">步驟② 垂直</span>
+                <strong>【關鍵轉折：為何 OP₁' 垂直平分 O'P₂'？】</strong><br>
+                沿摺痕 M 鏡射時，點 O 送到 O'，反之 <strong>O' 也會送回 O</strong>（鏡射互換 O ↔ O'）。因水平線 L₁ 同時通過 P₁ 與 <span class="blank xs">O'</span>，故翻摺後 L₁ 的像 L₁' 必同時通過 P₁' 與 <span class="blank xs">O</span>，即直線 <span class="blank sm">OP₁'</span>！又翻摺前 L₁ 垂直平分 OP₂，翻摺保角保長，故翻摺後直線 OP₁' 必垂直平分 <span class="blank sm">O'P₂'</span>，得 ∠OP₁'O' = ∠OP₁'P₂' = <span class="blank sm">90°</span>。
+              </div>
+
+              <div class="proof-step-line">
+                <span class="proof-tag" style="background:#059669">步驟③ RHS</span>
+                比較 <strong>△OAO'</strong> 與 <strong>△OP₁'O'</strong>：因 ∠OAO' = ∠OP₁'O' = 90°（直角 R）、共用斜邊 <span class="blank sm">OO'</span>（雙撇 <strong>||</strong>，斜邊 H）、且一股 O'A = <span class="blank sm">O'P₁'</span> = h（單撇 <strong>|</strong>，股 S），由 <span class="blank sm">RHS</span> 全等性質得對應角 <strong>∠1 = <span class="blank xs">∠2</span></strong>。
+              </div>
+
+              <div class="proof-step-line">
+                <span class="proof-tag" style="background:#d97706">步驟④ SAS</span>
+                比較 <strong>△OP₁'O'</strong> 與 <strong>△OP₁'P₂'</strong>：因共用邊 <span class="blank sm">OP₁'</span>（三撇 <strong>|||</strong>，邊 S）、夾角 ∠OP₁'O' = ∠OP₁'P₂' = <span class="blank sm">90°</span>（角 A）、且 O'P₁' = <span class="blank sm">P₁'P₂'</span> = h（單撇 <strong>|</strong>，邊 S），由 <span class="blank sm">SAS</span> 全等性質得對應角 <strong>∠2 = <span class="blank xs">∠3</span></strong>。
+              </div>
+
+              <div class="proof-step-line">
+                <span class="proof-tag" style="background:#7c3aed">步驟⑤ 結論</span>
+                由 ③、④ 得 <strong>∠1 = ∠2 = ∠3</strong>；又 ∠1 + ∠2 + ∠3 = θ，故 ∠1 = ∠2 = ∠3 = <span class="blank sm">θ/3</span>！且證明過程與高度 h <span class="blank sm">無關</span>（填「有關」或「無關」）。
+              </div>
+            </div>
+
+            <!-- Exact High-Precision Geometric Proof Diagram -->
+            <div class="diagram-box" style="padding:5px 4px 4px">
+              <svg viewBox="0 0 198 188" width="100%" height="182">
+                <!-- Square paper 150x150: x in [24,174], y in [14,164], O=(24,164) -->
+                <rect x="24" y="14" width="150" height="150" fill="#fffdf7" stroke="#334155" stroke-width="1.3"/>
+                <!-- Three Congruent Right Triangles (exact coords for 60deg, h=30px) -->
+                <!-- T1: O(24,164), A(106.4,164), O'(106.4,134) -->
+                <polygon points="24,164 106.4,164 106.4,134" fill="rgba(16,185,129,0.18)" stroke="#059669" stroke-width="1.3"/>
+                <!-- T2: O(24,164), P1'(87.1,111.0), O'(106.4,134) -->
+                <polygon points="24,164 87.1,111.0 106.4,134" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.3"/>
+                <!-- T3: O(24,164), P1'(87.1,111.0), P2'(67.9,88.0) -->
+                <polygon points="24,164 87.1,111.0 67.9,88.0" fill="rgba(245,158,11,0.18)" stroke="#d97706" stroke-width="1.3"/>
+
+                <!-- Horizontal L1 (y=134) & L2 (y=104) -->
+                <line x1="24" y1="104" x2="174" y2="104" stroke="#0f766e" stroke-width="1.0" stroke-dasharray="4 3"/>
+                <line x1="24" y1="134" x2="174" y2="134" stroke="#0d9488" stroke-width="1.1" stroke-dasharray="4 3"/>
+                <text x="177" y="107" font-size="8" font-weight="700" fill="#0f766e">L₂</text>
+                <text x="177" y="137" font-size="8" font-weight="700" fill="#0d9488">L₁</text>
+
+                <!-- Crease M -->
+                <line x1="70.7" y1="164" x2="24" y2="35.8" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="5 3"/>
+                <text x="31" y="55" font-size="7.8" font-weight="700" fill="#2563eb">摺痕 M</text>
+
+                <!-- Rays L, OP1', OO' -->
+                <line x1="24" y1="164" x2="110.6" y2="14" stroke="#dc2626" stroke-width="1.6"/>
+                <line x1="24" y1="164" x2="174" y2="38.1" stroke="#2563eb" stroke-width="1.5"/>
+                <line x1="24" y1="164" x2="174" y2="109.4" stroke="#059669" stroke-width="1.5"/>
+                <text x="113" y="24" font-size="8.2" font-weight="700" fill="#dc2626">L (θ)</text>
+                <text x="148" y="37" font-size="7.8" font-weight="700" fill="#2563eb">2θ/3</text>
+                <text x="150" y="121" font-size="7.8" font-weight="700" fill="#059669">θ/3</text>
+
+                <!-- Equal legs O'A, O'P1', P1'P2' highlighted -->
+                <line x1="106.4" y1="164" x2="106.4" y2="134" stroke="#0d9488" stroke-width="1.8"/>
+                <line x1="106.4" y1="134" x2="67.9" y2="88.0" stroke="#0d9488" stroke-width="1.8"/>
+
+                <!-- Single ticks (|) on O'A, O'P1', P1'P2' -->
+                <line x1="103" y1="149" x2="110" y2="149" stroke="#0d9488" stroke-width="1.5"/>
+                <line x1="93.7" y1="125" x2="99.7" y2="120" stroke="#0d9488" stroke-width="1.5"/>
+                <line x1="74.5" y1="102" x2="80.5" y2="97" stroke="#0d9488" stroke-width="1.5"/>
+                <!-- Double ticks (||) on shared hypotenuse OO' -->
+                <line x1="62.2" y1="146.5" x2="64.8" y2="153.5" stroke="#059669" stroke-width="1.4"/>
+                <line x1="65.6" y1="145.3" x2="68.2" y2="152.3" stroke="#059669" stroke-width="1.4"/>
+                <!-- Triple ticks (|||) on shared leg OP1' -->
+                <line x1="51.2" y1="135.8" x2="55.6" y2="141.0" stroke="#2563eb" stroke-width="1.2"/>
+                <line x1="54.0" y1="133.5" x2="58.4" y2="138.7" stroke="#2563eb" stroke-width="1.2"/>
+                <line x1="56.8" y1="131.2" x2="61.2" y2="136.4" stroke="#2563eb" stroke-width="1.2"/>
+
+                <!-- Right angle marks at A and P1' (both sides) -->
+                <polyline points="100.4,164 100.4,158 106.4,158" fill="none" stroke="#059669" stroke-width="1.3"/>
+                <polyline points="82.5,114.9 86.4,119.5 91.0,115.6" fill="none" stroke="#2563eb" stroke-width="1.3"/>
+                <polyline points="82.5,114.9 78.6,110.3 83.2,106.4" fill="none" stroke="#d97706" stroke-width="1.3"/>
+
+                <!-- Angle labels ∠1, ∠2, ∠3 -->
+                <text x="51" y="160" font-size="8" font-weight="800" fill="#059669">∠1</text>
+                <text x="46" y="149" font-size="8" font-weight="800" fill="#2563eb">∠2</text>
+                <text x="39" y="137" font-size="8" font-weight="800" fill="#d97706">∠3</text>
+
+                <!-- h labels -->
+                <text x="111" y="152" font-size="7.8" font-weight="700" fill="#0d9488">h</text>
+                <text x="99" y="122" font-size="7.8" font-weight="700" fill="#0d9488">h</text>
+                <text x="80" y="99" font-size="7.8" font-weight="700" fill="#0d9488">h</text>
+
+                <!-- Vertices & Labels -->
+                <circle cx="24" cy="164" r="2.7" fill="#0f172a"/>
+                <circle cx="24" cy="134" r="2.3" fill="#0d9488"/>
+                <circle cx="24" cy="104" r="2.3" fill="#0f766e"/>
+                <circle cx="106.4" cy="164" r="2.5" fill="#059669"/>
+                <circle cx="106.4" cy="134" r="2.8" fill="#059669"/>
+                <circle cx="87.1" cy="111.0" r="2.6" fill="#2563eb"/>
+                <circle cx="67.9" cy="88.0" r="2.8" fill="#dc2626"/>
+
+                <text x="13" y="172" font-size="8.5" font-weight="800" fill="#0f172a">O</text>
+                <text x="10" y="137" font-size="8" font-weight="700" fill="#0d9488">P₁</text>
+                <text x="10" y="107" font-size="8" font-weight="700" fill="#0f766e">P₂</text>
+                <text x="103" y="175" font-size="8.5" font-weight="800" fill="#059669">A</text>
+                <text x="111" y="132" font-size="8.5" font-weight="800" fill="#059669">O'</text>
+                <text x="91" y="110" font-size="8.2" font-weight="800" fill="#2563eb">P₁'</text>
+                <text x="53" y="86" font-size="8.5" font-weight="800" fill="#dc2626">P₂'</text>
+              </svg>
+              <div class="diagram-caption">圖 C｜三個全等直角三角形與等邊撇號對照圖</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Task 4: Grade 10 Math Extensions -->
+        <section class="section">
+          <div class="sec-title violet">
+            <span>任務四｜高一數學素養延伸（三角比邊界計算・鈍角推廣・超越尺規）</span>
+            <span class="sec-tag">銜接 108 課綱高一三角比與多項式方程式</span>
+          </div>
+
+          <ol class="challenge-list">
+            <li>
+              <strong>【高一三角比應用：水平線 L₁ 最高能摺多高？】</strong><br>
+              觀察直角 <strong>△OAO'</strong>（已知 O'A = h、∠AOO' = β = θ/3）：<br>
+              (1) 請以 h 與銳角三角比表示底邊 OA = <span class="blank md">h / tan β</span>、斜邊 OO' = <span class="blank md">h / sin β</span>。<br>
+              (2) 若使用邊長 <strong>15 cm</strong> 的正方形色紙三等分 <strong>60°</strong>（即 β = 20°，已知 tan 20° ≈ 0.364），欲使落點 O' 留在色紙內（OA ≤ 15），則高度 h 最大不可超過 <span class="blank sm">5.46</span> cm（四捨五入至小數第二位；算式：h ≤ 15 × tan 20° ≈ 5.46）。
+            </li>
+
+            <li>
+              <strong>【策略遷移：如果是「鈍角」（90° &lt; θ &lt; 180°），該怎麼用色紙三等分？】</strong><br>
+              阿部恒摺紙法原本針對銳角。若現在給你一個 <strong>135° 的鈍角</strong>，請善用正方形紙角（90°）或角平分線，寫出一種將 135° 三等分為 45° 的摺紙策略：
+              <div class="answer-line">方法一：將 135° 拆成 90° + 45°，90° 的 1/3 為 30°，對多出的銳角 45° 三等分得 15°，相加得 30° + 15° = 45°。</div>
+              <div class="answer-line">方法二：先將 135° 對摺平分成兩個 67.5°（銳角），再對 67.5° 三等分得 22.5°，取兩份即為 45°！</div>
+            </li>
+
+            <li>
+              <strong>【數學史與代數連結：為何一張紙能贏過直尺與圓規？】</strong><br>
+              只用直尺與圓規求直線與圓的交點，代數上只能解一次與<strong>二</strong>次方程式；而將點摺到直線上（如 O→L₁）摺痕必切於拋物線，因此步驟④同時雙點對雙線（摺紙公理六）相當於找<strong>兩條拋物線的公切線</strong>，代數上可求解 <span class="blank xs">三</span> 次方程式（例如 60° 對應 tan(3β) = √3，令 t = tan 20° 滿足 <strong>t³ − 3√3 t² − 3t + √3 = 0</strong>），這正是摺紙能破解古希臘難題的根本原因！
+            </li>
+          </ol>
+        </section>
+
+        <!-- Self-assessment -->
+        <section class="section" style="margin-bottom:0">
+          <div class="sec-title" style="border-left-color:#475569">
+            <span>課堂學習自我檢核（請圈選最符合自己的星等）</span>
+            <span class="sec-tag">滿分 ★★★</span>
+          </div>
+          <table class="self-check-tbl">
+            <thead>
+              <tr>
+                <th style="width:78%">學習指標</th>
+                <th>自我評量</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. 我能不看步驟，獨立用一張正方形色紙完成六步驟銳角三等分摺紙。</td>
+                <td class="stars">☆ ☆ ☆</td>
+              </tr>
+              <tr>
+                <td>2. 我能向同學口頭解釋「為什麼翻摺後的 L₁' 必過原點 O 且垂直平分 O'P₂'」。</td>
+                <td class="stars">☆ ☆ ☆</td>
+              </tr>
+              <tr>
+                <td>3. 我能運用 RHS 與 SAS 全等證明 ∠1 = ∠2 = ∠3，並用三角比估計高度 h 上限。</td>
+                <td class="stars">☆ ☆ ☆</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>高一數學探究與實作｜銳角三等分摺紙學習單（背面）</span>
+        <span>第 2 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- ==================== PAGE 3: CUTTABLE TEMPLATE A (60° CLASSIC, 15cm × 15cm) ==================== -->
+    <article id="page3" class="sheet">
+      <header class="sheet-header">
+        <div>
+          <div class="sheet-title">實體摺紙底圖 A｜經典 60° 銳角三等分（15 × 15 cm 原比例）</div>
+          <div class="sheet-sub">列印比例請務必選「100% 實際大小（不縮放）」｜沿外框實線剪下即可動手摺紙（印在描圖紙效果更佳）</div>
+        </div>
+        <div class="student-meta">
+          <span>姓名<span class="meta-line name"></span></span>
+        </div>
+      </header>
+
+      <div class="template-wrap">
+        <div class="template-svg-box">
+          <!-- Exact 1:1 mm SVG: 176mm x 176mm, square is 150mm x 150mm at (15,12) to (165,162) -->
+          <svg width="176mm" height="176mm" viewBox="0 0 176 176" xmlns="http://www.w3.org/2000/svg">
+            <!-- Outer cutting border (150mm x 150mm exact) -->
+            <rect x="15" y="12" width="150" height="150" fill="#ffffff" stroke="#0f172a" stroke-width="0.6"/>
+            <!-- Scissors icon hint -->
+            <text x="15" y="9.5" font-size="3.3" font-weight="700" fill="#475569">✂ 沿外框實線剪下正方形色紙（15.0 × 15.0 cm）</text>
+
+            <!-- Exact 60° Ray L from O(15, 162) to Top Edge (15 + 150/sqrt(3) = 101.60, 12) -->
+            <line x1="15" y1="162" x2="101.60" y2="12" stroke="#dc2626" stroke-width="0.65"/>
+            <!-- Angle arc for 60° -->
+            <path d="M 35 162 A 20 20 0 0 0 25 144.68" fill="none" stroke="#dc2626" stroke-width="0.45"/>
+            <text x="31" y="154" font-size="4.2" font-weight="700" fill="#dc2626">θ = 60°</text>
+            <text x="103.5" y="18" font-size="4.5" font-weight="800" fill="#dc2626">射線 L（60°）</text>
+
+            <!-- Gentle left-edge ruler ticks every 10mm (1cm) up to 7cm so student can pick any 2h -->
+            <g stroke="#64748b" stroke-width="0.3">
+              <line x1="15" y1="152" x2="17.5" y2="152"/>
+              <line x1="15" y1="142" x2="17.5" y2="142"/>
+              <line x1="15" y1="132" x2="17.5" y2="132"/>
+              <line x1="15" y1="122" x2="17.5" y2="122"/>
+              <line x1="15" y1="112" x2="19.5" y2="112" stroke="#0f766e" stroke-width="0.5"/>
+              <line x1="15" y1="102" x2="17.5" y2="102"/>
+              <line x1="15" y1="92" x2="17.5" y2="92"/>
+            </g>
+            <!-- Suggested P2 dot at 2h = 5.0 cm (h = 2.5 cm) -->
+            <circle cx="15" cy="112" r="1.2" fill="#0f766e"/>
+            <text x="20.5" y="113.3" font-size="3.4" font-weight="700" fill="#0f766e">建議 P₂（2h = 5 cm，亦可自選其他高度）</text>
+
+            <!-- Subtle right-edge corresponding 5cm tick for straight horizontal folding -->
+            <line x1="160.5" y1="112" x2="165" y2="112" stroke="#0f766e" stroke-width="0.45"/>
+            <text x="148" y="110.5" font-size="3.0" fill="#0f766e">5 cm 參考記號</text>
+
+            <!-- Origin O -->
+            <circle cx="15" cy="162" r="1.4" fill="#0f172a"/>
+            <text x="9.5" y="167.5" font-size="5" font-weight="800" fill="#0f172a">O</text>
+            <text x="84" y="168" font-size="3.6" font-weight="700" fill="#334155" text-anchor="middle">底邊（步驟③向上對齊 L₂；步驟⑥向上對齊 OP₁'）</text>
+            <text x="10.5" y="90" font-size="3.4" font-weight="700" fill="#334155" transform="rotate(-90 10.5 90)" text-anchor="middle">左邊緣（步驟②對齊左邊緣平摺）</text>
+          </svg>
+        </div>
+
+        <div class="tips-grid">
+          <div class="tips-box">
+            <strong>✂ 實體摺紙 4 句口訣：</strong><br>
+            ① 選 <strong>P₂</strong> 平摺出水平線 <strong>L₂</strong>；② <strong>底邊摺向 L₂</strong> 得平分線 <strong>L₁</strong>（交點 P₁）；<br>
+            ③ 抓起左下角翻上，<strong>同時讓 O 落於 L₁（O'）且 P₂ 落於 L（P₂'）</strong>，壓實摺痕 M；<br>
+            ④ 延伸翻上來的 L₁' 到 O 得上線 <strong>OP₁' (40°)</strong>，最後<strong>底邊摺向 OP₁'</strong> 得下線 <strong>OO' (20°)</strong>！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">比例校正尺（列印後實測應精準為 5.0 cm）：</div>
+            <svg width="56mm" height="11mm" viewBox="0 0 56 11" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="6" x2="53" y2="6" stroke="#0f172a" stroke-width="0.5"/>
+              <g stroke="#0f172a" stroke-width="0.45">
+                <line x1="3" y1="2.5" x2="3" y2="6"/>
+                <line x1="13" y1="3.5" x2="13" y2="6"/>
+                <line x1="23" y1="3.5" x2="23" y2="6"/>
+                <line x1="33" y1="3.5" x2="33" y2="6"/>
+                <line x1="43" y1="3.5" x2="43" y2="6"/>
+                <line x1="53" y1="2.5" x2="53" y2="6"/>
+              </g>
+              <g font-size="2.9" fill="#334155" text-anchor="middle">
+                <text x="3" y="10">0</text><text x="13" y="10">1</text><text x="23" y="10">2</text>
+                <text x="33" y="10">3</text><text x="43" y="10">4</text><text x="53" y="10">5 cm</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>高一數學探究與實作｜底圖 A：經典 60° 銳角三等分實作紙（15 × 15 cm）</span>
+        <span>第 3 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- ==================== PAGE 4: CUTTABLE TEMPLATE B (FREE ACUTE ANGLE, 15cm × 15cm) ==================== -->
+    <article id="page4" class="sheet">
+      <header class="sheet-header">
+        <div>
+          <div class="sheet-title">實體摺紙底圖 B｜自由銳角挑戰底圖（15 × 15 cm 原比例）</div>
+          <div class="sheet-sub">請在邊緣任選一個銳角標記點（如 45°、54°、75°），用直尺從 O 連出射線 L，並刻意改選不同高度 2h 驗證！</div>
+        </div>
+        <div class="student-meta">
+          <span>自選角度 θ = <span class="meta-line"></span>°</span>
+        </div>
+      </header>
+
+      <div class="template-wrap">
+        <div class="template-svg-box">
+          <!-- Exact 1:1 mm SVG: 150mm x 150mm square with exact perimeter degree marks -->
+          <svg width="176mm" height="176mm" viewBox="0 0 176 176" xmlns="http://www.w3.org/2000/svg">
+            <rect x="15" y="12" width="150" height="150" fill="#ffffff" stroke="#0f172a" stroke-width="0.6"/>
+            <text x="15" y="4.5" font-size="3.2" font-weight="700" fill="#475569">✂ 沿外框實線剪下（15.0 × 15.0 cm｜先用直尺從 O 連接任一紅點畫出射線 L）</text>
+
+            <!-- Exact angle marks along RIGHT edge (x = 165, y = 162 - 150*tan(theta)) -->
+            <g fill="#dc2626" stroke="#dc2626">
+              <!-- 30°: y = 75.40 -->
+              <circle cx="165" cy="75.40" r="1.0"/><text x="167.5" y="76.5" font-size="3.2" stroke="none" font-weight="700">30°</text>
+              <!-- 36°: y = 53.02 -->
+              <circle cx="165" cy="53.02" r="1.0"/><text x="167.5" y="54.1" font-size="3.2" stroke="none" font-weight="700">36°</text>
+              <!-- 45°: y = 12.00 -->
+              <circle cx="165" cy="12.00" r="1.1"/><text x="167.5" y="13.2" font-size="3.4" stroke="none" font-weight="800">45°</text>
+            </g>
+
+            <!-- Exact angle marks along TOP edge (y = 12, x = 15 + 150/tan(theta)) -->
+            <g fill="#dc2626" stroke="#dc2626">
+              <!-- 54°: x = 123.98 -->
+              <circle cx="123.98" cy="12" r="1.0"/><text x="123.98" y="10.0" font-size="3.2" stroke="none" font-weight="700" text-anchor="middle">54°</text>
+              <!-- 60°: x = 101.60 -->
+              <circle cx="101.60" cy="12" r="1.0"/><text x="101.60" y="10.0" font-size="3.2" stroke="none" font-weight="700" text-anchor="middle">60°</text>
+              <!-- 72°: x = 63.74 -->
+              <circle cx="63.74" cy="12" r="1.0"/><text x="63.74" y="10.0" font-size="3.2" stroke="none" font-weight="700" text-anchor="middle">72°</text>
+              <!-- 75°: x = 55.19 (placed cleanly inside below top edge so it never touches 72°) -->
+              <circle cx="55.19" cy="12" r="1.1"/><text x="55.19" y="17.2" font-size="3.3" stroke="none" font-weight="800" text-anchor="middle">75°</text>
+              <!-- 81°: x = 38.76 -->
+              <circle cx="38.76" cy="12" r="1.0"/><text x="38.76" y="10.0" font-size="3.2" stroke="none" font-weight="700" text-anchor="middle">81°</text>
+            </g>
+
+            <!-- Left edge cm ticks (1cm ~ 7cm) -->
+            <g stroke="#0f766e" stroke-width="0.35">
+              <line x1="15" y1="152" x2="18" y2="152"/><text x="19" y="153" font-size="2.6" stroke="none" fill="#64748b">1</text>
+              <line x1="15" y1="142" x2="18" y2="142"/><text x="19" y="143" font-size="2.6" stroke="none" fill="#64748b">2</text>
+              <line x1="15" y1="132" x2="18" y2="132"/><text x="19" y="133" font-size="2.6" stroke="none" fill="#64748b">3</text>
+              <line x1="15" y1="122" x2="18" y2="122"/><text x="19" y="123" font-size="2.6" stroke="none" fill="#64748b">4</text>
+              <line x1="15" y1="112" x2="18" y2="112"/><text x="19" y="113" font-size="2.6" stroke="none" fill="#64748b">5</text>
+              <line x1="15" y1="102" x2="18" y2="102"/><text x="19" y="103" font-size="2.6" stroke="none" fill="#64748b">6</text>
+              <line x1="15" y1="92" x2="18" y2="92"/><text x="19" y="93" font-size="2.6" stroke="none" fill="#64748b">7 cm</text>
+            </g>
+
+            <!-- Watermark prompt in center -->
+            <text x="90" y="88" font-size="4.4" font-weight="700" fill="#cbd5e1" text-anchor="middle">用直尺連接 O 與上方／右方任一紅點</text>
+            <text x="90" y="95" font-size="3.6" fill="#cbd5e1" text-anchor="middle">（提醒：若選 30°～45° 較小銳角，P₂ 建議選在 3～4 cm 處）</text>
+
+            <!-- Origin O -->
+            <circle cx="15" cy="162" r="1.4" fill="#0f172a"/>
+            <text x="9.5" y="167.5" font-size="5" font-weight="800" fill="#0f172a">O</text>
+            <text x="88" y="168" font-size="3.6" font-weight="700" fill="#334155" text-anchor="middle">底邊（完成後將實測數據填入第 1 頁「任務二」表格）</text>
+          </svg>
+        </div>
+
+        <div class="tips-grid">
+          <div class="tips-box">
+            <strong>💡 高一探究小提醒：</strong><br>
+            1. 試試看選 <strong>45°</strong>（目標三個 15°）或 <strong>75°</strong>（目標三個 25°），並與底圖 A 選擇<strong>不同的高度 2h</strong>。<br>
+            2. 若選 30°～45° 較小的銳角，依「任務四」三角比公式 <strong>h ≤ 15 tan(θ/3)</strong>，建議把 P₂（2h）設在 <strong>3～4 cm</strong> 較容易操作！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">比例校正尺（列印後實測應精準為 5.0 cm）：</div>
+            <svg width="56mm" height="11mm" viewBox="0 0 56 11" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="6" x2="53" y2="6" stroke="#0f172a" stroke-width="0.5"/>
+              <g stroke="#0f172a" stroke-width="0.45">
+                <line x1="3" y1="2.5" x2="3" y2="6"/>
+                <line x1="13" y1="3.5" x2="13" y2="6"/>
+                <line x1="23" y1="3.5" x2="23" y2="6"/>
+                <line x1="33" y1="3.5" x2="33" y2="6"/>
+                <line x1="43" y1="3.5" x2="43" y2="6"/>
+                <line x1="53" y1="2.5" x2="53" y2="6"/>
+              </g>
+              <g font-size="2.9" fill="#334155" text-anchor="middle">
+                <text x="3" y="10">0</text><text x="13" y="10">1</text><text x="23" y="10">2</text>
+                <text x="33" y="10">3</text><text x="43" y="10">4</text><text x="53" y="10">5 cm</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>高一數學探究與實作｜底圖 B：自由銳角挑戰底圖（15 × 15 cm）</span>
+        <span>第 4 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      const btnPrint = document.getElementById('btnPrint');
+      const btnStudent = document.getElementById('btnStudent');
+      const btnTeacher = document.getElementById('btnTeacher');
+      const selScope = document.getElementById('selScope');
+
+      const pages = {
+        p1: document.getElementById('page1'),
+        p2: document.getElementById('page2'),
+        p3: document.getElementById('page3'),
+        p4: document.getElementById('page4')
+      };
+
+      btnPrint.addEventListener('click', () => window.print());
+
+      btnStudent.addEventListener('click', () => {
+        document.body.classList.remove('show-answers');
+        btnStudent.classList.add('active');
+        btnTeacher.classList.remove('active');
+      });
+
+      btnTeacher.addEventListener('click', () => {
+        document.body.classList.add('show-answers');
+        btnTeacher.classList.add('active');
+        btnStudent.classList.remove('active');
+      });
+
+      selScope.addEventListener('change', () => {
+        const v = selScope.value;
+        const map = {
+          all: ['p1', 'p2', 'p3', 'p4'],
+          ws: ['p1', 'p2'],
+          tpl: ['p3', 'p4'],
+          p3: ['p3'],
+          p4: ['p4']
+        };
+        const visible = new Set(map[v] || map.all);
+        Object.keys(pages).forEach(k => {
+          pages[k].classList.toggle('hidden-page', !visible.has(k));
+        });
+      });
+    })();
+  </script>
+<script>
+(()=>{
+ const wrap=document.querySelector('.pages-wrap'),buttons=document.querySelectorAll('.paper-tools button')
+ let full=false
+ function size(){
+  wrap.style.setProperty('--paper-scale',full?1:Math.min(1,(wrap.clientWidth-6)/(210*96/25.4)))
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(full))))
+  if(!full)wrap.scrollLeft=0
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const pages=[...wrap.querySelectorAll('.sheet')].filter(p=>p.offsetHeight)
+  const current=pages.find(p=>p.getBoundingClientRect().bottom>60)
+  const y=current?.getBoundingClientRect().top
+  full=!!i;size()
+  if(current)window.scrollBy(0,current.getBoundingClientRect().top-y)
+ })
+ window.addEventListener('resize',size);size()
+})()
+</script></body>
+</html>

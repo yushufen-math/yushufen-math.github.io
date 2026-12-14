@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 07｜柏拉圖立體摺紙（三）：正十二面體 × 正二十面體（單張展開圖直覺版）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      background: linear-gradient(135deg, #f5f3ff 0%, #f8fafc 45%, #fffbeb 100%);
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .container { max-width: 940px; width: 100%; }
+    .hero { text-align: center; margin-bottom: 24px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 14px; border-radius: 999px;
+      background: #ede9fe; color: #6d28d9;
+      font-size: 13px; font-weight: 800; margin-bottom: 11px;
+      border: 1px solid #ddd6fe;
+    }
+    h1 {
+      font-size: clamp(24px, 4vw, 35px);
+      font-weight: 900; letter-spacing: -0.02em; margin-bottom: 8px;
+    }
+    .lead {
+      font-size: 15px; color: #475569;
+      max-width: 710px; margin: 0 auto; line-height: 1.68;
+    }
+
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 0 auto 22px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    .road-item {
+      padding: 9px 11px; border-radius: 11px;
+      border: 1px solid #cbd5e1; background: #f8fafc;
+      font-size: 12.5px; color: #334155;
+    }
+    .road-item.current {
+      background: linear-gradient(135deg, #f5f3ff, #fffbeb);
+      border-color: #8b5cf6; color: #0f172a;
+      box-shadow: 0 3px 12px rgba(124, 58, 237, 0.16);
+    }
+    .road-item strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .road-badge {
+      display: inline-block; font-size: 10.5px; font-weight: 800;
+      padding: 1px 7px; border-radius: 999px; margin-bottom: 4px;
+      background: #10b981; color: #fff;
+    }
+    .road-item.current .road-badge { background: linear-gradient(135deg, #7c3aed, #d97706); color: #fff; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px;
+      text-decoration: none; color: inherit; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px rgba(124, 58, 237, 0.16);
+      border-color: #c4b5fd;
+    }
+    .icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin-bottom: 12px;
+    }
+    .icon.violet { background: #f5f3ff; color: #7c3aed; }
+    .icon.amber { background: #fffbeb; color: #d97706; }
+    .card h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: #475569; line-height: 1.65; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tag {
+      font-size: 12px; font-weight: 600; padding: 3px 9px;
+      border-radius: 6px; background: #f1f5f9; color: #334155;
+    }
+    .cta {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #ffffff;
+    }
+    .cta.amber { background: linear-gradient(135deg, #d97706, #ea580c); }
+
+    .material-bar {
+      margin-top: 18px; background: #ffffff; border: 1px solid #e2e8f0;
+      border-radius: 14px; padding: 13px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13px; color: #334155;
+    }
+    .material-bar strong { color: #0f172a; }
+
+    footer {
+      text-align: center; margin-top: 22px; font-size: 12.5px; color: #64748b;
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <main class="container">
+    <div style="display:flex;justify-content:flex-start;margin-bottom:14px;"><a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;border:1px solid #cbd5e1;background:rgba(255,255,255,0.92);color:#0f172a;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 8px rgba(15,23,42,0.06);">← 課程總目錄</a><a href="../student.html#u7" style="margin-left:6px;background:#174997;color:white;padding:10px;border-radius:10px;font-size:14px;text-decoration:none">單元小測驗 →</a></div>
+    <header class="hero">
+      <div class="pill">✦ 柏拉圖正多面體三部曲 3 / 3・壓軸最終章・單張展開圖直覺版</div>
+      <h1>正十二面體 × 正二十面體互動教學網</h1>
+      <p class="lead">
+        一張展開圖直接摺出終極雙雄！剪下第 3–4 頁的 <strong>12 面正十二面體單張展開圖</strong>（11 摺・19 瓣）與 <strong>20 面正二十面體 5–10–5 單張展開圖</strong>（19 摺・11 瓣），3 步就能立體合體，再以 3D 透視揭曉<strong>三張互相垂直的黃金矩形</strong>與<strong>截角變身足球 C₆₀</strong>！
+      </p>
+    </header>
+
+    <section class="roadmap" aria-label="柏拉圖正多面體三單元課程進度">
+      <div class="road-item">
+        <span class="road-badge">✓ UNIT 05・單張展開圖</span>
+        <strong>① 正四面體 × 正六面體</strong>
+        <span>4 面／6 面單張展開圖・唯有五種・尤拉邊瓣定理・1:3 切割</span>
+      </div>
+      <div class="road-item">
+        <span class="road-badge">✓ UNIT 06・單張展開圖</span>
+        <strong>② 正八面體與對偶魔法</strong>
+        <span>8 面斜帶／蝶翼展開圖・正六↔正八對偶・二面角互補・空間密鋪</span>
+      </div>
+      <div class="road-item current">
+        <span class="road-badge">★ 最終章 UNIT 07・單張展開圖</span>
+        <strong>③ 正十二 × 正二十面體</strong>
+        <span>12 面／20 面單張展開圖・黃金矩形骨架・內接立方體・截角足球 C₆₀</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <a class="card" href="./simulator.html">
+        <div>
+          <div class="icon violet">⚽</div>
+          <h2>3D 單張展開圖摺紙與黃金比例學習器</h2>
+          <p>
+            第一篇提供雙路線 3D 單張展開圖立體摺起（路線 A：12 面雙碗單張展開圖 3 步合蓋正十二面體；路線 B：20 面 5–10–5 單張展開圖 3 步捲合正二十面體）；第二篇帶來「三張互相垂直黃金矩形」「正十二↔正二十對偶與內接立方體」及「一鍵截角變身足球 C₆₀」3D 實驗！
+          </p>
+          <div class="tags">
+            <span class="tag">12 面單張展開圖 3D 摺起</span>
+            <span class="tag">20 面 5-10-5 展開圖 3D 摺起</span>
+            <span class="tag">三張黃金矩形骨架</span>
+            <span class="tag">截角變身足球 C₆₀</span>
+          </div>
+        </div>
+        <div class="cta">進入 3D 互動學習器 ➜</div>
+      </a>
+
+      <a class="card" href="./worksheet.html">
+        <div>
+          <div class="icon amber">🖨️</div>
+          <h2>A4 探究學習單與 100% 原比例展開圖底圖</h2>
+          <p>
+            四頁 A4 精準原比例列印版：第 1–2 頁涵蓋單張展開圖實作檢核、黃金比例 φ 推導、三張黃金矩形座標證明、正十二內接正立方體與截角足球 C₆₀ 尤拉驗算；第 3–4 頁附 12 面正十二面體與 20 面正二十面體整張相連展開圖，支援紅字教師版切換。
+          </p>
+          <div class="tags">
+            <span class="tag">A4 雙面探究學習單</span>
+            <span class="tag">學生版／紅字教師版</span>
+            <span class="tag">12 面正十二單張底圖</span>
+            <span class="tag">20 面正二十單張底圖</span>
+          </div>
+        </div>
+        <div class="cta amber">開啟學習單與底圖 ➜</div>
+      </a>
+    </section>
+
+    <section class="material-bar" aria-label="課堂教具準備">
+      <div>
+        <strong>📦 課堂材料準備：</strong>
+        本單元 A4 單張展開圖底圖（第 3–4 頁，建議 120–160g 粉彩紙／西卡紙）＋ <strong>剪刀 ＋ 白膠／雙面膠</strong>
+      </div>
+      <div>
+        🏆 完課即集齊<strong>柏拉圖五個正多面體全套單張展開圖珍藏</strong>！
+      </div>
+    </section>
+
+    <footer>
+      φ = (1 + √5) / 2 ≈ 1.618｜正十二面體（V=20, E=30, F=12）｜正二十面體（V=12, E=30, F=20）｜足球 C₆₀（V=60, E=90, F=32）
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,3088 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>銳角三等分摺紙動態互動學習器（先學會摺紙・再理解證明）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    :root[data-theme="light"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-fg: #ffffff;
+      --accent: #0d9488;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --success: #059669;
+      --purple: #7c3aed;
+      --canvas-bg: #eef2f7;
+      --paper-front: #fffdf5;
+      --paper-back: #bfdbfe;
+      --paper-border: #334155;
+      --grid-line: rgba(148, 163, 184, 0.2);
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-fg: #ffffff;
+      --accent: #2dd4bf;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --success: #34d399;
+      --purple: #a78bfa;
+      --canvas-bg: #0f172a;
+      --paper-front: #1e293b;
+      --paper-back: #1d4ed8;
+      --paper-border: #94a3b8;
+      --grid-line: rgba(148, 163, 184, 0.11);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+    button { font-family: inherit; cursor: pointer; }
+    input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--primary); }
+    input[type="checkbox"] { cursor: pointer; accent-color: var(--primary); width: 16px; height: 16px; flex-shrink: 0; }
+
+    .app { max-width: 1420px; margin: 0 auto; padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+
+    /* Header */
+    .header { padding: 11px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+    .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title-row h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px;
+      background: var(--primary); color: var(--primary-fg);
+    }
+    .subtitle { font-size: 12px; color: var(--muted); }
+
+    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .phase-switch {
+      display: inline-flex; padding: 3px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--content); gap: 3px;
+    }
+    .phase-btn {
+      padding: 6px 13px; border-radius: 7px; border: none;
+      font-size: 13px; font-weight: 800; background: transparent; color: var(--fg);
+      transition: all 0.15s;
+    }
+    .phase-btn.active {
+      background: var(--primary); color: var(--primary-fg);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .phase-btn.theory.active { background: var(--purple); box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25); }
+
+    .tool-btn {
+      padding: 6px 11px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+      transition: all 0.15s;
+    }
+    .tool-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Step Bar */
+    .stage-bar {
+      padding: 8px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .stage-steps-row {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0;
+    }
+    .stage-btn {
+      padding: 6px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+      transition: all 0.15s; flex-shrink: 0; white-space: nowrap;
+    }
+    .stage-btn:hover { border-color: var(--primary); }
+    .stage-btn.active {
+      background: var(--primary); color: var(--primary-fg); border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+    .stage-btn.theory-btn.active {
+      background: var(--purple); border-color: var(--purple);
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.28);
+    }
+    .stage-btn.done-step {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .stage-btn.done-step.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+
+    .movie-btn {
+      padding: 6px 13px; border-radius: 8px; font-size: 13px; font-weight: 800;
+      border: none; background: linear-gradient(135deg, #059669, #0d9488); color: #fff;
+      box-shadow: 0 2px 7px rgba(5, 150, 105, 0.28); flex-shrink: 0; transition: opacity 0.15s;
+    }
+    .movie-btn:hover { opacity: 0.92; }
+    .movie-btn.playing { background: linear-gradient(135deg, #d97706, #ea580c); }
+
+    /* Main Grid */
+    .main-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+    @media (min-width: 1024px) { .main-grid { grid-template-columns: minmax(0, 1fr) 405px; } }
+
+    .canvas-card { overflow: hidden; display: flex; flex-direction: column; }
+    .stage-banner {
+      padding: 10px 16px; background: var(--content); border-bottom: 1px solid var(--border);
+      font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .stage-banner .hint { font-weight: 700; }
+    .stage-banner .meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); font-size: 12px; }
+
+    .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 11.4; min-height: 390px; max-height: 75vh; background: var(--canvas-bg); }
+    .legend {
+      pointer-events: none; position: absolute; left: 12px; bottom: 12px;
+      display: flex; flex-wrap: wrap; gap: 10px; padding: 6px 12px; border-radius: 10px;
+      background: var(--card); opacity: 0.94; border: 1px solid var(--border); font-size: 12px; font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--border); display: inline-block; }
+
+    .canvas-floating-bar {
+      position: absolute; right: 12px; bottom: 12px;
+      display: flex; gap: 6px;
+    }
+    .cam-bar {
+      position: absolute; right: 12px; top: 12px;
+      display: inline-flex; padding: 3px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); gap: 3px; opacity: 0.95;
+    }
+    .cam-btn {
+      padding: 4px 9px; border-radius: 7px; border: none;
+      font-size: 11.5px; font-weight: 700; background: transparent; color: var(--fg);
+      transition: all 0.15s;
+    }
+    .cam-btn:hover { color: var(--primary); }
+    .cam-btn.active { background: var(--primary); color: #fff; }
+    .float-btn {
+      padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.09); opacity: 0.96;
+    }
+    .float-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .float-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .float-btn.purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+    /* Timeline Strip under Canvas (Part 1) */
+    .timeline-strip {
+      padding: 8px 16px; border-top: 1px solid var(--border); background: var(--content);
+      display: flex; align-items: center; gap: 10px; font-size: 12px;
+    }
+    .timeline-dots { display: flex; align-items: center; gap: 4px; flex: 1; }
+    .tl-seg {
+      height: 6px; flex: 1; border-radius: 999px; background: var(--border); overflow: hidden;
+    }
+    .tl-fill { height: 100%; background: var(--primary); transition: width 0.08s; }
+    .tl-seg.done .tl-fill { background: var(--success); width: 100% !important; }
+
+    /* Sidebar */
+    .sidebar { display: flex; flex-direction: column; gap: 10px; }
+    .panel { padding: 13px 15px; display: flex; flex-direction: column; gap: 10px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .panel-head h2 { font-size: 15px; font-weight: 800; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .stat-box { background: var(--content); border: 1px solid var(--border); border-radius: 10px; padding: 7px 6px; }
+    .stat-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+
+    .eq-box {
+      background: var(--content); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 13px;
+    }
+    .eq-box.highlight { border-color: var(--primary); background: rgba(37, 99, 235, 0.06); }
+    .eq-box.success { border-color: var(--success); background: rgba(5, 150, 105, 0.08); }
+    .eq-box.warn { border-color: var(--warn); background: rgba(217, 119, 6, 0.08); }
+    .eq-box.purple { border-color: var(--purple); background: rgba(124, 58, 237, 0.07); }
+
+    /* Fold correspondence box */
+    .fold-map-box {
+      background: var(--content); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .fold-map-title { font-size: 12px; font-weight: 800; color: var(--fg); display: flex; justify-content: space-between; align-items: center; }
+    .fold-map-row {
+      display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.35;
+      padding: 5px 7px; border-radius: 7px; background: var(--card); border: 1px solid var(--border);
+    }
+    .fold-pill { font-weight: 800; padding: 1px 6px; border-radius: 5px; font-size: 11.5px; white-space: nowrap; }
+    .fold-arrow { font-weight: 800; color: var(--muted); flex-shrink: 0; }
+
+    /* CTA card after Fold 6 completion */
+    .cta-theory-card {
+      padding: 11px 12px; border-radius: 11px;
+      background: linear-gradient(135deg, rgba(124,58,237,0.10), rgba(37,99,235,0.08));
+      border: 1.5px solid var(--purple);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+
+    /* Proof stepper inside sidebar */
+    .proof-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .proof-tab-btn {
+      padding: 6px 4px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--content); color: var(--fg); font-size: 12px; font-weight: 700;
+      text-align: center; transition: all 0.15s;
+    }
+    .proof-tab-btn:hover { border-color: var(--purple); }
+    .proof-tab-btn.active {
+      background: var(--purple); color: #fff; border-color: var(--purple);
+      box-shadow: 0 2px 5px rgba(124, 58, 237, 0.28);
+    }
+    .proof-detail-card {
+      background: var(--content); border: 1.5px solid var(--purple); border-radius: 11px;
+      padding: 11px 12px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .proof-detail-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      font-weight: 800; font-size: 13.5px; color: var(--purple);
+    }
+    .proof-badge {
+      font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: rgba(124, 58, 237, 0.12); color: var(--purple); white-space: nowrap;
+    }
+    .proof-cond-list { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+    .proof-cond-item {
+      display: flex; align-items: flex-start; gap: 7px; padding: 6px 8px;
+      border-radius: 8px; background: var(--card); border: 1px solid var(--border);
+      font-size: 12px; line-height: 1.45;
+    }
+    .cond-tag {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 24px; height: 20px; padding: 0 5px; border-radius: 5px;
+      font-size: 11px; font-weight: 800; color: #fff; flex-shrink: 0; margin-top: 1px;
+    }
+    .proof-conclusion-bar {
+      padding: 7px 9px; border-radius: 8px; background: rgba(5, 150, 105, 0.1);
+      border: 1px solid rgba(5, 150, 105, 0.35); color: var(--fg);
+      font-size: 12.5px; font-weight: 700; line-height: 1.45;
+    }
+    .proof-nav-row { display: flex; gap: 6px; }
+
+    /* Challenge meter */
+    .meter-track { height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 6px; }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.08s, background 0.15s; }
+
+    /* Controls */
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+      transition: all 0.15s;
+    }
+    .btn:hover { opacity: 0.9; border-color: var(--primary); }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .btn-span2 { grid-column: span 2; }
+
+    .slider-group { display: flex; flex-direction: column; gap: 9px; padding-top: 6px; border-top: 1px solid var(--border); font-size: 12px; }
+    .slider-row-head { display: flex; justify-content: space-between; margin-bottom: 3px; align-items: center; }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
+    .preset-btn {
+      padding: 6px 6px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+      transition: all 0.15s;
+    }
+    .preset-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .preset-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .chk-list { display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
+    .chk-item { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+
+    .guide-list { padding-left: 18px; font-size: 12.5px; color: var(--fg); display: flex; flex-direction: column; gap: 5px; }
+    .guide-list li strong { color: var(--primary); }
+
+    .metrics-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; text-align: center;
+    }
+    .hidden { display: none !important; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-card {
+      max-width: 620px; width: 100%; max-height: 88vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px 22px; box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; }
+    .modal-head h3 { font-size: 17px; font-weight: 800; }
+    .close-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--content); color: var(--fg); font-size: 16px; font-weight: 700;
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="app">
+    <header class="card header">
+      <div class="brand">
+        <div class="brand-icon">⅓</div>
+        <div>
+          <div class="title-row">
+            <h1>銳角三等分摺紙互動學習器</h1>
+            <span id="stageBadge" class="badge">摺法 1 / 6</span>
+          </div>
+          <div class="subtitle">先用一張紙從頭到尾學會怎麼摺（6 步 3D 實體摺紙動畫）→ 再細說幾何原理與全等證明</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="phase-switch" role="tablist" aria-label="學習篇章切換">
+          <button id="btnPhaseFold" class="phase-btn active">🎨 第一篇：動手摺紙</button>
+          <button id="btnPhaseTheory" class="phase-btn theory">🔬 第二篇：原理與證明</button>
+        </div>
+        <button id="btnSound" class="tool-btn" title="開關摺紙音效">🔊 音效開</button>
+        <button id="btnHandout" class="tool-btn">📋 實體小抄</button>
+        <button id="btnTheme" class="tool-btn">🌙 暗色投影</button>
+        <a class="tool-btn" href="./index.html" style="text-decoration:none;">🏠 首頁</a>
+        <a class="tool-btn" href="../index.html" style="text-decoration:none;">📚 總目錄</a>
+        <button id="btnFullscreen" class="tool-btn">⛶ 全螢幕</button>
+      </div>
+    </header>
+
+    <!-- Part 1: Hands-on 6-Step Folding Bar -->
+    <div id="barPart1" class="card stage-bar">
+      <div class="stage-steps-row" role="tablist" aria-label="動手摺紙步驟">
+        <span class="muted" style="font-weight:800;margin-right:2px">六步摺法：</span>
+        <button data-foldstep="1" class="stage-btn active">① 摺銳角 L</button>
+        <button data-foldstep="2" class="stage-btn">② 摺水平 L₂</button>
+        <button data-foldstep="3" class="stage-btn">③ 底邊→L₂ 得 L₁</button>
+        <button data-foldstep="4" class="stage-btn">④ 關鍵：O→L₁・P₂→L</button>
+        <button data-foldstep="5" class="stage-btn">⑤ 壓上線 OP₁'</button>
+        <button data-foldstep="6" class="stage-btn">⑥ 底邊→OP₁' 完成</button>
+      </div>
+      <button id="btnPlayMovie" class="movie-btn">▶ 一鏡到底（完整 6 步）</button>
+    </div>
+
+    <!-- Part 2: Theory & Proof Bar -->
+    <div id="barPart2" class="card stage-bar hidden">
+      <div class="stage-steps-row" role="tablist" aria-label="原理與證明章節">
+        <span class="muted" style="font-weight:800;margin-right:2px">原理與證明探索：</span>
+        <button data-theory="1" class="stage-btn theory-btn active">① 親手挑戰公理六（雙點對雙線）</button>
+        <button data-theory="2" class="stage-btn theory-btn">② 五步完整全等幾何證明</button>
+        <button data-theory="3" class="stage-btn theory-btn">③ 為何能突破尺規（雙拋物線與三次方程）</button>
+      </div>
+      <button id="btnBackToFold" class="tool-btn">← 回到動手摺紙篇</button>
+    </div>
+
+    <div class="main-grid">
+      <!-- Left: Interactive Single-Sheet Origami Canvas -->
+      <section class="card canvas-card">
+        <div class="stage-banner">
+          <span id="stageHint" class="hint">從一張正方形色紙開始：按「播放本步翻摺」或「一鏡到底」，直觀學習如何把銳角三等分！</span>
+          <span id="scaleMeta" class="meta">色紙 20×20 cm｜h = 3.2 cm (2h = 6.4 cm)</span>
+        </div>
+
+        <div id="canvasWrap" class="canvas-wrap">
+          <canvas id="canvas"></canvas>
+
+          <div class="cam-bar" role="group" aria-label="3D 視角切換">
+            <button id="btnCam3D" class="cam-btn active" title="立體桌面摺紙視角">🧊 3D 立體</button>
+            <button id="btnCamLow" class="cam-btn" title="側面低角度觀察紙張拱起曲線">👀 側面低角</button>
+            <button id="btnCamTop" class="cam-btn" title="正上方平面幾何視角">📐 正上方</button>
+          </div>
+
+          <div id="canvasLegend" class="legend">
+            <span class="legend-item"><span class="swatch" style="background:var(--paper-front)"></span>色紙正面</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--paper-back)"></span>色紙背面</span>
+            <span class="legend-item"><span class="dot" style="background:#ef4444"></span>原角 L</span>
+            <span class="legend-item"><span class="dot" style="background:#0d9488"></span>L₁・L₂</span>
+            <span class="legend-item"><span class="dot" style="background:#10b981"></span>三等分線</span>
+            <span class="legend-item" style="color:var(--primary)">↻ 拖曳紙外可旋轉 3D</span>
+          </div>
+
+          <div class="canvas-floating-bar">
+            <button id="btnPrevNav" class="float-btn">← 上一步</button>
+            <button id="btnNextNav" class="float-btn primary">下一步 →</button>
+          </div>
+        </div>
+
+        <!-- Part 1 Progress Timeline Strip -->
+        <div id="timelineStrip" class="timeline-strip">
+          <span id="timelineLabel" class="mono" style="font-weight:800;color:var(--primary);white-space:nowrap">步驟 1 / 6</span>
+          <div class="timeline-dots">
+            <div class="tl-seg" data-tl="1"><div class="tl-fill" style="width:0%"></div></div>
+            <div class="tl-seg" data-tl="2"><div class="tl-fill" style="width:0%"></div></div>
+            <div class="tl-seg" data-tl="3"><div class="tl-fill" style="width:0%"></div></div>
+            <div class="tl-seg" data-tl="4"><div class="tl-fill" style="width:0%"></div></div>
+            <div class="tl-seg" data-tl="5"><div class="tl-fill" style="width:0%"></div></div>
+            <div class="tl-seg" data-tl="6"><div class="tl-fill" style="width:0%"></div></div>
+          </div>
+          <span id="timelinePhaseText" class="muted" style="white-space:nowrap">準備翻摺</span>
+        </div>
+      </section>
+
+      <!-- Right: Sidebar -->
+      <aside class="sidebar">
+        <!-- Panel 1: Live Angles + Step Guide / Proof -->
+        <div class="card panel">
+          <div class="panel-head">
+            <h2 id="panel1Title">動手摺紙指引</h2>
+            <span id="formulaTag" class="mono muted">一張紙實作</span>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="muted">原銳角 θ</div>
+              <div id="valTheta" class="stat-val mono" style="color:#ef4444">60.0°</div>
+            </div>
+            <div class="stat-box">
+              <div class="muted">三等分角 θ/3</div>
+              <div id="valBeta" class="stat-val mono" style="color:#10b981">20.00°</div>
+            </div>
+            <div class="stat-box">
+              <div class="muted">上線角度 2θ/3</div>
+              <div id="valTwoBeta" class="stat-val mono" style="color:#2563eb">40.00°</div>
+            </div>
+          </div>
+
+          <!-- Part 1 Step Description Card -->
+          <div id="boxFoldDesc" class="eq-box highlight">
+            <div id="foldDescTitle" style="font-weight:800;font-size:13.5px;color:var(--primary)">步驟 1｜摺出待三等分的銳角 L</div>
+            <div id="foldDescBody" style="margin-top:4px;font-size:12.5px;line-height:1.58"></div>
+          </div>
+
+          <!-- Part 1: Explicit Fold Correspondence Table (Which point/edge folds to where!) -->
+          <div id="boxFoldMap" class="fold-map-box">
+            <div class="fold-map-title">
+              <span>📌 這一步怎麼摺？哪點／哪邊摺到哪裡</span>
+              <span id="foldMapTag" class="mono muted">摺線 L</span>
+            </div>
+            <div id="foldMapRows" style="display:flex;flex-direction:column;gap:5px"></div>
+          </div>
+
+          <!-- Part 1 Step 6 Completion Bridge to Part 2 -->
+          <div id="boxTheoryCTA" class="cta-theory-card hidden">
+            <div style="font-weight:800;font-size:13.5px;color:var(--purple)">🎉 太棒了！你已經學會完整三等分摺紙法！</div>
+            <div class="muted" style="line-height:1.5;color:var(--fg)">
+              現在你已經能親手摺出精準的 <strong>θ/3</strong> 與 <strong>2θ/3</strong>！想知道「為什麼只要同時讓 O→L₁、P₂→L，三個角就一定完全相等」嗎？
+            </div>
+            <button id="btnGoToTheory" class="btn btn-purple">🔬 進入【第二篇：原理與五步幾何證明】 →</button>
+          </div>
+
+          <!-- Part 2-1: Axiom 6 Interactive Challenge -->
+          <div id="boxChallenge" class="eq-box warn hidden">
+            <div class="panel-head">
+              <span style="font-weight:800;font-size:13px;color:var(--warn)">🎯 親手體驗公理六（雙點對雙線）</span>
+              <span id="challengeStatusBadge" class="mono" style="font-size:12px;font-weight:800">尚未對齊</span>
+            </div>
+            <div class="muted" style="margin-top:4px;line-height:1.5">
+              剛才第 ④ 步是整個摺紙的靈魂！保持 <strong>左下角 O 落在 L₁（橘點 O'）</strong>，在畫布左右拖曳 <strong>O'</strong>，觀察 <strong>P₂'</strong> 如何沿虛線軌跡移動，找到讓 <strong>P₂'</strong> 剛好落在紅線 <strong>L</strong> 上的唯一位置！
+            </div>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;font-size:12px">
+              <span>點 O → 線 L₁：<strong style="color:var(--success)">✓ 已對齊</strong></span>
+              <span>點 P₂' 距線 L：<strong id="valTryErr" class="mono">0.00 cm</strong></span>
+            </div>
+            <div class="meter-track">
+              <div id="tryMeterFill" class="meter-fill" style="width:30%;background:#f59e0b"></div>
+            </div>
+            <div style="margin-top:9px;display:flex;gap:6px">
+              <button id="btnSnapAxiom6" class="btn btn-accent" style="flex:1;padding:6px 8px;font-size:12px">✨ 一鍵精準對齊</button>
+              <button id="btnRandomTry" class="btn" style="padding:6px 8px;font-size:12px">🎲 重新試摺</button>
+            </div>
+          </div>
+
+          <!-- Part 2-2: Crystal-Clear 5-Step Geometric Proof -->
+          <div id="boxProof" class="hidden" style="display:flex;flex-direction:column;gap:8px">
+            <div class="panel-head">
+              <span class="muted" style="font-weight:700">五步完整證明（點選編號或按下一證）：</span>
+              <span id="proofStepCounter" class="mono" style="font-size:12px;font-weight:800;color:var(--purple)">步驟 1 / 5</span>
+            </div>
+
+            <div class="proof-tabs" role="tablist" aria-label="證明步驟">
+              <button data-proof="1" class="proof-tab-btn active">① 等長</button>
+              <button data-proof="2" class="proof-tab-btn">② 垂直</button>
+              <button data-proof="3" class="proof-tab-btn">③ RHS</button>
+              <button data-proof="4" class="proof-tab-btn">④ SAS</button>
+              <button data-proof="5" class="proof-tab-btn">⑤ 結論</button>
+            </div>
+
+            <div class="proof-detail-card">
+              <div class="proof-detail-head">
+                <span id="proofDetailTitle">① 起手條件：找出三段相等的邊長 h</span>
+                <span id="proofDetailBadge" class="proof-badge">單撇 | = h</span>
+              </div>
+              <div id="proofDetailIntro" style="font-size:12.5px;line-height:1.5"></div>
+              <div id="proofCondList" class="proof-cond-list"></div>
+              <div id="proofConclusionBar" class="proof-conclusion-bar"></div>
+            </div>
+
+            <div class="proof-nav-row">
+              <button id="btnPrevProof" class="btn" style="flex:1;padding:6px 8px;font-size:12px">← 上一證</button>
+              <button id="btnProofCompareFold" class="btn" style="padding:6px 9px;font-size:12px" title="對照第 ④ 步翻摺前後，看清鏡射對應">📄 對照翻摺</button>
+              <button id="btnNextProof" class="btn btn-purple" style="flex:1;padding:6px 8px;font-size:12px">下一證 →</button>
+            </div>
+
+            <div class="metrics-row">
+              <div><div class="muted">三等股 (|)</div><strong id="valLenH" class="mono" style="color:#0d9488">3.20 cm</strong></div>
+              <div><div class="muted">共用斜邊 OO' (||)</div><strong id="valLenOO" class="mono" style="color:#10b981">9.36 cm</strong></div>
+              <div><div class="muted">共用股 OP₁' (|||)</div><strong id="valLenOP1" class="mono" style="color:#2563eb">8.79 cm</strong></div>
+            </div>
+          </div>
+
+          <!-- Part 2-3: Dual Parabolas & Cubic Equation -->
+          <div id="boxParabola" class="eq-box purple hidden">
+            <div class="panel-head">
+              <span style="font-weight:800;font-size:13px;color:var(--purple)">✦ 為何摺紙能做到尺規作圖做不到的事？</span>
+            </div>
+            <div style="margin-top:4px;font-size:12.5px;line-height:1.55">
+              古希臘已證明只用直尺與圓規無法三等分任意角（例如 60° → 20°），因為尺規只能解一次與二次方程。而摺紙公理六同時把 <strong>O→L₁</strong>、<strong>P₂→L</strong>，幾何上等價於找<strong>兩條拋物線 𝒫₁、𝒫₂ 的公切線 M</strong>（切點 T₁、T₂），代數上等於解<strong>三次方程式</strong>：
+            </div>
+            <div id="cubicEqDisplay" class="mono" style="margin-top:7px;padding:7px 9px;border-radius:8px;background:var(--card);border:1px solid var(--border);font-size:12px;font-weight:700;line-height:1.6"></div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Interactive Folding & Angle Controls -->
+        <div class="card panel">
+          <div class="panel-head">
+            <h2>翻摺動畫與紙張參數</h2>
+            <span id="foldStateBadge" class="mono muted" style="padding:2px 8px;border:1px solid var(--border);border-radius:6px;background:var(--content)">攤平 0%</span>
+          </div>
+
+          <div class="btn-grid">
+            <button id="btnPlayStepFold" class="btn btn-primary">▶ 播放本步翻摺</button>
+            <button id="btnToggleFlat" class="btn">📄 摺合／展開</button>
+          </div>
+
+          <div class="slider-group">
+            <div>
+              <div class="slider-row-head">
+                <label id="lblFoldTitle" for="sliderFold" class="muted">手動拖曳本步 3D 翻摺進度</label>
+                <span id="lblFold" class="mono" style="font-weight:700">0%（攤平）</span>
+              </div>
+              <input id="sliderFold" type="range" min="0" max="100" step="1" value="0" />
+            </div>
+
+            <div>
+              <div class="slider-row-head">
+                <label for="sliderTheta" class="muted">待三等分銳角 θ（15° ～ 84°）</label>
+                <span id="lblTheta" class="mono" style="font-weight:700">60.0°</span>
+              </div>
+              <input id="sliderTheta" type="range" min="15" max="84" step="0.5" value="60" />
+            </div>
+
+            <div>
+              <div class="slider-row-head">
+                <label for="sliderH" class="muted">水平摺線 L₁ 高度 h（L₂ 為 2h）</label>
+                <span id="lblH" class="mono" style="font-weight:700">h = 3.2 cm</span>
+              </div>
+              <input id="sliderH" type="range" min="0.06" max="0.28" step="0.005" value="0.16" />
+              <div id="hClampNote" class="muted" style="font-size:11px;margin-top:2px">試著改變 h：不管 L₂ 選多高，最後摺出的 θ/3 都完全相同！</div>
+            </div>
+          </div>
+
+          <div style="padding-top:8px;border-top:1px solid var(--border)">
+            <div class="muted" style="margin-bottom:5px">經典銳角快速切換：</div>
+            <div class="preset-grid">
+              <button data-angle="60" class="preset-btn active">60° → 20°</button>
+              <button data-angle="45" class="preset-btn">45° → 15°</button>
+              <button data-angle="75" class="preset-btn">75° → 25°</button>
+              <button data-angle="36" class="preset-btn">36° → 12°</button>
+              <button data-angle="54" class="preset-btn">54° → 18°</button>
+              <button data-angle="81" class="preset-btn">81° → 27°</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Visual Helper Layers -->
+        <div class="card panel">
+          <div class="panel-head"><h2>畫布輔助顯示</h2></div>
+          <div class="chk-list">
+            <label class="chk-item"><input id="chkFoldArrows" type="checkbox" /><span>顯示輔助翻摺箭頭與文字提示（進階引導）</span></label>
+            <label class="chk-item"><input id="chkXray" type="checkbox" checked /><span>色紙背面半透明透視（看清重合點與下方虛線）</span></label>
+            <label class="chk-item"><input id="chkProtractor" type="checkbox" /><span>顯示動態量角器刻度（檢驗三等分精度）</span></label>
+            <label class="chk-item"><input id="chkTriangles" type="checkbox" /><span>顯示三個全等直角三角形與等邊撇號</span></label>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Real-Paper Handout Modal -->
+  <div id="handoutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="handoutTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="handoutTitle">📋 課堂實體色紙操作小抄（一張紙六步驟）</h3>
+        <button id="btnCloseHandout" class="close-btn" aria-label="關閉">×</button>
+      </div>
+      <div class="muted">準備一張正方形色紙（建議 15×15 cm 雙面色紙或半透明描圖紙）：</div>
+      <ol class="guide-list">
+        <li><strong>步驟 ① 摺出銳角 L</strong>：從左下角 <strong>O</strong> 向上任意摺出一條斜摺痕 <strong>L</strong>，與底邊夾銳角 θ，壓實後展開。</li>
+        <li><strong>步驟 ② 摺出水平線 L₂</strong>：在紙張下半部任選高度（約 1/3 高度，θ 較小時選低一點），把下緣向上平摺（左邊對齊左邊），壓出水平摺痕 <strong>L₂</strong>（交左邊於 <strong>P₂</strong>）後展開。</li>
+        <li><strong>步驟 ③ 底邊摺向 L₂ 得平分線 L₁</strong>：將色紙<strong>底邊向上翻摺對齊 L₂</strong>，壓出平分線 <strong>L₁</strong>（交左邊於 <strong>P₁</strong>）後展開，此時 OP₁ = P₁P₂ = h。</li>
+        <li><strong>步驟 ④ 關鍵公理六翻摺</strong>：抓起左下角往右上方調整，<strong>同時讓左下角 O 落在 L₁ 上（記為 O'）、且左邊點 P₂ 落在射線 L 上（記為 P₂'）</strong>，對準後壓實摺痕 <strong>M</strong>！</li>
+        <li><strong>步驟 ⑤ 壓出上三等分線 OP₁' (2θ/3)</strong>：保持摺合時，沿翻過來的 <strong>L₁' 摺痕</strong>方向壓出延伸線直達左下角 O，展開後沿此線摺實即得 <strong>2θ/3</strong> 的射線 <strong>OP₁'</strong>。</li>
+        <li><strong>步驟 ⑥ 底邊摺向 OP₁' 得下三等分線 OO' (θ/3)</strong>：最後將<strong>底邊向上對摺與 OP₁' 重合</strong>（摺痕正好通過 O 與 O'），展開即完成銳角三等分！</li>
+      </ol>
+      <div class="eq-box highlight" style="font-size:12.5px">
+        <strong>💡 課堂引導建議：</strong>先讓學生跟著第一篇 6 步驟完成實體色紙三等分並用量角器驗證，再切換到「🔬 第二篇：原理與證明」引導全班一起發現背後的 RHS 與 SAS 全等三角形！
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('canvas');
+      const wrap = document.getElementById('canvasWrap');
+      const ctx = canvas.getContext('2d');
+
+      // DOM elements
+      const stageBadge = document.getElementById('stageBadge');
+      const stageHint = document.getElementById('stageHint');
+      const scaleMeta = document.getElementById('scaleMeta');
+      const formulaTag = document.getElementById('formulaTag');
+      const panel1Title = document.getElementById('panel1Title');
+
+      const btnPhaseFold = document.getElementById('btnPhaseFold');
+      const btnPhaseTheory = document.getElementById('btnPhaseTheory');
+      const barPart1 = document.getElementById('barPart1');
+      const barPart2 = document.getElementById('barPart2');
+      const btnPlayMovie = document.getElementById('btnPlayMovie');
+      const btnBackToFold = document.getElementById('btnBackToFold');
+      const btnGoToTheory = document.getElementById('btnGoToTheory');
+
+      const timelineStrip = document.getElementById('timelineStrip');
+      const timelineLabel = document.getElementById('timelineLabel');
+      const timelinePhaseText = document.getElementById('timelinePhaseText');
+      const tlSegs = Array.from(document.querySelectorAll('.tl-seg'));
+
+      const valTheta = document.getElementById('valTheta');
+      const valBeta = document.getElementById('valBeta');
+      const valTwoBeta = document.getElementById('valTwoBeta');
+
+      const boxFoldDesc = document.getElementById('boxFoldDesc');
+      const foldDescTitle = document.getElementById('foldDescTitle');
+      const foldDescBody = document.getElementById('foldDescBody');
+      const boxFoldMap = document.getElementById('boxFoldMap');
+      const foldMapTag = document.getElementById('foldMapTag');
+      const foldMapRows = document.getElementById('foldMapRows');
+      const boxTheoryCTA = document.getElementById('boxTheoryCTA');
+
+      const boxChallenge = document.getElementById('boxChallenge');
+      const challengeStatusBadge = document.getElementById('challengeStatusBadge');
+      const valTryErr = document.getElementById('valTryErr');
+      const tryMeterFill = document.getElementById('tryMeterFill');
+      const btnSnapAxiom6 = document.getElementById('btnSnapAxiom6');
+      const btnRandomTry = document.getElementById('btnRandomTry');
+
+      const boxProof = document.getElementById('boxProof');
+      const proofStepCounter = document.getElementById('proofStepCounter');
+      const proofDetailTitle = document.getElementById('proofDetailTitle');
+      const proofDetailBadge = document.getElementById('proofDetailBadge');
+      const proofDetailIntro = document.getElementById('proofDetailIntro');
+      const proofCondList = document.getElementById('proofCondList');
+      const proofConclusionBar = document.getElementById('proofConclusionBar');
+      const btnPrevProof = document.getElementById('btnPrevProof');
+      const btnNextProof = document.getElementById('btnNextProof');
+      const btnProofCompareFold = document.getElementById('btnProofCompareFold');
+      const valLenH = document.getElementById('valLenH');
+      const valLenOO = document.getElementById('valLenOO');
+      const valLenOP1 = document.getElementById('valLenOP1');
+
+      const boxParabola = document.getElementById('boxParabola');
+      const cubicEqDisplay = document.getElementById('cubicEqDisplay');
+
+      const foldStateBadge = document.getElementById('foldStateBadge');
+      const btnPlayStepFold = document.getElementById('btnPlayStepFold');
+      const btnToggleFlat = document.getElementById('btnToggleFlat');
+      const lblFoldTitle = document.getElementById('lblFoldTitle');
+      const sliderFold = document.getElementById('sliderFold');
+      const lblFold = document.getElementById('lblFold');
+      const sliderTheta = document.getElementById('sliderTheta');
+      const lblTheta = document.getElementById('lblTheta');
+      const sliderH = document.getElementById('sliderH');
+      const lblH = document.getElementById('lblH');
+      const hClampNote = document.getElementById('hClampNote');
+
+      const chkFoldArrows = document.getElementById('chkFoldArrows');
+      const chkXray = document.getElementById('chkXray');
+      const chkProtractor = document.getElementById('chkProtractor');
+      const chkTriangles = document.getElementById('chkTriangles');
+
+      const btnSound = document.getElementById('btnSound');
+      const btnTheme = document.getElementById('btnTheme');
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnHandout = document.getElementById('btnHandout');
+      const handoutModal = document.getElementById('handoutModal');
+      const btnCloseHandout = document.getElementById('btnCloseHandout');
+      const btnPrevNav = document.getElementById('btnPrevNav');
+      const btnNextNav = document.getElementById('btnNextNav');
+      const btnCam3D = document.getElementById('btnCam3D');
+      const btnCamLow = document.getElementById('btnCamLow');
+      const btnCamTop = document.getElementById('btnCamTop');
+
+      const foldStepButtons = Array.from(document.querySelectorAll('[data-foldstep]'));
+      const theoryButtons = Array.from(document.querySelectorAll('[data-theory]'));
+      const presetButtons = Array.from(document.querySelectorAll('.preset-btn'));
+      const proofButtons = Array.from(document.querySelectorAll('.proof-tab-btn'));
+
+      const PAPER_CM = 20.0;
+
+      // ================================================================
+      // OFFLINE WEB AUDIO API ORIGAMI SOUND ENGINE (ZERO EXTERNAL FILES)
+      // ================================================================
+      const SFX = (() => {
+        let ctxAudio = null;
+        let noiseBuf = null;
+        let lastScrubAt = 0;
+        const api = { enabled: true };
+
+        function ensureCtx() {
+          if (!api.enabled) return null;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!ctxAudio) {
+            ctxAudio = new AC();
+            // Build natural pink+white papery noise buffer (1.6s)
+            const len = Math.floor(ctxAudio.sampleRate * 1.6);
+            noiseBuf = ctxAudio.createBuffer(1, len, ctxAudio.sampleRate);
+            const data = noiseBuf.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < len; i++) {
+              const white = Math.random() * 2 - 1;
+              b0 = 0.99886 * b0 + white * 0.0555179;
+              b1 = 0.99332 * b1 + white * 0.0750759;
+              b2 = 0.96900 * b2 + white * 0.1538520;
+              b3 = 0.86650 * b3 + white * 0.3104856;
+              b4 = 0.55000 * b4 + white * 0.5329522;
+              b5 = -0.7616 * b5 - white * 0.0168980;
+              const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+              b6 = white * 0.115926;
+              // Papery blend: warm pink body + crisp white fiber sheen
+              data[i] = clamp(pink * 0.72 + white * 0.28, -1, 1);
+            }
+          }
+          if (ctxAudio.state === 'suspended') {
+            ctxAudio.resume().catch(() => {});
+          }
+          return ctxAudio;
+        }
+
+        function playTone(freq, startOffset, duration, vol = 0.11, type = 'triangle') {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime + startOffset;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        // Paper rustle during 3D fold/unfold
+        api.paperFold = function (dir = 'up', dur = 0.65) {
+          const ac = ensureCtx();
+          if (!ac || !noiseBuf) return;
+          const now = ac.currentTime;
+          const src = ac.createBufferSource();
+          src.buffer = noiseBuf;
+          src.loop = true;
+
+          const hp = ac.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(420, now);
+
+          const bp = ac.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.Q.setValueAtTime(1.35, now);
+          if (dir === 'up') {
+            bp.frequency.setValueAtTime(880, now);
+            bp.frequency.exponentialRampToValueAtTime(2250, now + dur * 0.58);
+            bp.frequency.exponentialRampToValueAtTime(1350, now + dur);
+          } else {
+            bp.frequency.setValueAtTime(1950, now);
+            bp.frequency.exponentialRampToValueAtTime(920, now + dur);
+          }
+
+          const gain = ac.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.14, now + dur * 0.25);
+          gain.gain.linearRampToValueAtTime(0.11, now + dur * 0.65);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          src.connect(hp);
+          hp.connect(bp);
+          bp.connect(gain);
+          gain.connect(ac.destination);
+          src.start(now, Math.random() * 0.5);
+          src.stop(now + dur + 0.03);
+        };
+
+        // Crisp finger sliding along crease at 100% fold
+        api.paperCrease = function () {
+          const ac = ensureCtx();
+          if (!ac || !noiseBuf) return;
+          const now = ac.currentTime;
+          const dur = 0.24;
+
+          const src = ac.createBufferSource();
+          src.buffer = noiseBuf;
+          const bp = ac.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.Q.setValueAtTime(2.5, now);
+          bp.frequency.setValueAtTime(1550, now);
+          bp.frequency.exponentialRampToValueAtTime(3600, now + dur * 0.45);
+          bp.frequency.exponentialRampToValueAtTime(2050, now + dur);
+
+          const gain = ac.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          src.connect(bp);
+          bp.connect(gain);
+          gain.connect(ac.destination);
+          src.start(now, Math.random() * 0.6);
+          src.stop(now + dur + 0.02);
+
+          // Subtle soft paper-settle tap
+          const osc = ac.createOscillator();
+          const g2 = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(175, now);
+          osc.frequency.exponentialRampToValueAtTime(85, now + 0.055);
+          g2.gain.setValueAtTime(0.075, now);
+          g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+          osc.connect(g2);
+          g2.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        };
+
+        // Tactile short rustle when scrubbing the fold slider manually
+        api.paperScrub = function (intensity = 0.5) {
+          const tNow = performance.now();
+          if (tNow - lastScrubAt < 65) return;
+          lastScrubAt = tNow;
+          const ac = ensureCtx();
+          if (!ac || !noiseBuf) return;
+          const now = ac.currentTime;
+          const dur = 0.075;
+          const src = ac.createBufferSource();
+          src.buffer = noiseBuf;
+          const bp = ac.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.Q.setValueAtTime(1.8, now);
+          bp.frequency.setValueAtTime(1100 + clamp(intensity, 0, 1) * 1400, now);
+          const gain = ac.createGain();
+          const vol = 0.045 + clamp(intensity, 0, 1) * 0.075;
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          src.connect(bp);
+          bp.connect(gain);
+          gain.connect(ac.destination);
+          src.start(now, Math.random() * 0.8);
+          src.stop(now + dur + 0.01);
+        };
+
+        // Gentle marimba chime for exact alignment (Step 4 & Axiom 6 challenge)
+        api.alignChime = function () {
+          playTone(523.25, 0.00, 0.28, 0.09, 'triangle'); // C5
+          playTone(659.25, 0.06, 0.30, 0.09, 'triangle'); // E5
+          playTone(783.99, 0.12, 0.42, 0.11, 'sine');     // G5
+        };
+
+        // Warm completion arpeggio (Step 6 finished / Proof Q.E.D.)
+        api.completeFanfare = function () {
+          const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+          notes.forEach((f, idx) => {
+            playTone(f, idx * 0.075, idx === notes.length - 1 ? 0.55 : 0.30, idx === notes.length - 1 ? 0.11 : 0.085, 'triangle');
+          });
+        };
+
+        // Subtle wooden UI click
+        api.uiTap = function () {
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(680, now);
+          osc.frequency.exponentialRampToValueAtTime(380, now + 0.032);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        };
+
+        return api;
+      })();
+
+      // State
+      const state = {
+        phase: 'fold',       // 'fold' (Part 1: 1..6) | 'theory' (Part 2: 1..3)
+        foldStep: 1,         // 1..6 in Part 1
+        maxFoldReached: 1,
+        theoryTab: 1,        // 1: Axiom 6 challenge, 2: 5-step Proof, 3: Dual Parabolas
+        proofStep: 1,        // 1..5 in Theory Tab 2
+
+        thetaDeg: 60.0,
+        h: 0.16,
+        fold: 0.0,           // 0..1 current step's physical 3D fold progress
+        stepCreased: false,  // whether the current foldStep has completed folding & left its crease
+
+        // Animation engine
+        animMode: null,      // null | 'step-cycle' | 'target' | 'movie'
+        animTarget: 0,
+        animPhase: 'up',     // 'up' | 'hold' | 'down' | 'done'
+        animTimer: 0,
+
+        tryX: 0.62,
+        tryAligned: false,
+        theme: 'light',
+        layers: {
+          foldArrows: false,
+          xray: true,
+          protractor: false,
+          triangles: false
+        },
+        dragTarget: null,
+        hoverTarget: null,
+        orbitStart: null,
+        cam: { scale: 400, cx: 360, cy: 280 },
+        cam3d: {
+          tilt: 34,          // degrees: 0 = flat top-down, 34 = natural 3D origami desk, 56 = dramatic side view
+          yaw: -12,          // degrees: horizontal orbit angle
+          targetTilt: 34,
+          targetYaw: -12,
+          focal: 3.15,
+          preset: '3d',      // '3d' | 'low' | 'top' | 'custom'
+          animating: false
+        }
+      };
+
+      const FOLD_META = {
+        1: {
+          badge: '摺法 1 / 6｜建立銳角 L',
+          hint: '先在一張正方形色紙的左下角 O 摺出一條斜摺痕 L（夾銳角 θ），壓實後展開！可拖曳紅點改角度。',
+          title: '步驟 ①｜摺出欲三等分的銳角 L',
+          body: '拿出一張正方形雙面色紙，從左下角頂點 <strong>O</strong> 向上任意摺出一條斜線 <strong>L</strong>（與底邊夾銳角 <strong>θ</strong>，例如經典的 60°）。將左上方紙角翻過去壓實摺痕後展開，就完成了待三等分的角！',
+          foldSliderLabel: '手動翻摺：沿射線 L 翻折與展開',
+          tag: '沿射線 L 摺出摺痕',
+          holdAtEnd: false
+        },
+        2: {
+          badge: '摺法 2 / 6｜摺水平線 L₂',
+          hint: '將紙張下緣向上平摺（保持左邊對齊左邊），在任選高度 2h 處壓出水平摺痕 L₂ 後展開！可上下拖曳青點 P₂。',
+          title: '步驟 ②｜任選高度摺出水平摺痕 L₂',
+          body: '在紙張下半部任選一個位置（左邊交點記為 <strong>P₂</strong>，高度 2h），將下半截色紙<strong>垂直向上平摺</strong>，確保左邊緣與左邊緣整齊重疊！壓實後展開，得到第一條水平線 <strong>L₂</strong>。',
+          foldSliderLabel: '手動翻摺：下緣沿 L₂ 向上翻折',
+          tag: '沿水平線 L₂ 向上對摺',
+          holdAtEnd: false
+        },
+        3: {
+          badge: '摺法 3 / 6｜底邊對齊 L₂ 得 L₁',
+          hint: '將最底邊（含左下角 O）向上翻摺，精準對齊剛才的水平線 L₂（點 O 對準點 P₂），壓出平分線 L₁ 後展開！',
+          title: '步驟 ③｜底邊向上摺至 L₂，壓出平分線 L₁',
+          body: '把色紙最下方的<strong>底邊向上翻起</strong>，讓底邊完全貼合在水平線 <strong>L₂</strong> 上（左下角 <strong>O</strong> 剛好對準 <strong>P₂</strong>）。壓實後展開，正中間就多出一條平分線 <strong>L₁</strong>（交左邊於 <strong>P₁</strong>），自然保證 <strong>OP₁ = P₁P₂ = h</strong>！',
+          foldSliderLabel: '手動翻摺：底邊向上對齊 L₂',
+          tag: '底邊摺向 L₂（平分高度）',
+          holdAtEnd: false
+        },
+        4: {
+          badge: '摺法 4 / 6｜關鍵對齊摺法',
+          hint: '最重要的一步！抓起左下角往右上方翻，同時讓「點 O 落在 L₁ 上 (O\')」且「點 P₂ 落在射線 L 上 (P₂\')」，壓實摺痕 M！',
+          title: '步驟 ④｜關鍵一步：同時讓 O→L₁、P₂→L！',
+          body: '抓起左下角慢慢往右上方翻摺並微調角度，直到<strong>同時滿足兩個對齊</strong>：① 左下角 <strong>O</strong> 剛好落在水平線 <strong>L₁</strong> 上（落點記為 <strong>O\'</strong>）；② 左邊點 <strong>P₂</strong> 剛好落在紅色射線 <strong>L</strong> 上（落點記為 <strong>P₂\'</strong>）。確認兩點同時對準後壓實摺痕 <strong>M</strong>！',
+          foldSliderLabel: '手動翻摺：沿關鍵摺痕 M 對齊',
+          tag: '沿關鍵摺痕 M（公理六）',
+          holdAtEnd: true
+        },
+        5: {
+          badge: '摺法 5 / 6｜壓出上線 OP₁\'',
+          hint: '保持步驟 ④ 摺合時，翻上來的 L₁\' 摺痕（段 KP₁\'）正好指向原 O！沿它延伸到 O 並摺實射線 OP₁\'（2θ/3）！',
+          title: '步驟 ⑤｜沿翻過來的 L₁\' 壓出上三等分線 OP₁\'',
+          body: '在步驟 ④ 摺合的狀態下，你會發現翻上來的 <strong>L₁\' 摺痕（線段 KP₁\'）竟然精準指回左下角原點 O</strong>！只要沿這條線壓出延伸痕到 O，展開後沿著 <strong>O → P₁\'</strong> 壓實整條摺痕，就得到了第一條三等分線 <strong>OP₁\'（角度 2θ/3）</strong>！',
+          foldSliderLabel: '手動翻摺：沿上線 OP₁\' 壓實摺痕',
+          tag: '壓出上三等分線 OP₁\'',
+          holdAtEnd: false
+        },
+        6: {
+          badge: '摺法 6 / 6｜三等分完成！',
+          hint: '最後一步！將底邊向上翻摺對齊剛才的藍線 OP₁\'（2θ/3），壓實後展開即得下線 OO\'（θ/3），大功告成！',
+          title: '步驟 ⑥｜底邊摺向 OP₁\'，完成銳角三等分！',
+          body: '將色紙<strong>底邊向上翻摺</strong>，使其與剛才摺出的藍色射線 <strong>OP₁\'（2θ/3）</strong>完全重疊並壓實摺痕！展開後這條角平分線正好經過 <strong>O\'</strong>，形成 <strong>OO\'（θ/3）</strong>。三等分銳角大功告成！接著可點擊下方按鈕進入「原理與證明篇」。',
+          foldSliderLabel: '手動翻摺：底邊向上對齊 OP₁\'',
+          tag: '底邊對齊 OP₁\'（平分 2θ/3）',
+          holdAtEnd: false
+        }
+      };
+
+      // Math helpers
+      function deg2rad(d) { return d * Math.PI / 180; }
+      function rad2deg(r) { return r * 180 / Math.PI; }
+      function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+      function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+      function maxValidH(thetaDeg) {
+        const beta = deg2rad(thetaDeg / 3);
+        return clamp(Math.min(0.28, 0.88 * Math.tan(beta)), 0.06, 0.28);
+      }
+
+      // Compute exact Abe geometry
+      function computeGeom(betaOverride = null) {
+        const theta = deg2rad(state.thetaDeg);
+        const exactBeta = theta / 3;
+        const beta = betaOverride !== null ? betaOverride : exactBeta;
+        const h = state.h;
+
+        const sinB = Math.sin(beta);
+        const cosB = Math.cos(beta);
+        const cotB = cosB / sinB;
+        const sin2B = Math.sin(2 * beta);
+        const cos2B = Math.cos(2 * beta);
+        const sin3B = Math.sin(3 * beta);
+        const cos3B = Math.cos(3 * beta);
+        const d = h / sinB;
+
+        const O = { x: 0, y: 0 };
+        const P1 = { x: 0, y: h };
+        const P2 = { x: 0, y: 2 * h };
+
+        const Op = { x: h * cotB, y: h };
+        const P1p = { x: h * cotB * cos2B, y: h * cotB * sin2B };
+        const P2p = { x: d * cos3B, y: d * sin3B };
+        const A = { x: Op.x, y: 0 };
+        const K = { x: h * (cos2B / sin2B), y: h };
+
+        // Axiom 6 crease M: nx*x + ny*y = c (moving flap is f <= 0)
+        const nx = cosB, ny = sinB, c = d / 2;
+
+        function rayToSquare(ang) {
+          const t = Math.tan(ang);
+          return t <= 1 ? { x: 1, y: t } : { x: 1 / t, y: 1 };
+        }
+        const L_end = rayToSquare(theta);
+        const ray1_end = rayToSquare(exactBeta);
+        const ray2_end = rayToSquare(2 * exactBeta);
+
+        // Dual parabolas for Theory Tab 3
+        const T1 = { x: h * cotB, y: h * (1 - cotB * cotB) / 2 };
+        const nLx = -Math.sin(theta), nLy = Math.cos(theta);
+        const eLx = Math.cos(theta), eLy = Math.sin(theta);
+        const p2Dist = 2 * h * Math.cos(theta);
+        const F0 = { x: 2 * h * Math.sin(theta) * eLx, y: 2 * h * Math.sin(theta) * eLy };
+        const denom = nLx * nx + nLy * ny;
+        const tT2 = Math.abs(denom) > 1e-9 ? (c - (P2p.x * nx + P2p.y * ny)) / denom : 0;
+        const T2 = { x: P2p.x + tT2 * nLx, y: P2p.y + tT2 * nLy };
+        const errP2toL = P2p.x * nLx + P2p.y * nLy;
+
+        const creaseM_seg = lineSegmentInSquare(nx, ny, c);
+
+        return {
+          theta, exactBeta, beta, h, d,
+          O, P1, P2, Op, P1p, P2p, A, K,
+          nx, ny, c,
+          L_end, ray1_end, ray2_end, creaseM_seg,
+          T1, T2, F0, eLx, eLy, nLx, nLy, p2Dist, errP2toL
+        };
+      }
+
+      // Return the active fold plane (nx, ny, c) where f(p)=nx*x+ny*y-c <= 0 is the moving flap!
+      function getActiveFoldPlane(g) {
+        if (state.phase === 'theory') {
+          return { nx: g.nx, ny: g.ny, c: g.c };
+        }
+        const s = state.foldStep;
+        if (s === 1) {
+          // Fold upper-left flap down-right along ray L (angle theta)
+          return { nx: Math.sin(g.theta), ny: -Math.cos(g.theta), c: 0 };
+        }
+        if (s === 2) {
+          // Fold bottom strip (y <= 2h) UP along L2 (y = 2h)
+          return { nx: 0, ny: 1, c: 2 * g.h };
+        }
+        if (s === 3) {
+          // Fold bottom strip (y <= h) UP along L1 (y = h) so bottom edge hits L2!
+          return { nx: 0, ny: 1, c: g.h };
+        }
+        if (s === 4) {
+          // Axiom 6 diagonal fold along M
+          return { nx: g.nx, ny: g.ny, c: g.c };
+        }
+        if (s === 5) {
+          // Fold upper-left flap down-right along ray OP1' (angle 2*beta) to crease OP1'
+          return { nx: Math.sin(2 * g.exactBeta), ny: -Math.cos(2 * g.exactBeta), c: 0 };
+        }
+        // s === 6: Fold bottom-right flap (y <= x*tan(beta)) UP onto ray OP1' along ray OO' (angle beta)!
+        return { nx: -Math.sin(g.exactBeta), ny: Math.cos(g.exactBeta), c: 0 };
+      }
+
+      // Geometry clipping helpers
+      function clipPolygonHalfPlane(poly, f, side) {
+        const out = [];
+        const n = poly.length;
+        for (let i = 0; i < n; i++) {
+          const a = poly[i];
+          const b = poly[(i + 1) % n];
+          const fa = side * f(a);
+          const fb = side * f(b);
+          const inA = fa >= -1e-9;
+          const inB = fb >= -1e-9;
+          if (inA && inB) out.push(b);
+          else if (inA && !inB) {
+            const t = fa / (fa - fb);
+            out.push({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
+          } else if (!inA && inB) {
+            const t = fa / (fa - fb);
+            out.push({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
+            out.push(b);
+          }
+        }
+        return out;
+      }
+
+      function clipSegmentHalfPlane(a, b, f, side) {
+        const fa = side * f(a);
+        const fb = side * f(b);
+        if (fa >= -1e-9 && fb >= -1e-9) return [a, b];
+        if (fa < -1e-9 && fb < -1e-9) return null;
+        const t = fa / (fa - fb);
+        const m = { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) };
+        return fa >= 0 ? [a, m] : [m, b];
+      }
+
+      function lineSegmentInSquare(nx, ny, c) {
+        const pts = [];
+        if (Math.abs(ny) > 1e-9) {
+          const y0 = c / ny;
+          if (y0 >= -1e-6 && y0 <= 1 + 1e-6) pts.push({ x: 0, y: clamp(y0, 0, 1) });
+          const y1 = (c - nx) / ny;
+          if (y1 >= -1e-6 && y1 <= 1 + 1e-6) pts.push({ x: 1, y: clamp(y1, 0, 1) });
+        }
+        if (Math.abs(nx) > 1e-9) {
+          const x0 = c / nx;
+          if (x0 >= -1e-6 && x0 <= 1 + 1e-6) pts.push({ x: clamp(x0, 0, 1), y: 0 });
+          const x1 = (c - ny) / nx;
+          if (x1 >= -1e-6 && x1 <= 1 + 1e-6) pts.push({ x: clamp(x1, 0, 1), y: 1 });
+        }
+        const uniq = [];
+        for (const p of pts) {
+          if (!uniq.some(q => Math.hypot(p.x - q.x, p.y - q.y) < 1e-5)) uniq.push(p);
+        }
+        return uniq.length >= 2 ? [uniq[0], uniq[1]] : null;
+      }
+
+      // ================================================================
+      // TRUE 3D CAMERA + ARC-LENGTH-PRESERVING CURVED PAPER FOLD ENGINE
+      // ================================================================
+      const LIGHT_DIR = (() => {
+        const lx = -0.40, ly = 0.32, lz = 0.86;
+        const m = Math.hypot(lx, ly, lz);
+        return { x: lx / m, y: ly / m, z: lz / m };
+      })();
+
+      // Build 1D arc-length-preserving curved fold profile for s in [0, maxS]
+      function buildBendProfile(foldP, maxS, steps = 14) {
+        const sMax = Math.max(0.02, maxS);
+        const ds = sMax / steps;
+        const rArr = new Float64Array(steps + 1);
+        const zArr = new Float64Array(steps + 1);
+        const gamArr = new Float64Array(steps + 1);
+        // Natural flexible paper curl mid-fold; smoothly flattens to 0 at 0% and 100%!
+        const curl = 0.62 * Math.sin(Math.PI * foldP) * (1 - 0.35 * foldP);
+        const baseLift = 0.003 * foldP; // tiny real paper thickness so folded flap sits cleanly on top
+        rArr[0] = 0;
+        zArr[0] = baseLift;
+        gamArr[0] = Math.PI * foldP;
+        for (let k = 0; k < steps; k++) {
+          const u = (k + 0.5) / steps;
+          const gam = clamp(Math.PI * foldP - curl * u, 0, Math.PI);
+          rArr[k + 1] = rArr[k] - ds * Math.cos(gam);
+          zArr[k + 1] = zArr[k] + ds * Math.sin(gam);
+          gamArr[k + 1] = gam;
+        }
+        return { steps, sMax, ds, rArr, zArr, gamArr, foldP };
+      }
+
+      // Evaluate exact 3D point (x, y, z) on the curved paper flap for any 2D point pt (f <= 0)
+      function bendPoint3D(pt, plane, profile) {
+        const signed = pt.x * plane.nx + pt.y * plane.ny - plane.c; // <= 0 for flap
+        const s = Math.max(0, -signed);
+        const fx = pt.x + s * plane.nx;
+        const fy = pt.y + s * plane.ny;
+        const t = clamp(s / profile.ds, 0, profile.steps);
+        const idx = Math.min(profile.steps - 1, Math.floor(t));
+        const frac = t - idx;
+        const r = profile.rArr[idx] + (profile.rArr[idx + 1] - profile.rArr[idx]) * frac;
+        const z = profile.zArr[idx] + (profile.zArr[idx + 1] - profile.zArr[idx]) * frac;
+        return { x: fx + r * plane.nx, y: fy + r * plane.ny, z };
+      }
+
+      // Compute camera view direction in world space (unit vector pointing FROM paper TOWARD camera)
+      function getCameraViewDir() {
+        const a = deg2rad(state.cam3d.tilt);
+        const phi = deg2rad(state.cam3d.yaw);
+        return {
+          x: Math.sin(a) * Math.sin(phi),
+          y: -Math.sin(a) * Math.cos(phi),
+          z: Math.cos(a)
+        };
+      }
+
+      // Camera layout setup
+      function updateCamera(w, h) {
+        const wideView = state.phase === 'theory' && state.theoryTab === 3;
+        if (wideView) {
+          const worldW = 1.72, worldH = 1.92, pad = 26;
+          const s = Math.min((w - pad * 2) / worldW, (h - pad * 2) / worldH);
+          state.cam.scale = s;
+          state.cam.cx = w / 2 - 0.04 * s;
+          state.cam.cy = h / 2 - 0.16 * s;
+        } else {
+          // Generous perspective framing centered cleanly on the origami sheet (0.5, 0.5)
+          const tiltRad = deg2rad(state.cam3d.tilt);
+          const worldW = 1.56 + 0.14 * Math.sin(tiltRad);
+          const worldH = 1.38 + 0.12 * Math.sin(tiltRad);
+          const pad = 22;
+          const s = Math.min((w - pad * 2) / worldW, (h - pad * 2) / worldH);
+          state.cam.scale = s;
+          state.cam.cx = w / 2 - 0.02 * s;
+          state.cam.cy = h / 2 + (0.04 + 0.07 * Math.sin(tiltRad)) * s;
+        }
+      }
+
+      // True 3D perspective projection: World (wx, wy, wz) -> Screen { x, y, depth, k }
+      function W2S(wx, wy, wz = 0) {
+        const px = wx - 0.5;
+        const py = wy - 0.5;
+        const pz = wz || 0;
+        const phi = deg2rad(state.cam3d.yaw);
+        const a = deg2rad(state.cam3d.tilt);
+        const cP = Math.cos(phi), sP = Math.sin(phi);
+        const cA = Math.cos(a), sA = Math.sin(a);
+
+        // Rotate around Z (yaw)
+        const x1 = px * cP - py * sP;
+        const y1 = px * sP + py * cP;
+        const z1 = pz;
+
+        // Rotate around X (tilt: top recedes into -z2, height lifts into +y2 & +z2)
+        const x2 = x1;
+        const y2 = y1 * cA + z1 * sA;
+        const z2 = -y1 * sA + z1 * cA;
+
+        const D = state.cam3d.focal;
+        const k = D / Math.max(0.45, D - z2);
+        return {
+          x: state.cam.cx + x2 * k * state.cam.scale,
+          y: state.cam.cy - y2 * k * state.cam.scale,
+          depth: z2,
+          k
+        };
+      }
+
+      // Exact closed-form inverse ray-casting from screen (sx, sy) to desk plane z = 0!
+      function S2W(sx, sy) {
+        const u = (sx - state.cam.cx) / state.cam.scale;
+        const v = (state.cam.cy - sy) / state.cam.scale;
+        const phi = deg2rad(state.cam3d.yaw);
+        const a = deg2rad(state.cam3d.tilt);
+        const cP = Math.cos(phi), sP = Math.sin(phi);
+        const cA = Math.cos(a), sA = Math.sin(a);
+        const D = state.cam3d.focal;
+
+        const denom = D * cA - v * sA;
+        const y1 = Math.abs(denom) > 1e-5 ? (v * D) / denom : 0;
+        const z2 = -y1 * sA;
+        const x1 = u * (D - z2) / D;
+
+        // Inverse yaw rotation + recenter at (0.5, 0.5)
+        return {
+          x: 0.5 + x1 * cP + y1 * sP,
+          y: 0.5 - x1 * sP + y1 * cP
+        };
+      }
+
+      function getCSS(varName) {
+        return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      }
+
+      // Drawing primitives (all 3D-aware via pt.z || 0!)
+      function drawPoly(pts, fillStyle, strokeStyle, lineWidth = 1.5) {
+        if (!pts || pts.length < 3) return;
+        ctx.beginPath();
+        const p0 = W2S(pts[0].x, pts[0].y, pts[0].z || 0);
+        ctx.moveTo(p0.x, p0.y);
+        for (let i = 1; i < pts.length; i++) {
+          const pi = W2S(pts[i].x, pts[i].y, pts[i].z || 0);
+          ctx.lineTo(pi.x, pi.y);
+        }
+        ctx.closePath();
+        if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
+        if (strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = lineWidth; ctx.stroke(); }
+      }
+
+      function drawSeg(a, b, color, width = 2, dash = []) {
+        const sa = W2S(a.x, a.y, a.z || 0), sb = W2S(b.x, b.y, b.z || 0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash(dash);
+        ctx.moveTo(sa.x, sa.y);
+        ctx.lineTo(sb.x, sb.y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw a crease segment split across stationary paper OR curved smoothly along the 3D flexing flap!
+      function drawCreaseLayer(a, b, plane, profile, part, color, width = 2.0, dash = []) {
+        const f = (pt) => pt.x * plane.nx + pt.y * plane.ny - plane.c;
+        if (!profile || profile.foldP <= 0.005) {
+          if (part === 'stationary') drawSeg(a, b, color, width, dash);
+          return;
+        }
+        if (part === 'stationary') {
+          const seg = clipSegmentHalfPlane(a, b, f, +1);
+          if (seg) drawSeg(seg[0], seg[1], color, width, dash);
+        } else {
+          const seg = clipSegmentHalfPlane(a, b, f, -1);
+          if (!seg) return;
+          const samples = 14;
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash(dash);
+          for (let i = 0; i <= samples; i++) {
+            const t = i / samples;
+            const p2 = { x: seg[0].x + (seg[1].x - seg[0].x) * t, y: seg[0].y + (seg[1].y - seg[0].y) * t };
+            const p3 = bendPoint3D(p2, plane, profile);
+            const sp = W2S(p3.x, p3.y, p3.z);
+            if (i === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+          }
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Render a realistic 14-strip curved 3D shaded origami flap + soft cast shadow + outer paper border!
+      function renderCurvedFlap3D(flapPoly, plane, profile, creases) {
+        if (!flapPoly || flapPoly.length < 3) return;
+        const isDark = state.theme === 'dark';
+        const viewDir = getCameraViewDir();
+        const fNeg = (pt) => -(pt.x * plane.nx + pt.y * plane.ny - plane.c); // distance s >= 0 from crease
+
+        // 1. Soft Projected Cast Shadow onto z = 0 desk & stationary paper
+        const shadowStrength = Math.sin(Math.PI * profile.foldP);
+        if (shadowStrength > 0.02 || profile.foldP > 0.92) {
+          const shadowPts = [];
+          const nV = flapPoly.length;
+          for (let i = 0; i < nV; i++) {
+            const a = flapPoly[i], b = flapPoly[(i + 1) % nV];
+            const sub = 6;
+            for (let j = 0; j < sub; j++) {
+              const t = j / sub;
+              const p2 = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+              const p3 = bendPoint3D(p2, plane, profile);
+              // Cast along lamp vector onto z = 0
+              const shX = p3.x - (p3.z / LIGHT_DIR.z) * LIGHT_DIR.x;
+              const shY = p3.y - (p3.z / LIGHT_DIR.z) * LIGHT_DIR.y;
+              shadowPts.push({ x: shX, y: shY, z: 0 });
+            }
+          }
+          ctx.save();
+          const shAlpha = profile.foldP > 0.92 ? 0.13 : (0.24 * shadowStrength);
+          ctx.shadowColor = `rgba(15, 23, 42, ${(shAlpha * 1.4).toFixed(3)})`;
+          ctx.shadowBlur = 14 + 22 * shadowStrength;
+          drawPoly(shadowPts, `rgba(15, 23, 42, ${shAlpha.toFixed(3)})`, null);
+          ctx.restore();
+        }
+
+        // 2. Slice flapPoly into N_STRIPS parallel strips along distance s from crease
+        const N = profile.steps;
+        const stripList = [];
+        for (let k = 0; k < N; k++) {
+          const s0 = k * profile.ds;
+          const s1 = (k + 1) * profile.ds;
+          // Clip flapPoly to s >= s0 and s <= s1
+          let poly = clipPolygonHalfPlane(flapPoly, (pt) => fNeg(pt) - s0, +1);
+          if (poly.length < 3) continue;
+          poly = clipPolygonHalfPlane(poly, (pt) => s1 - fNeg(pt), +1);
+          if (poly.length < 3) continue;
+
+          const pts3 = poly.map(pt => bendPoint3D(pt, plane, profile));
+          let cx = 0, cy = 0, cz = 0;
+          for (const p of pts3) { cx += p.x; cy += p.y; cz += p.z; }
+          cx /= pts3.length; cy /= pts3.length; cz /= pts3.length;
+          const depth = W2S(cx, cy, cz).depth;
+
+          const gam = profile.gamArr[k + 1];
+          // Front face outward normal
+          const nfx = Math.sin(gam) * plane.nx;
+          const nfy = Math.sin(gam) * plane.ny;
+          const nfz = Math.cos(gam);
+          const frontFacing = (nfx * viewDir.x + nfy * viewDir.y + nfz * viewDir.z) >= 0;
+
+          // Active surface normal pointing toward viewer
+          const nxL = frontFacing ? nfx : -nfx;
+          const nyL = frontFacing ? nfy : -nfy;
+          const nzL = frontFacing ? nfz : -nfz;
+          const ndotl = Math.max(0, nxL * LIGHT_DIR.x + nyL * LIGHT_DIR.y + nzL * LIGHT_DIR.z);
+
+          // Realistic crease valley ambient occlusion + warm Lambertian + subtle specular highlight
+          const sMid = (s0 + s1) * 0.5;
+          const ao = 0.85 + 0.15 * Math.min(1, sMid / 0.09);
+          const spec = ndotl > 0.72 ? Math.pow((ndotl - 0.72) / 0.28, 2) * 18 : 0;
+          const shade = (0.62 + 0.44 * ndotl) * ao;
+
+          let baseRGB;
+          if (frontFacing) {
+            baseRGB = isDark ? [44, 58, 82] : [255, 252, 242];
+          } else {
+            // Authentic Japanese origami sky-indigo colored back
+            baseRGB = isDark ? [48, 102, 204] : [154, 198, 252];
+          }
+          const rC = Math.round(clamp(baseRGB[0] * shade + spec, 0, 255));
+          const gC = Math.round(clamp(baseRGB[1] * shade + spec, 0, 255));
+          const bC = Math.round(clamp(baseRGB[2] * shade + spec, 0, 255));
+          const alpha = state.layers.xray ? (frontFacing ? 0.84 : 0.66) : 0.98;
+
+          stripList.push({ pts3, depth, color: `rgba(${rC},${gC},${bC},${alpha.toFixed(3)})`, frontFacing });
+        }
+
+        // Depth-sort back-to-front (Painter's algorithm)
+        stripList.sort((a, b) => a.depth - b.depth);
+        for (const st of stripList) {
+          drawPoly(st.pts3, st.color, st.color, 0.75);
+        }
+
+        // 3. Draw curved creases painted directly ON the 3D flexing flap!
+        for (const cr of creases) {
+          drawCreaseLayer(cr.a, cr.b, plane, profile, 'flap', cr.color, cr.width, cr.dash);
+        }
+
+        // 4. Crisp curved outer perimeter of the 3D paper flap (gives razor-sharp paper edge!)
+        ctx.save();
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < flapPoly.length; i++) {
+          const a = flapPoly[i], b = flapPoly[(i + 1) % flapPoly.length];
+          const sub = 8;
+          for (let j = 0; j < sub; j++) {
+            const t = j / sub;
+            const p2 = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+            const p3 = bendPoint3D(p2, plane, profile);
+            const sp = W2S(p3.x, p3.y, p3.z);
+            if (!started) { ctx.moveTo(sp.x, sp.y); started = true; } else ctx.lineTo(sp.x, sp.y);
+          }
+        }
+        ctx.closePath();
+        ctx.strokeStyle = profile.foldP > 0.5 ? '#2563eb' : getCSS('--paper-border');
+        ctx.lineWidth = 1.7;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3D Craft Desk Surface (renders beneath paper when tilted in 3D!)
+      function drawDeskMat3D() {
+        const isDark = state.theme === 'dark';
+        if (state.cam3d.tilt > 2) {
+          const desk = [
+            { x: -0.26, y: -0.20, z: -0.002 },
+            { x: 1.26, y: -0.20, z: -0.002 },
+            { x: 1.26, y: 1.22, z: -0.002 },
+            { x: -0.26, y: 1.22, z: -0.002 }
+          ];
+          ctx.save();
+          ctx.shadowColor = isDark ? 'rgba(0,0,0,0.55)' : 'rgba(15,23,42,0.14)';
+          ctx.shadowBlur = 24;
+          ctx.shadowOffsetY = 10;
+          drawPoly(
+            desk,
+            isDark ? 'rgba(30,41,59,0.72)' : 'rgba(226,232,240,0.68)',
+            isDark ? 'rgba(71,85,105,0.7)' : 'rgba(148,163,184,0.65)',
+            1.4
+          );
+          ctx.restore();
+        }
+        // Perspective mat grid lines lying flat on z = 0
+        ctx.save();
+        ctx.strokeStyle = getCSS('--grid-line');
+        ctx.lineWidth = 1;
+        const xMin = state.cam3d.tilt > 2 ? -0.2 : -0.4;
+        const xMax = state.cam3d.tilt > 2 ? 1.2 : 1.5;
+        const yMin = state.cam3d.tilt > 2 ? -0.15 : -0.8;
+        const yMax = state.cam3d.tilt > 2 ? 1.15 : 1.3;
+        for (let gx = xMin; gx <= xMax + 1e-4; gx += 0.1) {
+          const s1 = W2S(gx, yMin, 0), s2 = W2S(gx, yMax, 0);
+          ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.stroke();
+        }
+        for (let gy = yMin; gy <= yMax + 1e-4; gy += 0.1) {
+          const s1 = W2S(xMin, gy, 0), s2 = W2S(xMax, gy, 0);
+          ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawDot(pt, radius, fill, stroke = '#ffffff', strokeW = 2) {
+        const s = W2S(pt.x, pt.y, pt.z || 0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke && strokeW > 0) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = strokeW;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawLabel(pt, text, color, dx = 8, dy = -8, align = 'left', bg = true) {
+        const s = W2S(pt.x, pt.y, pt.z || 0);
+        ctx.save();
+        ctx.font = '700 12.5px "Noto Sans TC", system-ui, sans-serif';
+        ctx.textAlign = align;
+        ctx.textBaseline = 'middle';
+        const tx = s.x + dx;
+        const ty = s.y + dy;
+        if (bg) {
+          const m = ctx.measureText(text);
+          const padX = 5;
+          const bx = align === 'center' ? tx - m.width / 2 - padX : (align === 'right' ? tx - m.width - padX : tx - padX);
+          ctx.fillStyle = state.theme === 'dark' ? 'rgba(15,23,42,0.86)' : 'rgba(255,255,255,0.90)';
+          ctx.beginPath();
+          ctx.roundRect(bx, ty - 9.5, m.width + padX * 2, 19, 5);
+          ctx.fill();
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(text, tx, ty);
+        ctx.restore();
+      }
+
+      function drawRightAngleMark(vertex, dir1, dir2, sizeWorld, color) {
+        const p1 = { x: vertex.x + dir1.x * sizeWorld, y: vertex.y + dir1.y * sizeWorld };
+        const p2 = { x: p1.x + dir2.x * sizeWorld, y: p1.y + dir2.y * sizeWorld };
+        const p3 = { x: vertex.x + dir2.x * sizeWorld, y: vertex.y + dir2.y * sizeWorld };
+        const s1 = W2S(p1.x, p1.y), s2 = W2S(p2.x, p2.y), s3 = W2S(p3.x, p3.y);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.lineTo(s3.x, s3.y);
+        ctx.strokeStyle = color; ctx.lineWidth = 1.9; ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawTickMarks(a, b, count, color) {
+        const sa = W2S(a.x, a.y), sb = W2S(b.x, b.y);
+        const dx = sb.x - sa.x, dy = sb.y - sa.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 16) return;
+        const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+        const mx = (sa.x + sb.x) / 2, my = (sa.y + sb.y) / 2;
+        ctx.save();
+        ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+        for (let i = 0; i < count; i++) {
+          const offset = (i - (count - 1) / 2) * 4.5;
+          const cx = mx + ux * offset, cy = my + uy * offset;
+          ctx.beginPath();
+          ctx.moveTo(cx - nx * 6.5, cy - ny * 6.5);
+          ctx.lineTo(cx + nx * 6.5, cy + ny * 6.5);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawCurvedArrow(fromPt, toPt, bendPx, color, labelText = null, opts = {}) {
+        const sa = W2S(fromPt.x, fromPt.y), sb = W2S(toPt.x, toPt.y);
+        const dx = sb.x - sa.x, dy = sb.y - sa.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 12) return;
+        const nx = -dy / len, ny = dx / len;
+        const cx = (sa.x + sb.x) / 2 + nx * bendPx;
+        const cy = (sa.y + sb.y) / 2 + ny * bendPx;
+
+        const trim = opts.trimPx ?? 8;
+        function quadPt(t) {
+          const mt = 1 - t;
+          return {
+            x: mt * mt * sa.x + 2 * mt * t * cx + t * t * sb.x,
+            y: mt * mt * sa.y + 2 * mt * t * cy + t * t * sb.y
+          };
+        }
+        const tStart = Math.min(0.18, trim / len);
+        const tEnd = Math.max(0.82, 1 - trim / len);
+        const pStart = quadPt(tStart), pEnd = quadPt(tEnd);
+
+        ctx.save();
+        ctx.beginPath();
+        if (opts.dashed !== false) ctx.setLineDash([6, 4]);
+        ctx.moveTo(pStart.x, pStart.y);
+        ctx.quadraticCurveTo(cx, cy, pEnd.x, pEnd.y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = opts.width || 2.4;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        function drawHead(tip, fx, fy) {
+          const ang = Math.atan2(tip.y - fy, tip.x - fx);
+          const hs = 9.5;
+          ctx.beginPath();
+          ctx.moveTo(tip.x, tip.y);
+          ctx.lineTo(tip.x - hs * Math.cos(ang - 0.44), tip.y - hs * Math.sin(ang - 0.44));
+          ctx.lineTo(tip.x - hs * Math.cos(ang + 0.44), tip.y - hs * Math.sin(ang + 0.44));
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+        }
+        drawHead(pEnd, cx, cy);
+        if (opts.doubleHead) drawHead(pStart, cx, cy);
+
+        if (labelText) {
+          const mid = quadPt(opts.labelT ?? 0.5);
+          const lx = mid.x + (opts.labelDx ?? 0);
+          const ly = mid.y + (opts.labelDy ?? (bendPx >= 0 ? 12 : -12));
+          ctx.font = '700 12px "Noto Sans TC", system-ui, sans-serif';
+          const tw = ctx.measureText(labelText).width;
+          const padX = 7;
+          ctx.fillStyle = state.theme === 'dark' ? 'rgba(15,23,42,0.93)' : 'rgba(255,255,255,0.95)';
+          ctx.strokeStyle = color; ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.roundRect(lx - tw / 2 - padX, ly - 10, tw + padX * 2, 20, 999);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(labelText, lx, ly);
+        }
+        ctx.restore();
+      }
+
+      function drawOriginGhost(pt, text, color, dx = -12, dy = 0, align = 'right') {
+        const s = W2S(pt.x, pt.y);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 6, 0, Math.PI * 2);
+        ctx.setLineDash([3, 2]);
+        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+        if (text) drawLabel(pt, text, color, dx, dy, align, true);
+      }
+
+      function drawCanvasCallout(text, accentColor) {
+        ctx.save();
+        ctx.font = '700 12.5px "Noto Sans TC", system-ui, sans-serif';
+        const tw = ctx.measureText(text).width;
+        const x = 14, y = 14, h = 28, w = tw + 22;
+        ctx.fillStyle = state.theme === 'dark' ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.95)';
+        ctx.strokeStyle = accentColor; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, 9);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = accentColor; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(text, x + 11, y + h / 2);
+        ctx.restore();
+      }
+
+      function drawAngleSector(center, rWorld, a1, a2, fillColor, strokeColor, labelText = null) {
+        const sc = W2S(center.x, center.y, 0);
+        const segs = 24;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(sc.x, sc.y);
+        for (let i = 0; i <= segs; i++) {
+          const ang = a1 + ((a2 - a1) * i) / segs;
+          const p = W2S(center.x + rWorld * Math.cos(ang), center.y + rWorld * Math.sin(ang), 0);
+          ctx.lineTo(p.x, p.y);
+        }
+        ctx.closePath();
+        if (fillColor) { ctx.fillStyle = fillColor; ctx.fill(); }
+        if (strokeColor) {
+          ctx.beginPath();
+          for (let i = 0; i <= segs; i++) {
+            const ang = a1 + ((a2 - a1) * i) / segs;
+            const p = W2S(center.x + rWorld * Math.cos(ang), center.y + rWorld * Math.sin(ang), 0);
+            if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+          }
+          ctx.strokeStyle = strokeColor; ctx.lineWidth = 2; ctx.stroke();
+        }
+        if (labelText) {
+          const mid = (a1 + a2) / 2;
+          const lr = rWorld * 0.72;
+          const lp = W2S(center.x + lr * Math.cos(mid), center.y + lr * Math.sin(mid), 0);
+          ctx.font = '700 11.5px ui-monospace, Menlo, sans-serif';
+          const tw = ctx.measureText(labelText).width;
+          ctx.fillStyle = state.theme === 'dark' ? 'rgba(15,23,42,0.78)' : 'rgba(255,255,255,0.86)';
+          ctx.beginPath(); ctx.roundRect(lp.x - tw / 2 - 3, lp.y - 8, tw + 6, 16, 4); ctx.fill();
+          ctx.fillStyle = strokeColor || getCSS('--fg');
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(labelText, lp.x, lp.y);
+        }
+        ctx.restore();
+      }
+
+      function drawProtractor(thetaRad, betaRad) {
+        const R = 0.44;
+        const isDark = state.theme === 'dark';
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i <= 45; i++) {
+          const rad = deg2rad(i * 2);
+          const p = W2S(R * Math.cos(rad), R * Math.sin(rad), 0);
+          if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+        ctx.strokeStyle = isDark ? 'rgba(226,232,240,0.45)' : 'rgba(51,65,85,0.38)';
+        ctx.lineWidth = 1.5; ctx.stroke();
+
+        for (let deg = 0; deg <= 90; deg += 5) {
+          const rad = deg2rad(deg);
+          const isMajor = deg % 15 === 0;
+          const rIn = R - (isMajor ? 0.025 : 0.012);
+          const p1 = W2S(rIn * Math.cos(rad), rIn * Math.sin(rad), 0);
+          const p2 = W2S(R * Math.cos(rad), R * Math.sin(rad), 0);
+          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = isMajor ? (isDark ? 'rgba(226,232,240,0.72)' : 'rgba(15,23,42,0.58)') : (isDark ? 'rgba(148,163,184,0.32)' : 'rgba(100,116,139,0.32)');
+          ctx.lineWidth = isMajor ? 1.5 : 1; ctx.stroke();
+
+          if (isMajor && deg > 0 && deg < 90) {
+            const lp = W2S((R + 0.038) * Math.cos(rad), (R + 0.038) * Math.sin(rad), 0);
+            ctx.font = '600 10.5px ui-monospace, Menlo, sans-serif';
+            ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(deg + '°', lp.x, lp.y);
+          }
+        }
+        const marks = [
+          { ang: betaRad, color: '#10b981' },
+          { ang: 2 * betaRad, color: '#2563eb' },
+          { ang: thetaRad, color: '#ef4444' }
+        ];
+        for (const m of marks) {
+          const mp = W2S(R * Math.cos(m.ang), R * Math.sin(m.ang), 0);
+          ctx.beginPath();
+          ctx.arc(mp.x, mp.y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = m.color; ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawDualParabolas(g) {
+        const isDark = state.theme === 'dark';
+        const cP1 = isDark ? '#38bdf8' : '#0284c7';
+        const cP2 = isDark ? '#c084fc' : '#7c3aed';
+
+        drawSeg({ x: -0.35, y: g.h }, { x: 1.4, y: g.h }, 'rgba(13,148,136,0.45)', 1.5, [5, 5]);
+        drawSeg({ x: -0.25 * g.eLx, y: -0.25 * g.eLy }, { x: 1.45 * g.eLx, y: 1.45 * g.eLy }, 'rgba(239,68,68,0.45)', 1.5, [5, 5]);
+
+        ctx.save();
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= 140; i++) {
+          const u = -0.32 + (1.65 * i) / 140;
+          const y = g.h / 2 - (u * u) / (2 * g.h);
+          if (y < -0.95) continue;
+          const s = W2S(u, y);
+          if (!started) { ctx.moveTo(s.x, s.y); started = true; } else ctx.lineTo(s.x, s.y);
+        }
+        ctx.strokeStyle = cP1; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        started = false;
+        for (let i = 0; i <= 160; i++) {
+          const sParam = -0.9 + (1.85 * i) / 160;
+          const dist = g.p2Dist / 2 + (sParam * sParam) / (2 * g.p2Dist);
+          const wx = g.F0.x + sParam * g.eLx + dist * g.nLx;
+          const wy = g.F0.y + sParam * g.eLy + dist * g.nLy;
+          if (wx < -0.5 || wx > 1.6 || wy < -0.9 || wy > 1.4) continue;
+          const sp = W2S(wx, wy);
+          if (!started) { ctx.moveTo(sp.x, sp.y); started = true; } else ctx.lineTo(sp.x, sp.y);
+        }
+        ctx.strokeStyle = cP2; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.restore();
+
+        const dirMx = -g.ny, dirMy = g.nx;
+        const mCenter = { x: g.c * g.nx, y: g.c * g.ny };
+        drawSeg(
+          { x: mCenter.x - 1.5 * dirMx, y: mCenter.y - 1.5 * dirMy },
+          { x: mCenter.x + 1.5 * dirMx, y: mCenter.y + 1.5 * dirMy },
+          '#2563eb', 2.4, [7, 5]
+        );
+        drawSeg(g.T1, g.Op, cP1, 1.4, [3, 3]);
+        drawSeg(g.T1, g.O, cP1, 1.4, [3, 3]);
+        drawSeg(g.T2, g.P2p, cP2, 1.4, [3, 3]);
+        drawSeg(g.T2, g.P2, cP2, 1.4, [3, 3]);
+
+        drawDot(g.T1, 6, cP1);
+        drawLabel(g.T1, 'T₁（𝒫₁ 切點）', cP1, 10, 4);
+        drawDot(g.T2, 6, cP2);
+        drawLabel(g.T2, 'T₂（𝒫₂ 切點）', cP2, -10, -10, 'right');
+
+        const uP1 = -0.24;
+        const p1Lbl = { x: uP1, y: Math.max(-0.55, g.h / 2 - (uP1 * uP1) / (2 * g.h)) };
+        drawLabel(p1Lbl, '𝒫₁（焦點 O・準線 L₁）', cP1, 0, 26, 'left');
+        const p2Lbl = {
+          x: g.F0.x + 0.42 * g.eLx + (g.p2Dist / 2 + (0.42 * 0.42) / (2 * g.p2Dist)) * g.nLx,
+          y: g.F0.y + 0.42 * g.eLy + (g.p2Dist / 2 + (0.42 * 0.42) / (2 * g.p2Dist)) * g.nLy
+        };
+        drawLabel(p2Lbl, '𝒫₂（焦點 P₂・準線 L）', cP2, 8, -10, 'left');
+      }
+
+      // Helper: determine which creases currently exist on the single sheet of origami paper!
+      // In Part 1 (6-step 3D origami), keep ONLY clean dashed crease lines so the 3D folding looks crisp & uncluttered!
+      function getVisibleCreases(g) {
+        const isTheory = state.phase === 'theory';
+        const s = state.foldStep;
+        const hasDone = (k) => isTheory || s > k || (s === k && (state.stepCreased || state.fold > 0.12));
+
+        const list = [];
+        // 1. Ray L
+        if (hasDone(1) || s === 1) {
+          const isActive = !isTheory && s === 1;
+          list.push({
+            id: 'L', a: g.O, b: g.L_end,
+            color: isTheory ? '#ef4444' : (isActive ? '#ef4444' : 'rgba(239,68,68,0.68)'),
+            width: isTheory ? 2.5 : (isActive ? 2.2 : 1.6),
+            dash: isTheory ? [] : (isActive ? [7, 4] : [5, 4])
+          });
+        }
+        // 2. Horizontal L2 (y = 2h)
+        if (hasDone(2) || (!isTheory && s === 2)) {
+          const isActive = !isTheory && s === 2;
+          list.push({
+            id: 'L2', a: { x: 0, y: 2 * g.h }, b: { x: 1, y: 2 * g.h },
+            color: isTheory ? '#0f766e' : (isActive ? '#0f766e' : 'rgba(15,118,110,0.58)'),
+            width: isTheory ? 2.0 : (isActive ? 2.1 : 1.5),
+            dash: isActive ? [7, 4] : [5, 4]
+          });
+        }
+        // 3. Horizontal L1 (y = h)
+        if (hasDone(3) || (!isTheory && s === 3 && state.fold > 0.12)) {
+          const isActive = !isTheory && s === 3;
+          list.push({
+            id: 'L1', a: { x: 0, y: g.h }, b: { x: 1, y: g.h },
+            color: isTheory ? '#0d9488' : (isActive ? '#0d9488' : 'rgba(13,148,136,0.62)'),
+            width: isTheory ? 2.0 : (isActive ? 2.1 : 1.5),
+            dash: isActive ? [7, 4] : [5, 4]
+          });
+        }
+        // 4. Axiom 6 Crease M
+        if ((hasDone(4) || (!isTheory && s === 4)) && g.creaseM_seg) {
+          const isActive = !isTheory && s === 4;
+          list.push({
+            id: 'M', a: g.creaseM_seg[0], b: g.creaseM_seg[1],
+            color: isTheory ? '#2563eb' : (isActive ? '#2563eb' : 'rgba(37,99,235,0.45)'),
+            width: isTheory ? 2.4 : (isActive ? 2.2 : 1.4),
+            dash: isActive ? [7, 4] : [5, 4]
+          });
+        }
+        // 5. Upper trisector OP1' (2*theta/3)
+        if (hasDone(5) || (!isTheory && s === 5 && (state.fold > 0.12 || state.stepCreased))) {
+          const isActive = !isTheory && s === 5;
+          list.push({
+            id: 'R2', a: g.O, b: g.ray2_end,
+            color: isTheory ? '#2563eb' : (isActive ? '#2563eb' : 'rgba(37,99,235,0.78)'),
+            width: isTheory ? 2.5 : (isActive ? 2.2 : 1.8),
+            dash: isTheory ? [] : (isActive ? [7, 4] : [6, 4])
+          });
+        }
+        // 6. Lower trisector OO' (theta/3)
+        if (hasDone(6) || (isTheory && state.theoryTab >= 2)) {
+          const isActive = !isTheory && s === 6;
+          list.push({
+            id: 'R1', a: g.O, b: g.ray1_end,
+            color: isTheory ? '#10b981' : '#10b981',
+            width: isTheory ? 2.5 : (isActive ? 2.2 : 1.8),
+            dash: isTheory ? [] : [6, 4]
+          });
+        }
+        return list;
+      }
+
+      // Main Render
+      function render() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = wrap.getBoundingClientRect();
+        const w = Math.max(300, Math.round(rect.width));
+        const h = Math.max(300, Math.round(rect.height));
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        updateCamera(w, h);
+
+        const isDark = state.theme === 'dark';
+        ctx.fillStyle = getCSS('--canvas-bg');
+        ctx.fillRect(0, 0, w, h);
+
+        // 3D Desk Surface & Perspective Mat Grid
+        drawDeskMat3D();
+
+        const exactG = computeGeom(null);
+        let activeG = exactG;
+        if (state.phase === 'theory' && state.theoryTab === 1) {
+          activeG = computeGeom(Math.atan2(state.h, state.tryX));
+        }
+
+        const plane = getActiveFoldPlane(activeG);
+        const foldP = (state.phase === 'theory' && state.theoryTab === 1) ? 1.0 : state.fold;
+        const sq = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+        const fPlane = (pt) => pt.x * plane.nx + pt.y * plane.ny - plane.c;
+        const stationaryPoly = clipPolygonHalfPlane(sq, fPlane, +1);
+        const flapPoly = clipPolygonHalfPlane(sq, fPlane, -1);
+
+        // Build exact 3D curved bend profile for current flap
+        let maxS = 0.2;
+        for (const v of flapPoly) maxS = Math.max(maxS, -fPlane(v));
+        const profile = foldP > 0.005 ? buildBendProfile(foldP, maxS, 14) : null;
+
+        // 1. Base Square Sheet of Paper (Stationary part + subtle warm gradient & paper shadow)
+        ctx.save();
+        ctx.shadowColor = isDark ? 'rgba(0,0,0,0.52)' : 'rgba(15,23,42,0.18)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 5;
+        if (foldP > 0.005) {
+          drawPoly(stationaryPoly, getCSS('--paper-front'), null);
+        } else {
+          drawPoly(sq, getCSS('--paper-front'), null);
+        }
+        ctx.restore();
+
+        if (foldP > 0.005) {
+          ctx.save();
+          ctx.setLineDash([5, 4]);
+          drawPoly(sq, null, isDark ? 'rgba(148,163,184,0.38)' : 'rgba(100,116,139,0.40)', 1.3);
+          ctx.restore();
+          drawPoly(stationaryPoly, getCSS('--paper-front'), getCSS('--paper-border'), 1.8);
+        } else {
+          drawPoly(sq, getCSS('--paper-front'), getCSS('--paper-border'), 1.8);
+        }
+
+        // 2. Theory Tab 3: Dual Parabolas
+        if (state.phase === 'theory' && state.theoryTab === 3) {
+          drawDualParabolas(exactG);
+        }
+
+        // 3. Angle Sectors & Protractor
+        const showCompletedTrisection =
+          (state.phase === 'fold' && state.foldStep === 6 && state.stepCreased && foldP < 0.15) ||
+          (state.phase === 'theory' && state.theoryTab === 3);
+
+        if (state.phase === 'fold' && state.foldStep === 1 && foldP < 0.25) {
+          drawAngleSector(exactG.O, 0.24, 0, exactG.theta, 'rgba(239,68,68,0.13)', '#ef4444', `θ = ${state.thetaDeg.toFixed(1)}°`);
+        }
+
+        if (showCompletedTrisection) {
+          const b = exactG.exactBeta;
+          const bStr = rad2deg(b).toFixed(1) + '°';
+          drawAngleSector(exactG.O, 0.25, 0, b, 'rgba(16,185,129,0.17)', '#10b981', bStr);
+          drawAngleSector(exactG.O, 0.29, b, 2 * b, 'rgba(37,99,235,0.15)', '#2563eb', bStr);
+          drawAngleSector(exactG.O, 0.33, 2 * b, 3 * b, 'rgba(245,158,11,0.17)', '#d97706', bStr);
+        }
+
+        if (state.layers.protractor) {
+          drawProtractor(exactG.theta, exactG.exactBeta);
+        }
+
+        // 4. Stationary-side Creases (accumulated on ONE sheet of paper!)
+        const creases = getVisibleCreases(activeG);
+        for (const cr of creases) {
+          drawCreaseLayer(cr.a, cr.b, plane, profile, 'stationary', cr.color, cr.width, cr.dash);
+        }
+
+        // Highlight active fold crease line cleanly
+        const activeCreaseSeg = lineSegmentInSquare(plane.nx, plane.ny, plane.c);
+        if (activeCreaseSeg && foldP > 0.005) {
+          drawSeg(activeCreaseSeg[0], activeCreaseSeg[1], '#2563eb', 2.4, [7, 4]);
+        }
+
+        // 5. Theory Tab 1: Locus curve of P2'_try
+        if (state.phase === 'theory' && state.theoryTab === 1) {
+          ctx.save();
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i <= 120; i++) {
+            const xTry = 0.16 + (0.82 * i) / 120;
+            const bTry = Math.atan2(state.h, xTry);
+            const dTry = state.h / Math.sin(bTry);
+            const px = dTry * Math.cos(3 * bTry), py = dTry * Math.sin(3 * bTry);
+            if (px < -0.1 || px > 1.15 || py < -0.1 || py > 1.15) continue;
+            const sp = W2S(px, py);
+            if (!started) { ctx.moveTo(sp.x, sp.y); started = true; } else ctx.lineTo(sp.x, sp.y);
+          }
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.72)';
+          ctx.lineWidth = 2; ctx.stroke();
+          ctx.restore();
+        }
+
+        // 6. Theory Tab 2 (or Triangles Layer): Crystal-Clear 5-Step Congruence Proof!
+        const showProofTriangles = (state.phase === 'theory' && state.theoryTab === 2) || state.layers.triangles;
+        if (showProofTriangles) {
+          const g = exactG;
+          const ps = (state.phase === 'theory' && state.theoryTab === 2) ? state.proofStep : 5;
+          const raSize = Math.min(0.032, g.h * 0.28);
+          const uOP1 = { x: -Math.cos(2 * g.exactBeta), y: -Math.sin(2 * g.exactBeta) };
+          const uP1Op = { x: Math.sin(2 * g.exactBeta), y: -Math.cos(2 * g.exactBeta) };
+          const uP1P2p = { x: -Math.sin(2 * g.exactBeta), y: Math.cos(2 * g.exactBeta) };
+
+          const alphaT1 = (ps === 3 || ps === 5) ? 0.28 : 0.05;
+          const alphaT2 = (ps === 3 || ps === 4 || ps === 5) ? 0.28 : 0.05;
+          const alphaT3 = (ps === 4 || ps === 5) ? 0.28 : 0.05;
+          drawPoly([g.O, g.A, g.Op], `rgba(16, 185, 129, ${alphaT1})`, '#10b981', (ps === 3 || ps === 5) ? 2.6 : 1.2);
+          drawPoly([g.O, g.P1p, g.Op], `rgba(37, 99, 235, ${alphaT2})`, '#2563eb', (ps === 3 || ps === 4 || ps === 5) ? 2.6 : 1.2);
+          drawPoly([g.O, g.P1p, g.P2p], `rgba(245, 158, 11, ${alphaT3})`, '#d97706', (ps === 4 || ps === 5) ? 2.6 : 1.2);
+
+          if (ps === 1) {
+            drawSeg(g.O, g.P2, '#0f766e', 3.2);
+            drawTickMarks(g.O, g.P1, 1, '#0d9488');
+            drawTickMarks(g.P1, g.P2, 1, '#0f766e');
+            drawSeg(g.Op, g.P2p, '#ef4444', 3.0);
+            drawSeg(g.Op, g.A, '#0d9488', 3.0);
+            drawTickMarks(g.Op, g.A, 1, '#0d9488');
+            drawTickMarks(g.Op, g.P1p, 1, '#0d9488');
+            drawTickMarks(g.P1p, g.P2p, 1, '#0d9488');
+            drawRightAngleMark(g.A, { x: -1, y: 0 }, { x: 0, y: 1 }, raSize, '#10b981');
+            drawCurvedArrow(g.O, g.Op, 34, 'rgba(16,185,129,0.78)', "O → O'", { width: 1.8 });
+            drawCurvedArrow(g.P2, g.P2p, -30, 'rgba(239,68,68,0.78)', "P₂ → P₂'", { width: 1.8 });
+            drawCanvasCallout("證明 ①：摺疊保長 ⇒ O'A = O'P₁' = P₁'P₂' = h（單撇 | 皆等長）", '#0d9488');
+          } else if (ps === 2) {
+            drawSeg(g.O, g.P2, '#64748b', 2.4);
+            drawSeg(g.P1, g.Op, '#0d9488', 3.4);
+            drawRightAngleMark(g.P1, { x: 1, y: 0 }, { x: 0, y: 1 }, raSize, '#0d9488');
+            drawRightAngleMark(g.P1, { x: 1, y: 0 }, { x: 0, y: -1 }, raSize, '#0d9488');
+            drawSeg(g.O, g.P1p, '#2563eb', 3.6);
+            drawSeg(g.Op, g.P2p, '#ef4444', 3.2);
+            drawRightAngleMark(g.P1p, uOP1, uP1Op, raSize * 1.15, '#2563eb');
+            drawRightAngleMark(g.P1p, uOP1, uP1P2p, raSize * 1.15, '#d97706');
+            drawTickMarks(g.Op, g.P1p, 1, '#ef4444');
+            drawTickMarks(g.P1p, g.P2p, 1, '#ef4444');
+            drawCurvedArrow(g.O, g.Op, 36, '#10b981', "沿 M 鏡射互換：O ↔ O'", { doubleHead: true, width: 2.3 });
+            drawCurvedArrow(g.P1, g.P1p, -26, '#2563eb', "P₁ → P₁'", { width: 2.0 });
+            drawDot(g.K, 5, '#0d9488');
+            drawLabel(g.K, 'K (不動點)', '#0d9488', 0, -14, 'center');
+            drawCanvasCallout("證明 ②：O'∈L₁ 且 O↔O' ⇒ 摺後 L₁' 必過 O 與 P₁'，故 OP₁' 垂直平分 O'P₂'！", '#2563eb');
+          } else if (ps === 3) {
+            drawSeg(g.Op, g.A, '#0d9488', 3.2);
+            drawSeg(g.Op, g.P1p, '#0d9488', 3.2);
+            drawSeg(g.O, g.Op, '#10b981', 3.4);
+            drawTickMarks(g.Op, g.A, 1, '#0d9488');
+            drawTickMarks(g.Op, g.P1p, 1, '#0d9488');
+            drawTickMarks(g.O, g.Op, 2, '#10b981');
+            drawRightAngleMark(g.A, { x: -1, y: 0 }, { x: 0, y: 1 }, raSize * 1.15, '#10b981');
+            drawRightAngleMark(g.P1p, uOP1, uP1Op, raSize * 1.15, '#2563eb');
+            const b = g.exactBeta;
+            drawAngleSector(g.O, 0.25, 0, b, 'rgba(16,185,129,0.22)', '#10b981', '∠1');
+            drawAngleSector(g.O, 0.29, b, 2 * b, 'rgba(37,99,235,0.20)', '#2563eb', '∠2');
+            drawCanvasCallout("證明 ③（RHS 全等）：直角 R + 共用斜邊 OO' (||) + 等股 h (|) ⇒ ∠1 = ∠2", '#10b981');
+          } else if (ps === 4) {
+            drawSeg(g.Op, g.P1p, '#0d9488', 3.2);
+            drawSeg(g.P1p, g.P2p, '#0d9488', 3.2);
+            drawSeg(g.O, g.P1p, '#2563eb', 3.4);
+            drawTickMarks(g.Op, g.P1p, 1, '#0d9488');
+            drawTickMarks(g.P1p, g.P2p, 1, '#0d9488');
+            drawTickMarks(g.O, g.P1p, 3, '#2563eb');
+            drawRightAngleMark(g.P1p, uOP1, uP1Op, raSize * 1.15, '#2563eb');
+            drawRightAngleMark(g.P1p, uOP1, uP1P2p, raSize * 1.15, '#d97706');
+            const b = g.exactBeta;
+            drawAngleSector(g.O, 0.29, b, 2 * b, 'rgba(37,99,235,0.20)', '#2563eb', '∠2');
+            drawAngleSector(g.O, 0.33, 2 * b, 3 * b, 'rgba(245,158,11,0.22)', '#d97706', '∠3');
+            drawCanvasCallout("證明 ④（SAS 全等）：共用邊 OP₁' (|||) + 夾角 90° + 等股 h (|) ⇒ ∠2 = ∠3", '#d97706');
+          } else {
+            drawSeg(g.Op, g.A, '#0d9488', 2.8);
+            drawSeg(g.Op, g.P1p, '#0d9488', 2.8);
+            drawSeg(g.P1p, g.P2p, '#0d9488', 2.8);
+            drawTickMarks(g.Op, g.A, 1, '#0d9488');
+            drawTickMarks(g.Op, g.P1p, 1, '#0d9488');
+            drawTickMarks(g.P1p, g.P2p, 1, '#0d9488');
+            drawTickMarks(g.O, g.Op, 2, '#10b981');
+            drawTickMarks(g.O, g.P1p, 3, '#2563eb');
+            drawRightAngleMark(g.A, { x: -1, y: 0 }, { x: 0, y: 1 }, raSize, '#10b981');
+            drawRightAngleMark(g.P1p, uOP1, uP1Op, raSize, '#2563eb');
+            drawRightAngleMark(g.P1p, uOP1, uP1P2p, raSize, '#d97706');
+            const b = g.exactBeta;
+            const bStr = rad2deg(b).toFixed(1) + '°';
+            drawAngleSector(g.O, 0.25, 0, b, 'rgba(16,185,129,0.20)', '#10b981', `∠1=${bStr}`);
+            drawAngleSector(g.O, 0.30, b, 2 * b, 'rgba(37,99,235,0.18)', '#2563eb', `∠2=${bStr}`);
+            drawAngleSector(g.O, 0.35, 2 * b, 3 * b, 'rgba(245,158,11,0.20)', '#d97706', `∠3=${bStr}`);
+            if (state.phase === 'theory' && state.theoryTab === 2) {
+              drawCanvasCallout(`證明 ⑤ 結論：∠1 = ∠2 = ∠3 = ${bStr}，完美將 ${state.thetaDeg.toFixed(1)}° 三等分！`, '#059669');
+            }
+          }
+
+          drawDot(g.A, 4.5, '#10b981');
+          drawLabel(g.A, 'A', '#10b981', 0, 14, 'center');
+          drawLabel({ x: g.Op.x, y: g.Op.y / 2 }, 'h', '#0d9488', 11, 0, 'left', true);
+          drawLabel({ x: (g.Op.x + g.P1p.x) / 2, y: (g.Op.y + g.P1p.y) / 2 }, 'h', '#0d9488', 11, 4, 'left', true);
+          drawLabel({ x: (g.P2p.x + g.P1p.x) / 2, y: (g.P2p.y + g.P1p.y) / 2 }, 'h', '#0d9488', 11, -4, 'left', true);
+        }
+
+        // 7. True 3D Curved Animated Moving Flap (14-strip real flexible paper + lighting + cast shadow!)
+        if (profile && flapPoly.length >= 3) {
+          renderCurvedFlap3D(flapPoly, plane, profile, creases);
+
+          // Special live moving points & alignment markers riding RIGHT ON the 3D curved paper surface!
+          const isAxiom6Fold = (state.phase === 'fold' && state.foldStep === 4) || state.phase === 'theory';
+          if (isAxiom6Fold) {
+            const pO = bendPoint3D(activeG.O, plane, profile);
+            const pP1 = bendPoint3D(activeG.P1, plane, profile);
+            const pP2 = bendPoint3D(activeG.P2, plane, profile);
+
+            drawDot(pO, 5.5, (state.phase === 'theory' && state.theoryTab === 1) ? '#f59e0b' : '#10b981');
+            drawDot(pP1, 4.5, '#2563eb');
+            drawDot(pP2, 5.5, (state.phase === 'theory' && state.theoryTab === 1 && state.tryAligned) ? '#10b981' : '#ef4444');
+
+            if (foldP > 0.85) {
+              drawLabel(pO, "O'", (state.phase === 'theory' && state.theoryTab === 1) ? '#d97706' : '#10b981', 10, 12);
+              drawLabel(pP1, "P₁'", '#2563eb', 10, 0);
+              const p2Txt = (state.phase === 'theory' && state.theoryTab === 1 && state.tryAligned) ? "P₂' ✓" : "P₂'";
+              drawLabel(pP2, p2Txt, '#ef4444', 10, -8, 'left');
+              if (state.phase === 'fold' && state.foldStep === 4) {
+                // Clean dashed extension showing L1' aligns right back to O!
+                drawSeg(activeG.O, activeG.K, 'rgba(37,99,235,0.75)', 1.8, [4, 4]);
+              }
+            } else {
+              drawLabel(pO, 'O', '#10b981', 10, 8);
+              drawLabel(pP2, 'P₂', '#ef4444', 10, -8);
+            }
+          } else if (state.phase === 'fold' && state.foldStep === 3) {
+            // Only the corresponding moving point O traveling up to align with P2!
+            const pO = bendPoint3D(activeG.O, plane, profile);
+            drawDot(pO, 5.5, '#10b981');
+            drawLabel(pO, foldP > 0.88 ? 'O → P₂' : 'O', '#0d9488', 10, -8);
+          } else if (state.phase === 'fold' && state.foldStep === 6) {
+            // Clean moving reference point A on bottom edge traveling up to OP1'!
+            const pA = bendPoint3D(activeG.A, plane, profile);
+            drawDot(pA, 5, '#10b981');
+            drawLabel(pA, foldP > 0.88 ? "A → OP₁'" : 'A', '#10b981', 10, -8);
+          }
+        }
+
+        // 8. Optional Fold Arrows & Callouts (OFF by default in Part 1 for ultra-clean 3D origami!)
+        const showingAxiom6Ghosts =
+          foldP > 0.05 && ((state.phase === 'fold' && state.foldStep === 4) || (state.phase === 'theory' && state.theoryTab === 1));
+
+        if (showingAxiom6Ghosts) {
+          // Clean hollow origin dots so students always see where O, P1, P2 folded FROM!
+          drawOriginGhost(activeG.O, 'O', '#10b981', -12, 14, 'right');
+          drawOriginGhost(activeG.P1, 'P₁', '#2563eb', -12, 0, 'right');
+          drawOriginGhost(activeG.P2, 'P₂', '#ef4444', -12, 0, 'right');
+        }
+
+        if (state.phase === 'fold' && state.foldStep === 4 && foldP < 0.18) {
+          // Before lifting in Step 4, mark target alignment dots O' on L1 and P2' on L cleanly!
+          drawDot(exactG.Op, 5, '#10b981');
+          drawDot(exactG.P2p, 5, '#ef4444');
+          drawLabel(exactG.Op, "O'", '#10b981', 10, 10);
+          drawLabel(exactG.P2p, "P₂'", '#ef4444', 10, -8);
+        }
+
+        if (state.phase === 'fold' && state.layers.foldArrows) {
+          const s = state.foldStep;
+          if (s === 1) {
+            drawCurvedArrow({ x: 0.14, y: 0.78 }, { x: 0.52, y: 0.50 }, -34, '#ef4444', '左上角沿 L 翻摺', { labelDy: -16 });
+          } else if (s === 2) {
+            drawCurvedArrow({ x: 0.45, y: 0.04 }, { x: 0.45, y: 3.4 * exactG.h }, -36, '#0f766e', '下緣向上平摺壓出 L₂', { labelDx: 60, labelDy: 0 });
+          } else if (s === 3) {
+            drawCurvedArrow({ x: 0.45, y: 0.0 }, { x: 0.45, y: 2 * exactG.h }, -36, '#0d9488', '底邊摺向 L₂ 得 L₁', { labelDx: 60, labelDy: 0 });
+          } else if (s === 4) {
+            drawCurvedArrow(exactG.O, exactG.Op, 44, '#10b981', "O → L₁ (O')", { labelDy: 14 });
+            drawCurvedArrow(exactG.P2, exactG.P2p, -44, '#ef4444', "P₂ → L (P₂')", { labelDx: -12, labelDy: -16 });
+          } else if (s === 5) {
+            drawCurvedArrow({ x: 0.14, y: 0.64 }, { x: 0.64, y: 0.34 }, -32, '#2563eb', "沿 OP₁' 壓實", { labelDy: -16 });
+          } else if (s === 6) {
+            const rFold = 0.72;
+            drawCurvedArrow(
+              { x: rFold, y: 0 },
+              { x: rFold * Math.cos(2 * exactG.exactBeta), y: rFold * Math.sin(2 * exactG.exactBeta) },
+              -34, '#10b981', "底邊摺向 OP₁'", { labelDx: 16, labelDy: -16 }
+            );
+          }
+        } else if (state.phase === 'theory' && state.theoryTab === 1 && state.layers.foldArrows) {
+          drawCurvedArrow(activeG.O, activeG.Op, 46, '#10b981', "點 O 摺到 L₁ (O')", { labelDy: 16 });
+          drawCurvedArrow(activeG.P2, activeG.P2p, -48, '#ef4444', "點 P₂ 要摺到 L", { labelDx: -14, labelDy: -18 });
+          drawCanvasCallout("原理 ① 體驗公理六：拖曳橘點 O' 沿 L₁ 移動，觀察紅點 P₂' 何時剛好落在紅線 L 上！", '#d97706');
+        }
+
+        // 9. Minimal Clean Reference Labels & Corresponding Points
+        const isFoldPhase = state.phase === 'fold';
+        const showL2 = state.phase === 'theory' || state.foldStep >= 2;
+        const showL1 = state.phase === 'theory' || state.foldStep >= 3;
+        if (showL2) {
+          drawLabel({ x: 1, y: 2 * exactG.h }, isFoldPhase ? 'L₂' : 'L₂ (2h)', '#0f766e', 8, 0);
+        }
+        if (showL1 && (state.phase === 'theory' || state.foldStep > 3 || state.stepCreased || foldP > 0.15)) {
+          drawLabel({ x: 1, y: exactG.h }, isFoldPhase ? 'L₁' : 'L₁ (h)', '#0d9488', 8, 0);
+          // Show side h-brackets ONLY in Theory mode (keep Part 1 3D paper super clean!)
+          if (!isFoldPhase && foldP < 0.12) {
+            drawSeg({ x: -0.025, y: 0 }, { x: -0.025, y: exactG.h }, '#0d9488', 2);
+            drawSeg({ x: -0.025, y: exactG.h }, { x: -0.025, y: 2 * exactG.h }, '#0f766e', 2);
+            drawLabel({ x: -0.032, y: exactG.h * 0.5 }, 'h', '#0d9488', -4, 0, 'right', false);
+            drawLabel({ x: -0.032, y: exactG.h * 1.5 }, 'h', '#0f766e', -4, 0, 'right', false);
+          }
+        }
+
+        // Concise crease labels on boundary
+        drawLabel(exactG.L_end, isFoldPhase ? `L (${state.thetaDeg.toFixed(0)}°)` : `射線 L (${state.thetaDeg.toFixed(1)}°)`, '#ef4444', 10, -4);
+        if (creases.some(c => c.id === 'R2')) {
+          drawLabel(exactG.ray2_end, isFoldPhase ? `OP₁'` : `OP₁' (${(2 * state.thetaDeg / 3).toFixed(1)}°)`, '#2563eb', 8, -4);
+        }
+        if (creases.some(c => c.id === 'R1')) {
+          drawLabel(exactG.ray1_end, isFoldPhase ? `OO'` : `OO' (${(state.thetaDeg / 3).toFixed(1)}°)`, '#10b981', 8, 0);
+        }
+        if (creases.some(c => c.id === 'M') && activeG.creaseM_seg && (!isFoldPhase || state.foldStep === 4)) {
+          const midM = {
+            x: (activeG.creaseM_seg[0].x + activeG.creaseM_seg[1].x) / 2,
+            y: (activeG.creaseM_seg[0].y + activeG.creaseM_seg[1].y) / 2
+          };
+          drawLabel(midM, (state.phase === 'theory' && state.theoryTab === 1) ? '試摺線 M' : 'M', '#2563eb', -10, -10, 'right');
+        }
+
+        // Static O, P1, P2 points (skip when origin ghosts already labeled them)
+        if (!showingAxiom6Ghosts) {
+          drawDot(exactG.O, 5.5, '#0f172a', '#fff', 2);
+          drawLabel(exactG.O, 'O', getCSS('--fg'), -10, 14, 'right');
+        }
+        if (showL1 && !showingAxiom6Ghosts) {
+          drawDot(exactG.P1, 4.5, '#0d9488');
+          drawLabel(exactG.P1, 'P₁', '#0d9488', -10, 0, 'right');
+        }
+        if (showL2) {
+          const p2Hover = state.hoverTarget === 'lineL2' || state.dragTarget === 'lineL2';
+          if (!showingAxiom6Ghosts) {
+            drawDot(exactG.P2, p2Hover ? 8.5 : 6.5, '#0f766e', '#fff', 2.5);
+            drawLabel(exactG.P2, 'P₂', '#0f766e', -12, 0, 'right');
+          } else if (p2Hover) {
+            drawDot(exactG.P2, 7.5, '#ef4444', '#fff', 2);
+          }
+        }
+
+        // Unfolded markers O', P1', P2' in Fold 5/6 or Theory 2/3
+        const showUnfoldedPrimes = foldP < 0.85 && (
+          (state.phase === 'fold' && state.foldStep >= 5) ||
+          (state.phase === 'theory' && state.theoryTab >= 2)
+        );
+        if (showUnfoldedPrimes) {
+          drawDot(exactG.Op, 5.5, '#10b981');
+          drawLabel(exactG.Op, "O'", '#10b981', 10, 12);
+          drawDot(exactG.P1p, 5.5, '#2563eb');
+          drawLabel(exactG.P1p, "P₁'", '#2563eb', 10, -2);
+          drawDot(exactG.P2p, 5.5, '#ef4444');
+          drawLabel(exactG.P2p, "P₂'", '#ef4444', -10, -10, 'right');
+        }
+
+        // Theory Tab 1 interactive O'_try handle
+        if (state.phase === 'theory' && state.theoryTab === 1) {
+          const oHover = state.hoverTarget === 'tryO' || state.dragTarget === 'tryO';
+          const op = activeG.Op;
+          if (!state.tryAligned) {
+            const projLen = activeG.P2p.x * exactG.eLx + activeG.P2p.y * exactG.eLy;
+            drawSeg(activeG.P2p, { x: projLen * exactG.eLx, y: projLen * exactG.eLy }, '#f59e0b', 2, [3, 3]);
+          }
+          const sOp = W2S(op.x, op.y);
+          ctx.save();
+          ctx.beginPath(); ctx.arc(sOp.x, sOp.y, oHover ? 15 : 12, 0, Math.PI * 2);
+          ctx.fillStyle = state.tryAligned ? 'rgba(16,185,129,0.22)' : 'rgba(245,158,11,0.25)';
+          ctx.fill(); ctx.restore();
+          drawDot(op, oHover ? 8.5 : 7, state.tryAligned ? '#10b981' : '#f59e0b', '#fff', 2.5);
+        }
+
+        // Draggable Ray L endpoint handle
+        const lHover = state.hoverTarget === 'rayL' || state.dragTarget === 'rayL';
+        drawDot(exactG.L_end, lHover ? 9 : 7, '#ef4444', '#fff', 2.5);
+      }
+
+      // Sync UI
+      function syncUI() {
+        const g = computeGeom(null);
+        const theta = state.thetaDeg;
+        const beta = theta / 3;
+        const twoBeta = (2 * theta) / 3;
+
+        // Clamp h cleanly
+        const hMax = maxValidH(theta);
+        sliderH.max = hMax.toFixed(3);
+        if (state.h > hMax) {
+          state.h = hMax;
+          hClampNote.textContent = `※ θ 較小時，自動限制 h ≤ ${(hMax * PAPER_CM).toFixed(1)} cm 以確保 O' 落在紙內`;
+        } else {
+          hClampNote.textContent = '試著改變 h：不管 L₂ 選多高，最後摺出的 θ/3 都完全相同！';
+        }
+        sliderH.value = state.h.toFixed(3);
+
+        // Phase tabs & bars
+        const isFold = state.phase === 'fold';
+        btnPhaseFold.classList.toggle('active', isFold);
+        btnPhaseTheory.classList.toggle('active', !isFold);
+        barPart1.classList.toggle('hidden', !isFold);
+        barPart2.classList.toggle('hidden', isFold);
+        timelineStrip.classList.toggle('hidden', !isFold);
+
+        // Angles
+        valTheta.textContent = theta.toFixed(1) + '°';
+        valBeta.textContent = beta.toFixed(2) + '°';
+        valTwoBeta.textContent = twoBeta.toFixed(2) + '°';
+        lblTheta.textContent = theta.toFixed(1) + '°';
+        sliderTheta.value = theta;
+        lblH.textContent = `h = ${(state.h * PAPER_CM).toFixed(1)} cm`;
+        scaleMeta.textContent = `色紙 ${PAPER_CM.toFixed(0)}×${PAPER_CM.toFixed(0)} cm｜h = ${(state.h * PAPER_CM).toFixed(1)} cm (2h = ${(2 * state.h * PAPER_CM).toFixed(1)} cm)`;
+
+        // Fold slider & buttons
+        const foldPct = Math.round(((state.phase === 'theory' && state.theoryTab === 1) ? 1 : state.fold) * 100);
+        sliderFold.value = Math.round(state.fold * 100);
+        const foldWord = foldPct === 0 ? '攤平' : (foldPct === 100 ? '完全摺合' : '翻摺中');
+        lblFold.textContent = `${Math.round(state.fold * 100)}%（${state.fold === 0 ? '攤平' : state.fold === 1 ? '完全摺合' : '翻摺中'}）`;
+        foldStateBadge.textContent = `${foldWord} ${foldPct}%`;
+
+        btnPlayMovie.textContent = state.animMode === 'movie' ? '⏸ 暫停一鏡到底' : '▶ 一鏡到底（完整 6 步）';
+        btnPlayMovie.classList.toggle('playing', state.animMode === 'movie');
+        btnPlayStepFold.textContent = (state.animMode === 'step-cycle' || state.animMode === 'target') ? '⏸ 暫停翻摺' : '▶ 播放本步翻摺';
+
+        presetButtons.forEach(btn => btn.classList.toggle('active', Math.abs(Number(btn.dataset.angle) - theta) < 0.05));
+
+        const mkRow = (fromTxt, fromBg, fromFg, toTxt, toBg, toFg, note) =>
+          `<div class="fold-map-row">` +
+            `<span class="fold-pill" style="background:${fromBg};color:${fromFg}">${fromTxt}</span>` +
+            `<span class="fold-arrow">➜</span>` +
+            `<span class="fold-pill" style="background:${toBg};color:${toFg}">${toTxt}</span>` +
+            (note ? `<span class="muted" style="margin-left:auto;font-size:11px">${note}</span>` : '') +
+          `</div>`;
+
+        if (isFold) {
+          const fm = FOLD_META[state.foldStep];
+          panel1Title.textContent = '動手摺紙步驟指引';
+          formulaTag.textContent = `摺法 ${state.foldStep} / 6`;
+          stageBadge.textContent = fm.badge;
+          stageBadge.style.background = 'var(--primary)';
+          stageHint.textContent = fm.hint;
+          lblFoldTitle.textContent = fm.foldSliderLabel;
+
+          foldStepButtons.forEach(btn => {
+            const k = Number(btn.dataset.foldstep);
+            btn.classList.toggle('active', k === state.foldStep);
+            btn.classList.toggle('done-step', k < state.foldStep || (k === state.foldStep && state.stepCreased));
+          });
+
+          // Timeline strip
+          timelineLabel.textContent = `步驟 ${state.foldStep} / 6`;
+          timelinePhaseText.textContent = state.animMode === 'movie'
+            ? (state.animPhase === 'up' ? '翻摺壓痕中…' : state.animPhase === 'hold' ? '對齊壓實！' : '展開色紙…')
+            : (state.stepCreased ? '✓ 本步摺痕已完成' : (state.fold > 0 ? '翻摺進行中' : '按播放或拖曳翻摺'));
+          tlSegs.forEach(seg => {
+            const k = Number(seg.dataset.tl);
+            const fill = seg.querySelector('.tl-fill');
+            seg.classList.toggle('done', k < state.foldStep || (k === state.foldStep && state.stepCreased));
+            if (k < state.foldStep || (k === state.foldStep && state.stepCreased)) fill.style.width = '100%';
+            else if (k === state.foldStep) fill.style.width = `${Math.max(12, Math.round(state.fold * 100))}%`;
+            else fill.style.width = '0%';
+          });
+
+          // Floating next/prev
+          btnPrevNav.disabled = state.foldStep <= 1;
+          btnPrevNav.style.opacity = state.foldStep <= 1 ? '0.45' : '0.96';
+          btnNextNav.className = state.foldStep === 6 ? 'float-btn purple' : 'float-btn primary';
+          btnNextNav.textContent = state.foldStep === 6 ? '🔬 進入原理與證明 →' : `下一步（摺法 ${state.foldStep + 1}） →`;
+
+          // Sidebar boxes
+          boxFoldDesc.classList.remove('hidden');
+          boxFoldMap.classList.remove('hidden');
+          boxTheoryCTA.classList.toggle('hidden', state.foldStep !== 6);
+          boxChallenge.classList.add('hidden');
+          boxProof.classList.add('hidden');
+          boxParabola.classList.add('hidden');
+
+          foldDescTitle.textContent = fm.title;
+          foldDescBody.innerHTML = fm.body;
+          foldMapTag.textContent = fm.tag;
+
+          if (state.foldStep === 1) {
+            foldMapRows.innerHTML =
+              mkRow('左上角區域', 'rgba(239,68,68,0.14)', '#dc2626', '沿射線 L 向下翻壓', 'rgba(239,68,68,0.14)', '#dc2626', `夾角 θ = ${theta.toFixed(1)}°`) +
+              mkRow('展開色紙', 'rgba(100,116,139,0.14)', '#475569', '留下紅色摺痕 L', 'rgba(239,68,68,0.14)', '#dc2626', '待三等分角');
+          } else if (state.foldStep === 2) {
+            foldMapRows.innerHTML =
+              mkRow('下半部紙張', 'rgba(15,118,110,0.14)', '#0f766e', '向上平摺（左邊對左邊）', 'rgba(15,118,110,0.14)', '#0f766e', `高度 2h = ${(2 * state.h * PAPER_CM).toFixed(1)} cm`) +
+              mkRow('展開色紙', 'rgba(100,116,139,0.14)', '#475569', '留下水平線 L₂ 與點 P₂', 'rgba(15,118,110,0.14)', '#0f766e', '任選高度即可');
+          } else if (state.foldStep === 3) {
+            foldMapRows.innerHTML =
+              mkRow('底邊（點 O）', 'rgba(13,148,136,0.16)', '#0d9488', '向上對齊 L₂（點 P₂）', 'rgba(15,118,110,0.16)', '#0f766e', '對齊後壓實') +
+              mkRow('展開色紙', 'rgba(100,116,139,0.14)', '#475569', '得平分線 L₁（OP₁=P₁P₂=h）', 'rgba(13,148,136,0.16)', '#0d9488', `h = ${(state.h * PAPER_CM).toFixed(1)} cm`);
+          } else if (state.foldStep === 4) {
+            foldMapRows.innerHTML =
+              mkRow('左下角 O', 'rgba(16,185,129,0.16)', '#059669', "水平線 L₁ 上 (O')", 'rgba(16,185,129,0.16)', '#059669', '同時對齊①') +
+              mkRow('左邊點 P₂', 'rgba(239,68,68,0.15)', '#dc2626', "銳角線 L 上 (P₂')", 'rgba(239,68,68,0.15)', '#dc2626', '同時對齊②') +
+              mkRow('中點 P₁', 'rgba(37,99,235,0.14)', '#2563eb', "O'P₂' 中點 (P₁')", 'rgba(37,99,235,0.14)', '#2563eb', '自動對應');
+          } else if (state.foldStep === 5) {
+            foldMapRows.innerHTML =
+              mkRow("翻過來的 L₁'", 'rgba(37,99,235,0.14)', '#2563eb', '沿 KP₁\' 延伸指回原 O', 'rgba(37,99,235,0.14)', '#2563eb', '決定方向') +
+              mkRow('展開並壓實', 'rgba(37,99,235,0.14)', '#2563eb', "得上三等分線 OP₁'", 'rgba(37,99,235,0.14)', '#2563eb', `2θ/3 = ${twoBeta.toFixed(1)}°`);
+          } else {
+            foldMapRows.innerHTML =
+              mkRow('色紙底邊', 'rgba(16,185,129,0.16)', '#059669', "向上對齊藍線 OP₁'", 'rgba(37,99,235,0.14)', '#2563eb', '平分 2θ/3') +
+              mkRow('展開完成！', 'rgba(16,185,129,0.16)', '#059669', "得下三等分線 OO'", 'rgba(16,185,129,0.16)', '#059669', `θ/3 = ${beta.toFixed(1)}°`);
+          }
+        } else {
+          // Part 2: Theory & Proof Mode
+          panel1Title.textContent = '原理與幾何證明分析';
+          stageBadge.style.background = 'var(--purple)';
+          lblFoldTitle.textContent = '對照第 ④ 步關鍵摺痕 M 翻摺';
+
+          theoryButtons.forEach(btn => btn.classList.toggle('active', Number(btn.dataset.theory) === state.theoryTab));
+          boxFoldDesc.classList.add('hidden');
+          boxTheoryCTA.classList.add('hidden');
+          boxFoldMap.classList.toggle('hidden', state.theoryTab !== 1);
+          boxChallenge.classList.toggle('hidden', state.theoryTab !== 1);
+          boxProof.classList.toggle('hidden', state.theoryTab !== 2);
+          boxParabola.classList.toggle('hidden', state.theoryTab !== 3);
+
+          btnPrevNav.disabled = false;
+          btnPrevNav.style.opacity = '0.96';
+          btnNextNav.className = 'float-btn purple';
+          if (state.theoryTab === 1) {
+            stageBadge.textContent = '原理 ①｜挑戰公理六';
+            stageHint.textContent = '左右拖曳橘點 O\'（保持 O→L₁），親身體驗為何同時讓 P₂→L 存在唯一解！';
+            btnNextNav.textContent = '下一步（五步幾何證明） →';
+            foldMapTag.textContent = '公理六目標';
+            foldMapRows.innerHTML =
+              mkRow('左下角 O', 'rgba(16,185,129,0.16)', '#059669', "水平線 L₁ (O')", 'rgba(16,185,129,0.16)', '#059669', '✓ 已鎖定') +
+              mkRow('左邊點 P₂', 'rgba(239,68,68,0.15)', '#dc2626', "射線 L (P₂')", 'rgba(239,68,68,0.15)', '#dc2626', '拖曳 O\' 對準');
+
+            const tryBeta = Math.atan2(state.h, state.tryX);
+            const tryG = computeGeom(tryBeta);
+            const errCm = Math.abs(tryG.errP2toL) * PAPER_CM;
+            const prevAligned = state.tryAligned;
+            state.tryAligned = errCm < 0.14;
+            if (!prevAligned && state.tryAligned) SFX.alignChime();
+            valTryErr.textContent = state.tryAligned ? '0.00 cm（已對齊！）' : `${errCm.toFixed(2)} cm`;
+            valTryErr.style.color = state.tryAligned ? 'var(--success)' : 'var(--danger)';
+            const accuracy = clamp(1 - errCm / 6.0, 0.04, 1);
+            tryMeterFill.style.width = `${Math.round(accuracy * 100)}%`;
+            tryMeterFill.style.background = state.tryAligned ? '#10b981' : (accuracy > 0.7 ? '#f59e0b' : '#ef4444');
+            challengeStatusBadge.textContent = state.tryAligned ? '🎉 成功達成公理六！' : '拖曳 O\' 對齊中…';
+            challengeStatusBadge.style.color = state.tryAligned ? 'var(--success)' : 'var(--warn)';
+            boxChallenge.classList.toggle('success', state.tryAligned);
+            boxChallenge.classList.toggle('warn', !state.tryAligned);
+            formulaTag.textContent = `3β_試 = ${(rad2deg(3 * tryBeta)).toFixed(1)}°`;
+          } else if (state.theoryTab === 2) {
+            stageBadge.textContent = '原理 ②｜五步幾何證明';
+            stageHint.textContent = '點選右側五個證明步驟（① 等長 → ② 垂直 → ③ RHS → ④ SAS → ⑤ 結論），可按「對照翻摺」觀察鏡射關係！';
+            formulaTag.textContent = '全等三角形證明';
+            btnNextNav.textContent = '下一步（突破尺規的奧秘） →';
+
+            const lenH = (state.h * PAPER_CM).toFixed(2);
+            const lenOO = (g.d * PAPER_CM).toFixed(2);
+            const lenOP1 = (Math.hypot(g.P1p.x, g.P1p.y) * PAPER_CM).toFixed(2);
+            valLenH.textContent = lenH + ' cm';
+            valLenOO.textContent = lenOO + ' cm';
+            valLenOP1.textContent = lenOP1 + ' cm';
+            proofButtons.forEach(btn => btn.classList.toggle('active', Number(btn.dataset.proof) === state.proofStep));
+            proofStepCounter.textContent = `步驟 ${state.proofStep} / 5`;
+            btnPrevProof.disabled = state.proofStep <= 1;
+            btnPrevProof.style.opacity = state.proofStep <= 1 ? '0.45' : '1';
+            btnNextProof.textContent = state.proofStep >= 5 ? '↺ 從頭再看' : '下一證 →';
+            btnProofCompareFold.textContent = state.fold > 0.5 ? '📄 恢復攤平' : '📄 對照翻摺';
+
+            const mkCond = (tag, color, html) =>
+              `<div class="proof-cond-item"><span class="cond-tag" style="background:${color}">${tag}</span><div>${html}</div></div>`;
+
+            if (state.proofStep === 1) {
+              proofDetailTitle.textContent = '① 起手條件：找出三段相等的邊長 h';
+              proofDetailBadge.textContent = '單撇 | = h';
+              proofDetailIntro.innerHTML = '翻摺紙張不會改變線段長度（剛體運動），比對第 ③、④ 步的「摺前」與「摺後」：';
+              proofCondList.innerHTML =
+                mkCond('摺前', '#0d9488', `第 ③ 步讓 L₁ 平分底邊與 L₂，故左邊 <strong>OP₁ = P₁P₂ = h = ${lenH} cm</strong>。`) +
+                mkCond('摺後', '#ef4444', `第 ④ 步把 O→O'、P₁→P₁'、P₂→P₂'，線段 OP₂ 整段翻成 O'P₂'，故 <strong>O'P₁' = P₁'P₂' = h = ${lenH} cm</strong>。`) +
+                mkCond('垂線', '#10b981', `因 O' 落在高度為 h 的水平線 L₁ 上，向底邊作垂足 A，得 <strong>O'A = h = ${lenH} cm</strong> 且 <strong>∠OAO' = 90°</strong>。`);
+              proofConclusionBar.innerHTML = `✅ 小結：畫布上標單撇 (|) 的三條邊皆等長：<strong>O'A = O'P₁' = P₁'P₂' = ${lenH} cm</strong>！`;
+            } else if (state.proofStep === 2) {
+              proofDetailTitle.textContent = "② 關鍵轉折：為何 OP₁' 會垂直平分 O'P₂'？";
+              proofDetailBadge.textContent = '鏡射互換';
+              proofDetailIntro.innerHTML = '這是最容易卡關的一步！利用摺紙的<strong>鏡射對稱互換</strong>就能秒懂（可按下方「對照翻摺」確認）：';
+              proofCondList.innerHTML =
+                mkCond('對稱', '#10b981', "沿摺痕 M 翻摺把 <strong>O 送到 O'</strong>；反過來，沿同一條摺痕 M 也會把 <strong>O' 送回 O</strong>（鏡射互換 <strong>O ↔ O'</strong>）。") +
+                mkCond('像線', '#2563eb', "水平線 <strong>L₁</strong> 同時經過 <strong>P₁</strong> 與 <strong>O'</strong>；翻摺後 P₁→P₁'、O'→O，故 L₁ 的像 <strong>L₁' 必同時過 O 與 P₁'</strong>，也就是<strong>直線 OP₁'</strong>！") +
+                mkCond('保角', '#0d9488', "摺前 <strong>L₁ 垂直平分 OP₂</strong>（交點 P₁ 兩側皆 90°），翻摺保角保長，故摺後像線 <strong>OP₁' 必垂直平分 O'P₂'</strong>！");
+              proofConclusionBar.innerHTML = "✅ 小結：得到關鍵的兩個直角 <strong>∠OP₁'O' = ∠OP₁'P₂' = 90°</strong>（這也解釋了為何第 ⑤ 步 L₁' 會直指 O）！";
+            } else if (state.proofStep === 3) {
+              proofDetailTitle.textContent = "③ 第一次全等：△OAO' ≅ △OP₁'O'";
+              proofDetailBadge.textContent = 'RHS 全等';
+              proofDetailIntro.innerHTML = '比較畫布上高亮的<strong>綠色 △OAO\'</strong> 與<strong>藍色 △OP₁\'O\'</strong>：';
+              proofCondList.innerHTML =
+                mkCond('R', '#2563eb', "<strong>直角相等</strong>：∠OAO' = ∠OP₁'O' = <strong>90°</strong>（步驟 ①、② 證得）") +
+                mkCond('H', '#10b981', `<strong>斜邊相等 (||)</strong>：<strong>OO' = OO' = ${lenOO} cm</strong>（兩三角形共用斜邊）`) +
+                mkCond('S', '#0d9488', `<strong>一股相等 (|)</strong>：<strong>O'A = O'P₁' = h = ${lenH} cm</strong>（步驟 ① 證得）`);
+              proofConclusionBar.innerHTML = `✅ 由 <strong>RHS 全等</strong>得對應角相等：<strong>∠1 = ∠2</strong>（即 ∠AOO' = ∠O'OP₁' = ${beta.toFixed(2)}°）！`;
+            } else if (state.proofStep === 4) {
+              proofDetailTitle.textContent = "④ 第二次全等：△OP₁'O' ≅ △OP₁'P₂'";
+              proofDetailBadge.textContent = 'SAS 全等';
+              proofDetailIntro.innerHTML = '再比較畫布上高亮的<strong>藍色 △OP₁\'O\'</strong> 與<strong>橘色 △OP₁\'P₂\'</strong>：';
+              proofCondList.innerHTML =
+                mkCond('S', '#2563eb', `<strong>一邊相等 (|||)</strong>：<strong>OP₁' = OP₁' = ${lenOP1} cm</strong>（兩三角形共用邊）`) +
+                mkCond('A', '#d97706', "<strong>夾角相等</strong>：∠OP₁'O' = ∠OP₁'P₂' = <strong>90°</strong>（步驟 ② 證得）") +
+                mkCond('S', '#0d9488', `<strong>另一邊相等 (|)</strong>：<strong>O'P₁' = P₁'P₂' = h = ${lenH} cm</strong>（步驟 ① 證得）`);
+              proofConclusionBar.innerHTML = `✅ 由 <strong>SAS 全等</strong>得對應角相等：<strong>∠2 = ∠3</strong>（即 ∠O'OP₁' = ∠P₁'OP₂' = ${beta.toFixed(2)}°）！`;
+            } else {
+              proofDetailTitle.textContent = '⑤ 終極結論：精準三等分任意銳角 θ！';
+              proofDetailBadge.textContent = 'Q.E.D.';
+              proofDetailIntro.innerHTML = '將步驟 ③ 與 ④ 合併，三個直角三角形全等且頂角完全相等：';
+              proofCondList.innerHTML =
+                mkCond('合併', '#059669', '由 ③ 得 <strong>∠1 = ∠2</strong>，由 ④ 得 <strong>∠2 = ∠3</strong>，故 <strong>∠1 = ∠2 = ∠3</strong>。') +
+                mkCond('總和', '#ef4444', `三個角合起來正是原銳角：<strong>∠1 + ∠2 + ∠3 = ∠AOP₂' = θ = ${theta.toFixed(1)}°</strong>。`) +
+                mkCond('獨立', '#7c3aed', '整個證明與高度 <strong>h</strong> 無關（拉動 h 滑桿仍成立），對任意銳角 θ 皆精準有效！');
+              proofConclusionBar.innerHTML = `🎉 得證：<strong>∠1 = ∠2 = ∠3 = θ/3 = ${beta.toFixed(2)}°</strong>，這就是阿部恒三等分摺紙法必成功的秘密！`;
+            }
+          } else {
+            stageBadge.textContent = '原理 ③｜突破尺規的奧秘';
+            stageHint.textContent = '畫布已拉遠顯示兩條拋物線 𝒫₁、𝒫₂：第 ④ 步的摺痕 M 正是它們的公切線（幾何解三次方程）！';
+            formulaTag.textContent = '雙拋物線公切線';
+            btnNextNav.textContent = '🎨 回到動手摺紙篇 →';
+
+            const tanT = Math.tan(g.theta);
+            const tRoot = Math.tan(g.exactBeta);
+            const checkVal = Math.pow(tRoot, 3) - 3 * tanT * tRoot * tRoot - 3 * tRoot + tanT;
+            cubicEqDisplay.innerHTML =
+              `設 t = tan(θ/3)，由 tan(3β) = tan(${theta.toFixed(1)}°) 得：<br>` +
+              `t³ − ${(3 * tanT).toFixed(3)} t² − 3t + ${tanT.toFixed(3)} = 0<br>` +
+              `<span style="color:var(--success)">實根 t = tan(${beta.toFixed(2)}°) ≈ ${tRoot.toFixed(5)}（代入誤差 ${Math.abs(checkVal).toExponential(1)}）</span>`;
+          }
+        }
+
+        chkFoldArrows.checked = state.layers.foldArrows;
+        chkXray.checked = state.layers.xray;
+        chkProtractor.checked = state.layers.protractor;
+        chkTriangles.checked = state.layers.triangles;
+
+        btnCam3D.classList.toggle('active', state.cam3d.preset === '3d');
+        btnCamLow.classList.toggle('active', state.cam3d.preset === 'low');
+        btnCamTop.classList.toggle('active', state.cam3d.preset === 'top');
+
+        render();
+      }
+
+      // Smooth 3D Camera Preset Transition
+      function setCameraPreset(preset, instant = false) {
+        state.cam3d.preset = preset;
+        if (preset === '3d') {
+          state.cam3d.targetTilt = 34;
+          state.cam3d.targetYaw = -12;
+        } else if (preset === 'low') {
+          state.cam3d.targetTilt = 54;
+          state.cam3d.targetYaw = -26;
+        } else {
+          state.cam3d.targetTilt = 0;
+          state.cam3d.targetYaw = 0;
+        }
+        if (instant) {
+          state.cam3d.tilt = state.cam3d.targetTilt;
+          state.cam3d.yaw = state.cam3d.targetYaw;
+          state.cam3d.animating = false;
+          syncUI();
+          return;
+        }
+        if (!state.cam3d.animating) {
+          state.cam3d.animating = true;
+          requestAnimationFrame(tickCamera);
+        }
+        syncUI();
+      }
+
+      function tickCamera() {
+        if (!state.cam3d.animating) return;
+        const dtTilt = state.cam3d.targetTilt - state.cam3d.tilt;
+        const dtYaw = state.cam3d.targetYaw - state.cam3d.yaw;
+        if (Math.abs(dtTilt) < 0.25 && Math.abs(dtYaw) < 0.25) {
+          state.cam3d.tilt = state.cam3d.targetTilt;
+          state.cam3d.yaw = state.cam3d.targetYaw;
+          state.cam3d.animating = false;
+          render();
+          return;
+        }
+        state.cam3d.tilt += dtTilt * 0.16;
+        state.cam3d.yaw += dtYaw * 0.16;
+        render();
+        requestAnimationFrame(tickCamera);
+      }
+
+      // Navigation helpers
+      function stopAnim() {
+        state.animMode = null;
+      }
+
+      function enterFoldStep(stepNum, autoPlay = true) {
+        const wasTheory = state.phase === 'theory';
+        stopAnim();
+        state.phase = 'fold';
+        state.foldStep = clamp(stepNum, 1, 6);
+        state.maxFoldReached = Math.max(state.maxFoldReached, state.foldStep);
+        state.fold = 0;
+        state.stepCreased = false;
+        state.layers.triangles = false;
+        state.layers.protractor = false;
+        if (wasTheory && state.cam3d.preset === 'top') {
+          setCameraPreset('3d', false);
+        }
+        syncUI();
+        if (autoPlay) startStepCycle();
+      }
+
+      function enterTheoryTab(tabNum) {
+        stopAnim();
+        state.phase = 'theory';
+        state.theoryTab = clamp(tabNum, 1, 3);
+        state.layers.protractor = false;
+        state.layers.triangles = (tabNum === 2);
+        state.layers.foldArrows = (tabNum === 1);
+        setCameraPreset('top', false);
+        if (tabNum === 1) {
+          const exactOpX = state.h / Math.tan(deg2rad(state.thetaDeg / 3));
+          state.tryX = clamp(exactOpX + (exactOpX > 0.55 ? -0.22 : 0.22), 0.16, 0.94);
+          state.fold = 1;
+        } else {
+          state.fold = 0;
+          if (tabNum === 2) state.proofStep = 1;
+        }
+        syncUI();
+      }
+
+      // Animation Engine: supports single-step realistic fold->press->unfold AND continuous 6-step movie!
+      let lastAnimTime = 0;
+      function startStepCycle() {
+        state.animMode = 'step-cycle';
+        state.animPhase = 'up';
+        state.animTimer = 0;
+        state.fold = 0;
+        lastAnimTime = performance.now();
+        SFX.paperFold('up', state.foldStep === 4 ? 1.05 : 0.8);
+        requestAnimationFrame(tickAnim);
+      }
+
+      function startTargetAnim(target) {
+        state.animMode = 'target';
+        state.animTarget = target;
+        lastAnimTime = performance.now();
+        SFX.paperFold(target > state.fold ? 'up' : 'down', 0.72);
+        requestAnimationFrame(tickAnim);
+      }
+
+      function startMovie() {
+        state.phase = 'fold';
+        state.foldStep = 1;
+        state.fold = 0;
+        state.stepCreased = false;
+        state.layers.triangles = false;
+        state.layers.protractor = false;
+        state.animMode = 'movie';
+        state.animPhase = 'up';
+        state.animTimer = 0;
+        lastAnimTime = performance.now();
+        SFX.paperFold('up', 0.8);
+        syncUI();
+        requestAnimationFrame(tickAnim);
+      }
+
+      function tickAnim(now) {
+        if (!state.animMode) return;
+        const dt = Math.min(0.05, (now - lastAnimTime) / 1000);
+        lastAnimTime = now;
+
+        if (state.animMode === 'target') {
+          const speed = 0.85;
+          const diff = state.animTarget - state.fold;
+          if (Math.abs(diff) <= dt * speed) {
+            state.fold = state.animTarget;
+            if (state.fold >= 0.95) {
+              state.stepCreased = true;
+              SFX.paperCrease();
+            }
+            state.animMode = null;
+            syncUI();
+            return;
+          }
+          state.fold += Math.sign(diff) * dt * speed;
+          syncUI();
+          requestAnimationFrame(tickAnim);
+          return;
+        }
+
+        // 'step-cycle' or 'movie'
+        const isMovie = state.animMode === 'movie';
+        const holdEnd = !isMovie && state.phase === 'fold' && FOLD_META[state.foldStep].holdAtEnd;
+        const foldDuration = state.foldStep === 4 ? 1.55 : 1.15;
+        const holdDuration = state.foldStep === 4 ? (isMovie ? 1.35 : 0.9) : 0.55;
+        const unfoldDuration = 0.9;
+
+        state.animTimer += dt;
+        if (state.animPhase === 'up') {
+          const t = clamp(state.animTimer / foldDuration, 0, 1);
+          state.fold = easeInOut(t);
+          if (t >= 1) {
+            state.fold = 1;
+            state.stepCreased = true;
+            state.animPhase = 'hold';
+            state.animTimer = 0;
+            SFX.paperCrease();
+            if (state.foldStep === 4) SFX.alignChime();
+          }
+        } else if (state.animPhase === 'hold') {
+          if (state.animTimer >= holdDuration) {
+            if (holdEnd) {
+              // Step 4 single playback holds folded so students can inspect O->L1 and P2->L clearly!
+              state.animMode = null;
+              syncUI();
+              return;
+            }
+            state.animPhase = 'down';
+            state.animTimer = 0;
+            SFX.paperFold('down', 0.65);
+          }
+        } else if (state.animPhase === 'down') {
+          const t = clamp(state.animTimer / unfoldDuration, 0, 1);
+          state.fold = 1 - easeInOut(t);
+          if (t >= 1) {
+            state.fold = 0;
+            state.stepCreased = true;
+            if (isMovie && state.foldStep < 6) {
+              state.foldStep += 1;
+              state.stepCreased = false;
+              state.animPhase = 'up';
+              state.animTimer = 0;
+              SFX.paperFold('up', state.foldStep === 4 ? 1.05 : 0.8);
+            } else {
+              state.animMode = null;
+              if (state.foldStep === 6) SFX.completeFanfare();
+              syncUI();
+              return;
+            }
+          }
+        }
+
+        syncUI();
+        requestAnimationFrame(tickAnim);
+      }
+
+      // Pointer drag handlers
+      function getPointerWorld(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const sx = evt.clientX - rect.left;
+        const sy = evt.clientY - rect.top;
+        return { sx, sy, w: S2W(sx, sy) };
+      }
+
+      function hitTest(sx, sy) {
+        const g = computeGeom(null);
+        const hitR = 18;
+        if (state.phase === 'theory' && state.theoryTab === 1) {
+          const sOp = W2S(state.tryX, state.h);
+          if (Math.hypot(sx - sOp.x, sy - sOp.y) <= hitR + 4) return 'tryO';
+        }
+        const sL = W2S(g.L_end.x, g.L_end.y);
+        if (Math.hypot(sx - sL.x, sy - sL.y) <= hitR) return 'rayL';
+
+        if (state.phase === 'theory' || state.foldStep >= 2) {
+          const sP2 = W2S(0, 2 * state.h);
+          if (Math.hypot(sx - sP2.x, sy - sP2.y) <= hitR) return 'lineL2';
+        }
+        return null;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const { sx, sy } = getPointerWorld(e);
+        const target = hitTest(sx, sy);
+        if (target) {
+          state.dragTarget = target;
+          stopAnim();
+          canvas.setPointerCapture(e.pointerId);
+          canvas.style.cursor = 'grabbing';
+        } else {
+          // Orbit the 3D origami table when dragging anywhere outside handles!
+          state.dragTarget = 'orbit';
+          state.cam3d.animating = false;
+          state.cam3d.preset = 'custom';
+          state.orbitStart = { sx, sy, tilt: state.cam3d.tilt, yaw: state.cam3d.yaw };
+          canvas.setPointerCapture(e.pointerId);
+          canvas.style.cursor = 'grabbing';
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const { sx, sy, w } = getPointerWorld(e);
+        if (state.dragTarget) {
+          if (state.dragTarget === 'orbit' && state.orbitStart) {
+            const dx = sx - state.orbitStart.sx;
+            const dy = sy - state.orbitStart.sy;
+            state.cam3d.yaw = clamp(state.orbitStart.yaw - dx * 0.22, -55, 55);
+            state.cam3d.tilt = clamp(state.orbitStart.tilt + dy * 0.22, 0, 64);
+            btnCam3D.classList.remove('active');
+            btnCamLow.classList.remove('active');
+            btnCamTop.classList.remove('active');
+            render();
+            return;
+          } else if (state.dragTarget === 'rayL') {
+            const ang = rad2deg(Math.atan2(Math.max(0.01, w.y), Math.max(0.01, w.x)));
+            state.thetaDeg = Math.round(clamp(ang, 15, 84) * 2) / 2;
+          } else if (state.dragTarget === 'lineL2') {
+            state.h = clamp(w.y / 2, 0.06, maxValidH(state.thetaDeg));
+          } else if (state.dragTarget === 'tryO') {
+            const exactOpX = state.h / Math.tan(deg2rad(state.thetaDeg / 3));
+            let nx = clamp(w.x, 0.14, 0.96);
+            if (Math.abs(nx - exactOpX) < 0.014) nx = exactOpX;
+            state.tryX = nx;
+          }
+          syncUI();
+        } else {
+          const hit = hitTest(sx, sy);
+          if (hit !== state.hoverTarget) {
+            state.hoverTarget = hit;
+            canvas.style.cursor = hit ? 'grab' : 'move';
+            render();
+          }
+        }
+      });
+
+      function endDrag(e) {
+        if (state.dragTarget) {
+          state.dragTarget = null;
+          state.orbitStart = null;
+          canvas.style.cursor = state.hoverTarget ? 'grab' : 'move';
+          try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+          render();
+        }
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // 3D Camera Preset Buttons
+      btnCam3D.addEventListener('click', () => { SFX.uiTap(); setCameraPreset('3d'); });
+      btnCamLow.addEventListener('click', () => { SFX.uiTap(); setCameraPreset('low'); });
+      btnCamTop.addEventListener('click', () => { SFX.uiTap(); setCameraPreset('top'); });
+
+      // Event wiring
+      btnPhaseFold.addEventListener('click', () => { SFX.uiTap(); enterFoldStep(state.foldStep, false); });
+      btnPhaseTheory.addEventListener('click', () => { SFX.uiTap(); enterTheoryTab(state.theoryTab); });
+      btnBackToFold.addEventListener('click', () => { SFX.uiTap(); enterFoldStep(state.foldStep, false); });
+      btnGoToTheory.addEventListener('click', () => { SFX.uiTap(); enterTheoryTab(2); });
+
+      foldStepButtons.forEach(btn => {
+        btn.addEventListener('click', () => enterFoldStep(Number(btn.dataset.foldstep), true));
+      });
+      theoryButtons.forEach(btn => {
+        btn.addEventListener('click', () => { SFX.uiTap(); enterTheoryTab(Number(btn.dataset.theory)); });
+      });
+
+      btnPlayMovie.addEventListener('click', () => {
+        if (state.animMode === 'movie') {
+          stopAnim();
+          syncUI();
+        } else {
+          startMovie();
+        }
+      });
+
+      btnPlayStepFold.addEventListener('click', () => {
+        if (state.animMode) {
+          stopAnim();
+          syncUI();
+        } else if (state.phase === 'fold') {
+          startStepCycle();
+        } else {
+          if (state.theoryTab === 1) enterTheoryTab(2);
+          if (state.fold >= 0.99) state.fold = 0;
+          startTargetAnim(1);
+        }
+      });
+
+      btnToggleFlat.addEventListener('click', () => {
+        if (state.phase === 'theory' && state.theoryTab === 1) return;
+        stopAnim();
+        startTargetAnim(state.fold > 0.5 ? 0 : 1);
+      });
+
+      btnPrevNav.addEventListener('click', () => {
+        if (state.phase === 'fold') {
+          if (state.foldStep > 1) enterFoldStep(state.foldStep - 1, true);
+        } else {
+          if (state.theoryTab > 1) enterTheoryTab(state.theoryTab - 1);
+          else enterFoldStep(6, false);
+        }
+      });
+
+      btnNextNav.addEventListener('click', () => {
+        if (state.phase === 'fold') {
+          if (state.foldStep < 6) enterFoldStep(state.foldStep + 1, true);
+          else enterTheoryTab(1);
+        } else {
+          if (state.theoryTab < 3) enterTheoryTab(state.theoryTab + 1);
+          else enterFoldStep(1, true);
+        }
+      });
+
+      sliderFold.addEventListener('input', () => {
+        stopAnim();
+        if (state.phase === 'theory' && state.theoryTab === 1) return;
+        const prevFold = state.fold;
+        state.fold = Number(sliderFold.value) / 100;
+        const delta = Math.abs(state.fold - prevFold);
+        if (state.fold >= 0.99 && prevFold < 0.99) {
+          SFX.paperCrease();
+          if (state.phase === 'fold' && state.foldStep === 4) SFX.alignChime();
+        } else if (delta > 0.005) {
+          SFX.paperScrub(Math.min(1, delta * 14));
+        }
+        if (state.fold > 0.85) state.stepCreased = true;
+        syncUI();
+      });
+
+      sliderTheta.addEventListener('input', () => {
+        state.thetaDeg = Number(sliderTheta.value);
+        syncUI();
+      });
+
+      sliderH.addEventListener('input', () => {
+        state.h = Number(sliderH.value);
+        syncUI();
+      });
+
+      presetButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.thetaDeg = Number(btn.dataset.angle);
+          syncUI();
+        });
+      });
+
+      btnSnapAxiom6.addEventListener('click', () => {
+        state.tryX = state.h / Math.tan(deg2rad(state.thetaDeg / 3));
+        syncUI();
+      });
+
+      btnRandomTry.addEventListener('click', () => {
+        const exactOpX = state.h / Math.tan(deg2rad(state.thetaDeg / 3));
+        let candidate = exactOpX;
+        for (let k = 0; k < 10 && Math.abs(candidate - exactOpX) < 0.14; k++) {
+          candidate = 0.2 + Math.random() * 0.7;
+        }
+        state.tryX = candidate;
+        syncUI();
+      });
+
+      proofButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.proofStep = Number(btn.dataset.proof);
+          if (state.proofStep === 5) SFX.completeFanfare(); else SFX.uiTap();
+          syncUI();
+        });
+      });
+      btnPrevProof.addEventListener('click', () => {
+        if (state.proofStep > 1) { state.proofStep -= 1; SFX.uiTap(); syncUI(); }
+      });
+      btnNextProof.addEventListener('click', () => {
+        state.proofStep = state.proofStep >= 5 ? 1 : state.proofStep + 1;
+        if (state.proofStep === 5) SFX.completeFanfare(); else SFX.uiTap();
+        syncUI();
+      });
+      btnProofCompareFold.addEventListener('click', () => {
+        stopAnim();
+        startTargetAnim(state.fold > 0.5 ? 0 : 1);
+      });
+
+      chkFoldArrows.addEventListener('change', () => { state.layers.foldArrows = chkFoldArrows.checked; render(); });
+      chkXray.addEventListener('change', () => { state.layers.xray = chkXray.checked; render(); });
+      chkProtractor.addEventListener('change', () => { state.layers.protractor = chkProtractor.checked; render(); });
+      chkTriangles.addEventListener('change', () => { state.layers.triangles = chkTriangles.checked; render(); });
+
+      btnSound.addEventListener('click', () => {
+        SFX.enabled = !SFX.enabled;
+        btnSound.textContent = SFX.enabled ? '🔊 音效開' : '🔇 靜音';
+        if (SFX.enabled) SFX.uiTap();
+      });
+
+      btnTheme.addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        btnTheme.textContent = state.theme === 'light' ? '🌙 暗色投影' : '☀️ 亮色模式';
+        render();
+      });
+
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+
+      btnHandout.addEventListener('click', () => handoutModal.classList.remove('hidden'));
+      btnCloseHandout.addEventListener('click', () => handoutModal.classList.add('hidden'));
+      handoutModal.addEventListener('click', (e) => { if (e.target === handoutModal) handoutModal.classList.add('hidden'); });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || !handoutModal.classList.contains('hidden')) return;
+        if (e.key === 'ArrowRight') btnNextNav.click();
+        else if (e.key === 'ArrowLeft') btnPrevNav.click();
+        else if (e.key === ' ') { e.preventDefault(); btnPlayStepFold.click(); }
+      });
+
+      window.addEventListener('resize', render);
+
+      // Start on Part 1 Fold 1 (flat initially so user sees clean paper, ready to play or step through!)
+      enterFoldStep(1, false);
+    })();
+  </script>
+</body>
+</html>

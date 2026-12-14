@@ -1,0 +1,4344 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>正方形中摺出正△與最大正△｜歐氏幾何・三角函數・代數極值・空間變換</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpolygon points='16,6 26,24 6,24' fill='rgba(255,255,255,0.25)' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cline x1='16' y1='6' x2='16' y2='24' stroke='%23fff' stroke-width='1.5' stroke-dasharray='2.5 2'/%3E%3C/svg%3E" />
+  <style>
+    /* ==================== 1. 設計系統與全域變數 ==================== */
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ==================== 2. 台灣高中數學標準符號排版 (零外部CDN) ==================== */
+    .math {
+      font-family: "Times New Roman", Georgia, "Noto Serif TC", serif;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .overline {
+      display: inline-block;
+      border-top: 1.6px solid currentColor;
+      padding-top: 1px;
+      line-height: 1.05;
+    }
+    .vec {
+      position: relative;
+      display: inline-block;
+      padding-top: 0.45em;
+      line-height: 1;
+    }
+    .vec::before {
+      content: "";
+      position: absolute;
+      top: 0.14em;
+      left: 0;
+      right: 0.12em;
+      height: 1.4px;
+      background: currentColor;
+    }
+    .vec::after {
+      content: "";
+      position: absolute;
+      top: 0.02em;
+      right: 0.04em;
+      width: 0.28em;
+      height: 0.28em;
+      border-top: 1.4px solid currentColor;
+      border-right: 1.4px solid currentColor;
+      transform: rotate(45deg);
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.92em;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 1px;
+      line-height: 1.15;
+    }
+    .frac > span:last-child {
+      padding: 1px 4px 0;
+      line-height: 1.15;
+    }
+    .sqrt {
+      display: inline-flex;
+      align-items: center;
+    }
+    .sqrt-over {
+      border-top: 1.5px solid currentColor;
+      padding: 1px 3px 0 2px;
+      line-height: 1.1;
+    }
+
+    /* ==================== 3. 頂部導覽列與四分頁切換 ==================== */
+    header.top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand-title h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .brand-title p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .domain-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .domain-pill {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+    }
+    .domain-pill.euclid { background: #eef2ff; color: #4338ca; }
+    .domain-pill.trig   { background: #fef3c7; color: #b45309; }
+    .domain-pill.alg    { background: #d1fae5; color: #047857; }
+    .domain-pill.space  { background: #ffe4e6; color: #be123c; }
+
+    .teach-mode-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .teach-mode-btn.pure-on {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #f59e0b;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.22);
+    }
+    .teach-mode-btn.theory-on {
+      background: #eef2ff;
+      color: #4338ca;
+      border-color: #a5b4fc;
+    }
+
+    .reveal-proof-btn {
+      display: none;
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
+      transition: opacity 0.15s ease;
+    }
+    .reveal-proof-btn:hover { opacity: 0.92; }
+
+    body.pure-fold-mode .math-callout,
+    body.pure-fold-mode #m3-proof-card {
+      display: none !important;
+    }
+    body.pure-fold-mode .reveal-proof-btn {
+      display: block;
+    }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: #eef2f6;
+      padding: 4px;
+      border-radius: 13px;
+      width: 100%;
+    }
+
+    @media (min-width: 860px) {
+      .tab-bar {
+        width: auto;
+        display: flex;
+      }
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    @media (min-width: 860px) {
+      .tab-btn {
+        font-size: 0.84rem;
+        padding: 8px 14px;
+      }
+    }
+
+    .tab-btn:hover {
+      color: #0f172a;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ==================== 4. 主要版面容器 ==================== */
+    main.container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    @media (min-width: 768px) {
+      main.container {
+        padding: 24px 20px;
+      }
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.24s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 20px;
+      color: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-m1 { background: linear-gradient(135deg, #d97706, #ea580c); }
+    .header-m2 { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+    .header-m3 { background: linear-gradient(135deg, #059669, #0d9488); }
+    .header-cmp { background: linear-gradient(135deg, #0f766e, #0284c7); }
+
+    .badge-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      margin-bottom: 3px;
+    }
+
+    .card-header h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    /* ==================== 5. 摺紙模擬器雙欄與手機首屏零距離控制列 ==================== */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 960px) {
+      .sim-grid {
+        grid-template-columns: 1.12fr 0.88fr;
+      }
+    }
+
+    .sim-stage {
+      background: var(--bg-subtle);
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    @media (min-width: 960px) {
+      .sim-stage {
+        padding: 20px;
+        border-bottom: none;
+        border-right: 1px solid var(--border-light);
+      }
+    }
+
+    .stage-topbar {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .step-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .step-tag.m1 {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .toggle-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #334155;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* 畫布外框：緊貼下方控制列 */
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-bottom: none;
+      border-radius: 16px 16px 0 0;
+      padding: 6px;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    @media (min-width: 640px) {
+      .canvas-box {
+        max-width: 430px;
+        padding: 10px;
+      }
+    }
+
+    .canvas-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 10px;
+      background: radial-gradient(circle at 50% 42%, #f7f8f3 0%, #eaeee6 100%);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .canvas-box canvas:active {
+      cursor: grabbing;
+    }
+
+    .drag-hint-pill {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .view-reset-fab {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 9px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .view-reset-fab:active {
+      transform: scale(0.95);
+    }
+
+    .quick-replay-fab {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .quick-replay-fab:active {
+      transform: scale(0.95);
+    }
+
+    /* 緊貼畫布正下方的控制面板 */
+    .docked-controls {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 0 0 16px 16px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    @media (min-width: 640px) {
+      .docked-controls {
+        max-width: 430px;
+        padding: 12px 14px;
+      }
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr 1fr;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .ctrl-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .ctrl-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .ctrl-btn.amber-primary {
+      background: #d97706;
+      border-color: #d97706;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.28);
+    }
+
+    .ctrl-btn.emerald-primary {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider-row label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
+
+    .pct-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .legend-bar {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid #94a3b8;
+      display: inline-block;
+    }
+
+    /* 右側步驟說明區 */
+    .sim-sidebar {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    @media (min-width: 960px) {
+      .sim-sidebar {
+        padding: 22px;
+      }
+    }
+
+    .step-grid-btns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .step-card-btn {
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-light);
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step-card-btn:hover {
+      border-color: #a5b4fc;
+    }
+
+    .step-card-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .step-card-btn.active-amber {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .step-card-btn.active-emerald {
+      border-color: #059669;
+      background: #ecfdf5;
+    }
+
+    .step-card-btn .s-num {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .step-card-btn.active .s-num { color: var(--primary); }
+    .step-card-btn.active-amber .s-num { color: #b45309; }
+    .step-card-btn.active-emerald .s-num { color: #059669; }
+
+    .step-card-btn .s-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .explain-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 15px;
+      flex: 1;
+    }
+
+    .explain-box h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .explain-box p {
+      font-size: 0.86rem;
+      color: #334155;
+      line-height: 1.65;
+    }
+
+    .math-callout {
+      margin-top: 10px;
+      background: #ffffff;
+      border-left: 4px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #1e1b4b;
+      line-height: 1.6;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .math-callout.amber {
+      border-left-color: #d97706;
+      color: #78350f;
+    }
+
+    .math-callout.emerald {
+      border-left-color: #059669;
+      color: #064e3b;
+    }
+
+    .paper-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+
+    .paper-picker select {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .paper-picker select option {
+      color: #0f172a;
+    }
+
+    /* ==================== 6. 分頁 3：方法一 vs 方法二 比較探索器 ==================== */
+    .cmp-dual-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 18px;
+    }
+
+    @media (min-width: 820px) {
+      .cmp-dual-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .cmp-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .cmp-panel h3 {
+      font-size: 0.94rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+
+    .cmp-canvas-wrap {
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 6px;
+      margin: 8px 0;
+    }
+
+    .cmp-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .theta-control-card {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 4px;
+    }
+
+    .stats-mini-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 7px 4px;
+    }
+
+    .stat-box .lbl {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .stat-box .val {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0f172a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .cmp-table-wrap {
+      padding: 0 18px 20px;
+      overflow-x: auto;
+    }
+
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 580px;
+    }
+
+    table.cmp-table th,
+    table.cmp-table td {
+      border: 1px solid var(--border-light);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    table.cmp-table th {
+      background: #f1f5f9;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    table.cmp-table td:first-child {
+      font-weight: 700;
+      text-align: left;
+      background: #f8fafc;
+    }
+
+    .highlight-win {
+      background: #fff1f2;
+      color: #be123c;
+      font-weight: 800;
+    }
+
+    /* ==================== 7. 分頁 4：課堂學習單 (互動批改 + A4 列印) ==================== */
+    .ws-toolbar {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ws-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ws-action-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ws-action-btn.grade {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    .ws-action-btn.ans {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .ws-action-btn.ans.active-toggle {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #f59e0b;
+    }
+
+    .ws-action-btn.print {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .ws-helper-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 0.78rem;
+      color: #475569;
+    }
+
+    .ws-sqrt-btn {
+      border: 1px solid #c7d2fe;
+      background: #eef2ff;
+      color: #3730a3;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .ws-sqrt-btn:hover {
+      background: #e0e7ff;
+    }
+
+    .ws-progress-pill {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .ws-progress-pill.complete {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .ws-sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ws-sec-head .ws-sec-badge {
+      margin-bottom: 0;
+    }
+
+    .ws-hint-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .ws-hint-btn:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .ws-hint-box {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .ws-hint-box.open {
+      display: block;
+    }
+
+    .quiz-mode .diagram-hint {
+      display: none;
+    }
+
+    .worksheet-paper {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 24px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (min-width: 768px) {
+      .worksheet-paper {
+        padding: 36px 40px;
+      }
+    }
+
+    .ws-header {
+      border-bottom: 2.5px solid #0f172a;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    .ws-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ws-title-row h2 {
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .ws-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .ws-meta-item {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .ws-meta-item input {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px solid #475569;
+      outline: none;
+      padding: 2px 4px;
+      font-size: 0.88rem;
+      text-align: center;
+      background: transparent;
+    }
+
+    .ws-section {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .ws-sec-badge {
+      display: inline-block;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ws-sec-badge.amber { background: #fef3c7; color: #92400e; }
+    .ws-sec-badge.indigo { background: #e0e7ff; color: #3730a3; }
+    .ws-sec-badge.emerald { background: #d1fae5; color: #065f46; }
+
+    .ws-two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    @media (min-width: 720px) {
+      .ws-two-col {
+        grid-template-columns: 210px 1fr;
+      }
+    }
+
+    .ws-diagram {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ws-diagram svg {
+      width: 196px;
+      height: 196px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fafafa;
+    }
+
+    .ws-diagram span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .ws-q-list {
+      font-size: 0.88rem;
+      line-height: 1.85;
+      color: #1e293b;
+    }
+
+    .ws-q-item {
+      margin-bottom: 6px;
+    }
+
+    input.blank {
+      width: 68px;
+      border: none;
+      border-bottom: 2px solid #475569;
+      background: #f8fafc;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--primary);
+      padding: 1px 4px;
+      border-radius: 4px 4px 0 0;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    input.blank:focus {
+      border-bottom-color: var(--primary);
+      background: #eef2ff;
+    }
+
+    input.blank.correct {
+      border-bottom-color: #059669;
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    input.blank.wrong {
+      border-bottom-color: #e11d48;
+      background: #ffe4e6;
+      color: #9f1239;
+    }
+
+    .ans-hint {
+      display: none;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #059669;
+      background: #ecfdf5;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-left: 3px;
+    }
+
+    .show-ans .ans-hint {
+      display: inline-block;
+    }
+
+    .sketch-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .sketch-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .sketch-box {
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      background: #fcfcfd;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sketch-box p {
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #334155;
+    }
+
+    .sketch-canvas {
+      width: 196px;
+      height: 196px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .sketch-tools {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .sketch-tool-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .sketch-tool-btn.active {
+      background: #eef2ff;
+      border-color: #4f46e5;
+      color: #3730a3;
+    }
+
+    .grade-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    /* 慶祝彩帶畫布 */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ==================== 8. A4 列印專用樣式 ==================== */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10pt;
+      }
+      header.top-nav,
+      .ws-toolbar,
+      .ws-helper-bar,
+      .ws-hint-btn,
+      .ws-hint-box,
+      .sketch-tools,
+      .grade-banner,
+      .ans-hint,
+      footer.site-footer,
+      #confettiCanvas {
+        display: none !important;
+      }
+      main.container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .tab-panel {
+        display: none !important;
+      }
+      #panel-4 {
+        display: block !important;
+      }
+      .worksheet-paper {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .ws-header {
+        padding-bottom: 10px !important;
+        margin-bottom: 12px !important;
+      }
+      .ws-section {
+        border: 1.2px solid #64748b !important;
+        padding: 10px 12px !important;
+        margin-bottom: 10px !important;
+        break-inside: avoid;
+      }
+      .sketch-canvas {
+        width: 140px !important;
+        height: 140px !important;
+        border: none !important;
+      }
+      input.blank {
+        background: transparent !important;
+        border-bottom: 1.4px solid #000000 !important;
+        color: #000000 !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+
+  <!-- 滿分慶祝彩帶 Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- ==================== 頂部導覽列 ==================== -->
+  <header class="top-nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <!-- 正△主體 + 摺紙中線與翻折角 -->
+            <polygon points="12,3.5 20.5,19 3.5,19" fill="rgba(255,255,255,0.22)" stroke-linejoin="round" />
+            <line x1="12" y1="3.5" x2="12" y2="19" stroke-width="1.5" stroke-dasharray="2.5 2" stroke-opacity="0.9" />
+            <path d="M12,3.5 L16,11 L12,11 Z" fill="rgba(255,255,255,0.42)" stroke="none" />
+          </svg>
+        </div>
+        <div class="brand-title">
+          <h1>正方形中摺出正△與最大正△</h1>
+          <p>雙摺法動態模擬 × 幾何極值探索 × 課堂互動學習單</p>
+          <div class="domain-badges" aria-label="涵蓋數學領域">
+            <span class="domain-pill euclid">歐氏幾何</span>
+            <span class="domain-pill trig">三角函數</span>
+            <span class="domain-pill alg">代數與極值</span>
+            <span class="domain-pill space">空間變換</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 五大功能分頁 + 教學模式 + 音效 -->
+      <nav class="tab-bar" role="tablist">
+        <a class="tab-btn" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;">← 課程總目錄</a><a href="../student.html#u1" style="margin-left:6px;background:#174997;color:white;padding:10px;border-radius:10px;font-size:14px;text-decoration:none">單元小測驗 →</a>
+        <button id="tab-btn-1" class="tab-btn active" onclick="switchTab(1)">① 底邊正△摺紙</button>
+        <button id="tab-btn-2" class="tab-btn" onclick="switchTab(2)">② 最大正△摺紙</button>
+        <button id="tab-btn-3" class="tab-btn" onclick="switchTab(3)">③ 雙法比較探索</button>
+        <button id="tab-btn-5" class="tab-btn" onclick="switchTab(5)">④ 延伸：最大正六邊形</button>
+        <button id="tab-btn-4" class="tab-btn" onclick="switchTab(4)">⑤ 課堂學習單</button>
+        <button id="teach-mode-btn" type="button" class="teach-mode-btn theory-on" onclick="toggleTeachMode()" title="切換「先純操作怎麼摺」或「完整原理證明」">💡 模式：完整原理</button>
+        <button id="sfx-toggle-btn" type="button" class="tab-btn" onclick="toggleSfx()" title="開啟或關閉摺紙音效" style="background:#f1f5f9;color:#0f172a;border-color:#cbd5e1;">🔊 音效：開</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== 分頁 1：方法一（底邊正△ 動態摺紙） ==================== -->
+    <section id="panel-1" class="tab-panel active">
+      <div class="card">
+        <div class="card-header header-m1">
+          <div>
+            <span class="badge-pill">方法一 · 筆記「1.... 正方形中摺出正△」</span>
+            <h2>以底邊 <span class="math"><span class="overline">AB</span> = 2</span> 為邊長摺出正 <span class="math">△PAB</span></h2>
+          </div>
+          <div class="paper-picker">
+            <span>色紙：</span>
+            <select id="m1-color" onchange="setM1Color(this.value)">
+              <option value="orange">暖橘和紙</option>
+              <option value="green">嫩綠和紙</option>
+              <option value="pink">櫻粉和紙</option>
+              <option value="blue">晴空和紙</option>
+              <option value="violet">薰衣草和紙</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sim-grid">
+          <!-- 左側畫布 + 緊貼底部的控制列 -->
+          <div class="sim-stage">
+            <div class="stage-topbar">
+              <span id="m1-step-badge" class="step-tag m1">步驟 1 / 4：對摺找出垂直中線</span>
+              <label class="toggle-check">
+                <input id="m1-show-notes" type="checkbox" checked onchange="renderM1()" />
+                <span>輔助線與標示</span>
+              </label>
+            </div>
+
+            <div class="canvas-box">
+              <canvas id="canvasM1"></canvas>
+              <span class="drag-hint-pill">🖱️ 拖曳旋轉 3D 視角</span>
+              <button class="view-reset-fab" onclick="resetCam('m1')" title="重置 3D 視角">⟲ 重置視角</button>
+              <button class="quick-replay-fab" onclick="selectM1Step(m1State.step, true)" title="重播當前步驟">↻ 重播</button>
+            </div>
+
+            <!-- 手機首屏零距離控制列 -->
+            <div class="docked-controls">
+              <div class="btn-row">
+                <button class="ctrl-btn" onclick="prevM1Step()">← 上一步</button>
+                <button id="m1-play-btn" class="ctrl-btn amber-primary" onclick="toggleM1Play()">▶ 重播動畫</button>
+                <button class="ctrl-btn" onclick="nextM1Step()">下一步 →</button>
+              </div>
+              <div class="slider-row">
+                <label for="m1-slider">摺疊進度</label>
+                <input id="m1-slider" type="range" min="0" max="100" value="100" oninput="onM1Slider(this.value)" />
+                <span id="m1-pct" class="pct-pill" style="background:#fef3c7;color:#b45309;">100%</span>
+              </div>
+            </div>
+
+            <div class="legend-bar">
+              <span class="legend-item"><span id="m1-swatch" class="swatch" style="background:#ecc8a1;"></span>色紙正面</span>
+              <span class="legend-item"><span id="m1-back-swatch" class="swatch" style="background:#faf7f0;"></span>紙背翻折面</span>
+              <span class="legend-item"><span style="width:14px;border-top:2px dashed #5b6b7f;display:inline-block;"></span>摺痕</span>
+              <span class="legend-item"><span style="width:14px;border-top:2.2px solid #c84b61;display:inline-block;"></span>正 <span class="math">△PAB</span></span>
+            </div>
+          </div>
+
+          <!-- 右側步驟導覽與解析 -->
+          <div class="sim-sidebar">
+            <div>
+              <div style="font-size:0.74rem;font-weight:800;color:#94a3b8;margin-bottom:7px;">快速切換步驟</div>
+              <div class="step-grid-btns">
+                <button id="m1-btn-1" class="step-card-btn active-amber" onclick="selectM1Step(1, true)">
+                  <div class="s-num">STEP 1</div>
+                  <div class="s-name">對摺找垂直中線</div>
+                </button>
+                <button id="m1-btn-2" class="step-card-btn" onclick="selectM1Step(2, true)">
+                  <div class="s-num">STEP 2</div>
+                  <div class="s-name">頂點 A 摺向中線 P</div>
+                </button>
+                <button id="m1-btn-3" class="step-card-btn" onclick="selectM1Step(3, true)">
+                  <div class="s-num">STEP 3</div>
+                  <div class="s-name">對稱摺並向後收摺</div>
+                </button>
+                <button id="m1-btn-4" class="step-card-btn" onclick="selectM1Step(4, true)">
+                  <div class="s-num">STEP 4</div>
+                  <div class="s-name">畢氏定理幾何驗證</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="explain-box">
+              <h3 id="m1-title">步驟 1：對摺找出垂直中線</h3>
+              <p id="m1-desc">
+                設正方形色紙邊長為 <strong class="math">2</strong>，底邊兩頂點記為 <strong class="math">A、B</strong>。將左右兩邊對齊對摺並展開，壓出一條垂直中線，交底邊於中點 <strong class="math">C</strong>，此時 <strong class="math"><span class="overline">AC</span> = <span class="overline">CB</span> = 1</strong>。
+              </p>
+              <div id="m1-math" class="math-callout amber">
+                💡 <strong>幾何關鍵：</strong>垂直中線上的任意一點 <span class="math">P</span>，到 <span class="math">A</span> 與 <span class="math">B</span> 的距離必相等（<span class="math"><span class="overline">PA</span> = <span class="overline">PB</span></span>）。
+              </div>
+              <button type="button" class="reveal-proof-btn" onclick="setTeachMode('theory')">💡 摺好了！點擊揭曉「為什麼是正三角形？」 ➜</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：方法二（最大正△ 動態摺紙） ==================== -->
+    <section id="panel-2" class="tab-panel">
+      <div class="card">
+        <div class="card-header header-m2">
+          <div>
+            <span class="badge-pill">方法二 · 筆記「2.... 正方形中摺出最大正△」</span>
+            <h2>利用 <span class="math">15°</span> 摺紙原理摺出最大內接正 <span class="math">△ABC</span></h2>
+          </div>
+          <div class="paper-picker">
+            <span>色紙：</span>
+            <select id="m2-color" onchange="setM2Color(this.value)">
+              <option value="amber">暖橘和紙</option>
+              <option value="green">嫩綠和紙</option>
+              <option value="pink">櫻粉和紙</option>
+              <option value="blue">晴空和紙</option>
+              <option value="violet">薰衣草和紙</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sim-grid">
+          <!-- 左側畫布 + 緊貼底部的控制列 -->
+          <div class="sim-stage">
+            <div class="stage-topbar">
+              <span id="m2-step-badge" class="step-tag">步驟 1 / 4：對摺水平與垂直中線</span>
+              <label class="toggle-check">
+                <input id="m2-show-notes" type="checkbox" checked onchange="renderM2()" />
+                <span>輔助線與角度</span>
+              </label>
+            </div>
+
+            <div class="canvas-box">
+              <canvas id="canvasM2"></canvas>
+              <span class="drag-hint-pill">🖱️ 拖曳旋轉 3D 視角</span>
+              <button class="view-reset-fab" onclick="resetCam('m2')" title="重置 3D 視角">⟲ 重置視角</button>
+              <button class="quick-replay-fab" onclick="selectM2Step(m2State.step, true)" title="重播當前步驟">↻ 重播</button>
+            </div>
+
+            <!-- 手機首屏零距離控制列 -->
+            <div class="docked-controls">
+              <div class="btn-row">
+                <button class="ctrl-btn" onclick="prevM2Step()">← 上一步</button>
+                <button id="m2-play-btn" class="ctrl-btn primary" onclick="toggleM2Play()">▶ 重播動畫</button>
+                <button class="ctrl-btn" onclick="nextM2Step()">下一步 →</button>
+              </div>
+              <div class="slider-row">
+                <label for="m2-slider">摺疊進度</label>
+                <input id="m2-slider" type="range" min="0" max="100" value="100" oninput="onM2Slider(this.value)" />
+                <span id="m2-pct" class="pct-pill">100%</span>
+              </div>
+            </div>
+
+            <div class="legend-bar">
+              <span class="legend-item"><span id="m2-swatch" class="swatch" style="background:#ecc8a1;"></span>色紙正面</span>
+              <span class="legend-item"><span id="m2-back-swatch" class="swatch" style="background:#faf7f0;"></span>紙背翻折面</span>
+              <span class="legend-item"><span style="width:14px;border-top:2px dashed #5b6b7f;display:inline-block;"></span>摺痕</span>
+              <span class="legend-item"><span style="width:14px;border-top:2.2px solid #c84b61;display:inline-block;"></span>最大正 <span class="math">△ABC</span></span>
+            </div>
+          </div>
+
+          <!-- 右側步驟導覽與解析 -->
+          <div class="sim-sidebar">
+            <div>
+              <div style="font-size:0.74rem;font-weight:800;color:#94a3b8;margin-bottom:7px;">快速切換步驟</div>
+              <div class="step-grid-btns">
+                <button id="m2-btn-1" class="step-card-btn active" onclick="selectM2Step(1, true)">
+                  <div class="s-num">STEP 1</div>
+                  <div class="s-name">對摺水平與垂直中線</div>
+                </button>
+                <button id="m2-btn-2" class="step-card-btn" onclick="selectM2Step(2, true)">
+                  <div class="s-num">STEP 2</div>
+                  <div class="s-name">構造 60° 與 15° 角</div>
+                </button>
+                <button id="m2-btn-3" class="step-card-btn" onclick="selectM2Step(3, true)">
+                  <div class="s-num">STEP 3</div>
+                  <div class="s-name">對稱摺出下側 15°</div>
+                </button>
+                <button id="m2-btn-4" class="step-card-btn" onclick="selectM2Step(4, true)">
+                  <div class="s-num">STEP 4</div>
+                  <div class="s-name">收摺完成最大正△</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="explain-box">
+              <h3 id="m2-title">步驟 1：對摺找出水平與垂直中線</h3>
+              <p id="m2-desc">
+                設正方形邊長為 <strong class="math">2</strong>。先上下對摺並展開壓出水平中線作為對稱參考，再左右對摺壓出垂直中線（距左邊界距離為 <strong class="math">1</strong>）。
+              </p>
+              <div id="m2-math" class="math-callout">
+                💡 <strong>摺紙原理預告：</strong>垂直中線提供長度 <span class="math">1</span> 的股，配合正方形邊長 <span class="math">2</span>，即可不靠量角器構造出 <span class="math">1 : <span class="sqrt">√<span class="sqrt-over">3</span></span> : 2</span> 的 <span class="math">60°</span> 角！
+              </div>
+              <button type="button" class="reveal-proof-btn" onclick="setTeachMode('theory')">💡 摺好了！點擊揭曉「15° 最大正△幾何原理」 ➜</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：方法一 vs 方法二 比較探索器 ==================== -->
+    <section id="panel-3" class="tab-panel">
+      <div class="card">
+        <div class="card-header header-cmp">
+          <div>
+            <span class="badge-pill">PART 3 · 幾何極值與面積對照實驗室</span>
+            <h2>方法一（底邊正△） vs 方法二（斜擺 <span class="math">15°</span> 最大正△）</h2>
+          </div>
+          <span style="font-size:0.78rem;background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:999px;font-weight:700;">
+            固定正方形邊長 = 2（原面積 = 4）
+          </span>
+        </div>
+
+        <!-- 雙畫布並排（手機自動垂直堆疊） -->
+        <div class="cmp-dual-grid">
+          <!-- 左側：方法一固定對照 -->
+          <div class="cmp-panel">
+            <h3 style="color:#b45309;">方法一：一邊貼齊底邊（<span class="math">θ = 0°</span>）</h3>
+            <p style="font-size:0.78rem;color:#64748b;">正三角形底邊完全貼齊正方形底邊 <span class="math"><span class="overline">AB</span></span></p>
+            <div class="cmp-canvas-wrap">
+              <canvas id="canvasCmp1"></canvas>
+            </div>
+            <div class="stats-mini-grid">
+              <div class="stat-box">
+                <div class="lbl">正△邊長</div>
+                <div class="val">2.000</div>
+              </div>
+              <div class="stat-box">
+                <div class="lbl">正△面積</div>
+                <div class="val" style="color:#d97706;">1.732</div>
+              </div>
+              <div class="stat-box">
+                <div class="lbl">佔正方形比</div>
+                <div class="val">43.30%</div>
+              </div>
+            </div>
+            <div style="margin-top:8px;font-size:0.78rem;color:#475569;text-align:center;">
+              頂點 <span class="math">P</span> 距上邊界尚有 <span class="math">2 - <span class="sqrt">√<span class="sqrt-over">3</span></span> ≈ 0.268</span> 的剩餘空間未被利用。
+            </div>
+          </div>
+
+          <!-- 右側：方法二動態偏轉角探索器 -->
+          <div class="cmp-panel" style="border-color:#c7d2fe;background:#f5f7ff;">
+            <h3 style="color:#3730a3;">方法二：動態偏轉角 <span class="math">θ</span> 探索器（<span class="math">0° ~ 18°</span>）</h3>
+            <p style="font-size:0.78rem;color:#4f46e5;">拖動滑桿觀察偏轉角 <span class="math">θ</span> 如何撐大內接正三角形！</p>
+            <div class="cmp-canvas-wrap">
+              <canvas id="canvasCmp2"></canvas>
+            </div>
+
+            <div class="theta-control-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px;flex-wrap:wrap;">
+                <span style="font-size:0.78rem;font-weight:800;">底邊偏轉角 <span class="math">θ</span>：</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span id="cmp-theta-badge" style="font-size:0.84rem;font-weight:900;color:#4f46e5;font-family:monospace;">15.0°（★ 最大極值）</span>
+                  <button id="cmp-play-btn" type="button" class="sketch-tool-btn" onclick="toggleCmpPlay()" style="padding:3px 8px;">▶ 自動播放</button>
+                </div>
+              </div>
+              <input id="cmp-theta-slider" type="range" min="0" max="18" step="0.1" value="15" oninput="onCmpSliderInput(this.value)" />
+              <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:#64748b;margin-top:3px;">
+                <span>0° (同方法一)</span>
+                <span style="color:#059669;font-weight:800;">15° (對稱極值)</span>
+                <span style="color:#e11d48;">&gt;15° (超出邊界!)</span>
+              </div>
+            </div>
+
+            <div class="stats-mini-grid">
+              <div class="stat-box">
+                <div class="lbl">邊長 <span class="math">x = 2/cosθ</span></div>
+                <div id="cmp-side-val" class="val" style="color:#4f46e5;">2.071</div>
+              </div>
+              <div class="stat-box">
+                <div class="lbl">面積 <span class="math"><span class="sqrt">√<span class="sqrt-over">3</span></span>/cos²θ</span></div>
+                <div id="cmp-area-val" class="val" style="color:#e11d48;">1.856</div>
+              </div>
+              <div class="stat-box">
+                <div class="lbl">佔正方形比</div>
+                <div id="cmp-ratio-val" class="val" style="color:#059669;">46.41%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 完整數據與數學證明對比表 -->
+        <div class="cmp-table-wrap">
+          <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:10px;color:#0f172a;">📊 兩種摺法完整數學規格對照表（正方形邊長 = 2）</h3>
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th>比較項目</th>
+                <th>方法一：底邊正 <span class="math">△PAB</span></th>
+                <th>方法二：斜擺 <span class="math">15°</span> 最大正 <span class="math">△ABC</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>底邊偏轉角 <span class="math">θ</span></td>
+                <td><span class="math">0°</span>（底邊完全貼齊正方形邊界）</td>
+                <td class="highlight-win"><span class="math">15°</span>（受對稱性 <span class="math">θ + α = 30°</span> 限制之最大值）</td>
+              </tr>
+              <tr>
+                <td>正三角形邊長</td>
+                <td><span class="math">2</span></td>
+                <td class="highlight-win"><span class="math"><span class="frac"><span>2</span><span>cos 15°</span></span> = 2(<span class="sqrt">√<span class="sqrt-over">6</span></span> - <span class="sqrt">√<span class="sqrt-over">2</span></span>) ≈ 2.0706</span></td>
+              </tr>
+              <tr>
+                <td>正三角形面積</td>
+                <td><span class="math"><span class="frac"><span><span class="sqrt">√<span class="sqrt-over">3</span></span></span><span>4</span></span> × 2² = <span class="sqrt">√<span class="sqrt-over">3</span></span> ≈ 1.7321</span></td>
+                <td class="highlight-win"><span class="math"><span class="frac"><span><span class="sqrt">√<span class="sqrt-over">3</span></span></span><span>cos²15°</span></span> = 8<span class="sqrt">√<span class="sqrt-over">3</span></span> - 12 ≈ 1.8564</span></td>
+              </tr>
+              <tr>
+                <td>佔原正方形面積比例</td>
+                <td><span class="math">43.30%</span></td>
+                <td class="highlight-win"><span class="math">46.41%</span>（面積提升 <span class="math">+7.18%</span>）</td>
+              </tr>
+              <tr>
+                <td>核心構造技巧</td>
+                <td>利用垂直中線與摺疊保長構造 <span class="math">1 : <span class="sqrt">√<span class="sqrt-over">3</span></span> : 2</span></td>
+                <td>先構造 <span class="math">60°</span>，再將剩餘 <span class="math">30°</span> 對摺平分得 <span class="math">15°</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4（第 4 分頁）：延伸課程——最大正六邊形 ==================== -->
+    <section id="panel-5" class="tab-panel">
+      <div class="card">
+        <div class="card-header header-m3">
+          <div>
+            <span class="badge-pill">延伸課程 · 筆記「3.... 正方形中摺出最大正六邊形」</span>
+            <h2>以「<span class="math">1/4</span> 正方形最大正 <span class="math">△</span>」為先備知識摺出最大正六邊形</h2>
+          </div>
+          <div class="paper-picker">
+            <span>色紙：</span>
+            <select id="m3-color" onchange="setM3Color(this.value)">
+              <option value="green">嫩綠和紙</option>
+              <option value="orange">暖橘和紙</option>
+              <option value="pink">櫻粉和紙</option>
+              <option value="blue">晴空和紙</option>
+              <option value="violet">薰衣草和紙</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sim-grid">
+          <div class="sim-stage">
+            <div class="stage-topbar">
+              <span id="m3-step-badge" class="step-tag" style="background:#d1fae5;color:#065f46;">步驟 1 / 4：先將正方形分成四個小正方形</span>
+              <label class="toggle-check">
+                <input id="m3-show-notes" type="checkbox" checked onchange="renderM3()" />
+                <span>輔助線與角度</span>
+              </label>
+            </div>
+
+            <div class="canvas-box">
+              <canvas id="canvasM3"></canvas>
+              <span class="drag-hint-pill">🖱️ 拖曳旋轉 3D 視角</span>
+              <button class="view-reset-fab" onclick="resetCam('m3')" title="重置 3D 視角">⟲ 重置視角</button>
+              <button class="quick-replay-fab" onclick="selectM3Step(m3State.step, true)" title="重播當前步驟">↻ 重播</button>
+            </div>
+
+            <div class="docked-controls">
+              <div class="btn-row">
+                <button class="ctrl-btn" onclick="prevM3Step()">← 上一步</button>
+                <button id="m3-play-btn" class="ctrl-btn emerald-primary" onclick="toggleM3Play()">▶ 重播動畫</button>
+                <button class="ctrl-btn" onclick="nextM3Step()">下一步 →</button>
+              </div>
+              <div class="slider-row">
+                <label for="m3-slider">摺疊進度</label>
+                <input id="m3-slider" type="range" min="0" max="100" value="100" oninput="onM3Slider(this.value)" />
+                <span id="m3-pct" class="pct-pill" style="background:#d1fae5;color:#065f46;">100%</span>
+              </div>
+            </div>
+
+            <div class="legend-bar">
+              <span class="legend-item"><span id="m3-swatch" class="swatch" style="background:#aed6b8;"></span>色紙正面</span>
+              <span class="legend-item"><span id="m3-back-swatch" class="swatch" style="background:#f4f9f5;"></span>紙背翻折面</span>
+              <span class="legend-item"><span style="width:14px;border-top:2px dashed #5b6b7f;display:inline-block;"></span>摺痕</span>
+              <span class="legend-item"><span style="width:14px;border-top:2.2px solid #2d8a68;display:inline-block;"></span>最大正六邊形</span>
+            </div>
+          </div>
+
+          <div class="sim-sidebar">
+            <div>
+              <div style="font-size:0.74rem;font-weight:800;color:#94a3b8;margin-bottom:7px;">快速切換步驟</div>
+              <div class="step-grid-btns">
+                <button id="m3-btn-1" class="step-card-btn active-emerald" onclick="selectM3Step(1, true)">
+                  <div class="s-num">STEP 1</div>
+                  <div class="s-name">分成四個小正方形</div>
+                </button>
+                <button id="m3-btn-2" class="step-card-btn" onclick="selectM3Step(2, true)">
+                  <div class="s-num">STEP 2</div>
+                  <div class="s-name">沿對角線對摺成 △</div>
+                </button>
+                <button id="m3-btn-3" class="step-card-btn" onclick="selectM3Step(3, true)">
+                  <div class="s-num">STEP 3</div>
+                  <div class="s-name">1/4 正方形摺最大正△</div>
+                </button>
+                <button id="m3-btn-4" class="step-card-btn" onclick="selectM3Step(4, true)">
+                  <div class="s-num">STEP 4</div>
+                  <div class="s-name">摺出其餘 5 個正△並展開</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="explain-box">
+              <h3 id="m3-title">步驟 1：先將正方形分成四個小正方形</h3>
+              <p id="m3-desc">
+                設大正方形邊長為 <strong class="math">2</strong>，先左右、上下各對摺一次並展開，壓出十字中線，找出中心點 <strong class="math">O</strong>，同時將大正方形分成 4 個邊長為 <strong class="math">1</strong> 的 <strong class="math">1/4</strong> 小正方形。
+              </p>
+              <div id="m3-math" class="math-callout emerald">
+                💡 <strong>先備知識連結：</strong>正六邊形由 6 個全等正三角形組成；而邊長為 <span class="math">1</span> 的 <span class="math">1/4</span> 小正方形內接最大正△邊長為 <span class="math">1 / cos 15° = √6 - √2</span>，剛好等於邊長 <span class="math">2</span> 大正方形內接最大正六邊形的邊長！
+              </div>
+              <button type="button" class="reveal-proof-btn" onclick="setTeachMode('theory')">💡 摺好了！點擊揭曉「最大正六邊形極值證明」 ➜</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 幾何極值證明卡（對應教材圖 a、圖 b） -->
+      <div id="m3-proof-card" class="card" style="margin-top:20px;">
+        <div class="card-header header-m3">
+          <div>
+            <span class="badge-pill">延伸證明 · 三角函數極值法（對照教材「在正方形紙中摺正三角形」）</span>
+            <h2>為什麼偏轉角 <span class="math">θ = 15°</span> 時正六邊形面積最大？</h2>
+          </div>
+        </div>
+        <div style="padding:20px;">
+          <div class="cmp-dual-grid" style="margin-bottom:16px;">
+            <div class="cmp-panel" style="text-align:center;">
+              <h3 style="color:#065f46;margin-bottom:6px;">圖 (a)：正六邊形面積公式</h3>
+              <svg viewBox="0 0 220 200" style="width:100%;max-width:220px;height:auto;margin:0 auto;display:block;">
+                <rect x="25" y="15" width="170" height="170" fill="#fff" stroke="#0f172a" stroke-width="1.8" />
+                <polygon points="195,88 140,19 52,32 25,112 80,185 168,172" fill="rgba(5,150,105,0.10)" stroke="#059669" stroke-width="2" />
+                <line x1="110" y1="100" x2="195" y2="88" stroke="#475569" stroke-width="1.2" />
+                <line x1="110" y1="100" x2="140" y2="19" stroke="#475569" stroke-width="1.2" />
+                <line x1="110" y1="100" x2="52" y2="32" stroke="#475569" stroke-width="1.2" />
+                <line x1="110" y1="100" x2="25" y2="112" stroke="#475569" stroke-width="1.2" />
+                <line x1="110" y1="100" x2="80" y2="185" stroke="#475569" stroke-width="1.2" />
+                <line x1="110" y1="100" x2="168" y2="172" stroke="#475569" stroke-width="1.2" />
+                <text x="65" y="96" font-size="13" font-style="italic" font-weight="bold">x</text>
+                <text x="150" y="92" font-size="13" font-style="italic" font-weight="bold">x</text>
+                <text x="120" y="170" font-size="13" font-style="italic" font-weight="bold">x</text>
+                <text x="148" y="182" font-size="12" font-weight="bold" fill="#e11d48">θ</text>
+                <text x="202" y="105" font-size="13" font-weight="bold">1</text>
+              </svg>
+              <p style="font-size:0.82rem;color:#334155;margin-top:6px;">
+                分成 6 個正△：<span class="math">A = 6 × <span class="frac"><span>x</span><span>2</span></span> · <span class="frac"><span><span class="sqrt">√<span class="sqrt-over">3</span></span></span><span>2</span></span>x = <span class="frac"><span>3<span class="sqrt">√<span class="sqrt-over">3</span></span></span><span>2</span></span>x²</span>
+              </p>
+            </div>
+
+            <div class="cmp-panel" style="text-align:center;border-color:#a7f3d0;background:#f0fdf4;">
+              <h3 style="color:#065f46;margin-bottom:6px;">圖 (b)：主對角線 <span class="math">2x</span> 與直角三角形</h3>
+              <svg viewBox="0 0 220 200" style="width:100%;max-width:220px;height:auto;margin:0 auto;display:block;">
+                <rect x="25" y="15" width="170" height="170" fill="#fff" stroke="#0f172a" stroke-width="1.8" />
+                <polygon points="195,88 140,19 52,32 25,112 80,185 168,172" fill="rgba(5,150,105,0.12)" stroke="#059669" stroke-width="2" />
+                <line x1="25" y1="112" x2="195" y2="88" stroke="#0f172a" stroke-width="1.8" />
+                <line x1="25" y1="112" x2="195" y2="112" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4 3" />
+                <polyline points="185,112 185,102 195,102" fill="none" stroke="#e11d48" stroke-width="1.3" />
+                <text x="102" y="92" font-size="13" font-weight="bold">2x</text>
+                <text x="148" y="108" font-size="12" font-weight="bold" fill="#e11d48">θ</text>
+                <text x="120" y="170" font-size="13" font-style="italic" font-weight="bold">x</text>
+                <text x="148" y="182" font-size="12" font-weight="bold" fill="#e11d48">θ</text>
+                <text x="202" y="105" font-size="13" font-weight="bold">1</text>
+              </svg>
+              <p style="font-size:0.82rem;color:#065f46;margin-top:6px;">
+                水平寬度 <span class="math">1</span>、斜邊 <span class="math">2x</span> <span class="math">⇒ cos θ = <span class="frac"><span>1</span><span>2x</span></span></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="explain-box" style="background:#f8fafc;">
+            <div style="display:grid;gap:8px;font-size:0.86rem;color:#1e293b;">
+              <div><strong>① 邊長與面積函數：</strong>假設正六邊形左右一對對頂點觸及正方形左右邊，主對角線（直徑）長 <span class="math">2x</span> 且平行於底邊，因此直角三角形底角為 <span class="math">θ</span>。由 <span class="math">cos θ = <span class="frac"><span>1</span><span>2x</span></span></span> 得 <span class="math">x = <span class="frac"><span>1</span><span>2 cos θ</span></span></span>，代回面積公式得：<span class="math" style="color:#059669;">A(θ) = <span class="frac"><span>3<span class="sqrt">√<span class="sqrt-over">3</span></span></span><span>8 cos²θ</span></span></span>。</div>
+              <div><strong>② 對稱性決定範圍：</strong>正六邊形每轉 <span class="math">60°</span> 重合、正方形每轉 <span class="math">90°</span> 重合（最大公因數 <span class="math">30°</span>），再加上左右鏡射對稱，只需考慮 <span class="math">0° ≤ θ ≤ 15°</span> 即可。</div>
+              <div><strong>③ 極大值與對角線重疊：</strong>在 <span class="math">0° ≤ θ ≤ 15°</span> 內，<span class="math">cos θ</span> 嚴格遞減，分母 <span class="math">8 cos²θ</span> 隨 <span class="math">θ</span> 增大而變小，故端點 <strong><span class="math">θ = 15°</span></strong> 時面積最大！此時六邊形的六條半徑位於 <span class="math">15°, 75°, 135°, 195°, 255°, 315°</span>，其中 <span class="math">135° / 315°</span> 對角線剛好與正方形對角線重疊。</div>
+              <div><strong>④ 最大規格（正方形邊長 = 1）：</strong>最大邊長 <span class="math">x = <span class="frac"><span><span class="sqrt">√<span class="sqrt-over">6</span></span> - <span class="sqrt">√<span class="sqrt-over">2</span></span></span><span>2</span></span> ≈ 0.5176</span>；最大面積 <span class="math">A = 3<span class="sqrt">√<span class="sqrt-over">3</span></span> - <span class="frac"><span>9</span><span>2</span></span> ≈ 0.6962</span>（佔原正方形面積 <strong>69.62%</strong>）。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：課堂學習單（線上批改 ＋ A4 列印） ==================== -->
+    <section id="panel-4" class="tab-panel">
+      <!-- 操作工具列（列印時自動隱藏） -->
+      <div class="ws-toolbar">
+        <div>
+          <h2 style="font-size:0.98rem;font-weight:800;color:#1e1b4b;">📝 課堂探究學習單（線上互動批改 / A4 紙本列印）</h2>
+          <p style="font-size:0.78rem;color:#4338ca;">學生可直接在空格填答並按「核對互動答案」；教師點擊「列印學習單 (A4)」即可輸出整齊紙本。</p>
+        </div>
+        <div class="ws-btn-group">
+          <button class="ws-action-btn grade" onclick="gradeWorksheet()">✓ 核對互動答案</button>
+          <button class="ws-action-btn ans" onclick="toggleAnswerKey()">👁 顯示/隱藏解答</button>
+          <button id="ws-quiz-btn" class="ws-action-btn ans" onclick="toggleQuizMode()">📝 測驗模式</button>
+          <button class="ws-action-btn ans" onclick="resetWorksheet()">↺ 清除重填</button>
+          <button class="ws-action-btn print" onclick="window.print()">🖨️ 列印學習單 (A4)</button>
+        </div>
+      </div>
+
+      <!-- 正式 A4 學習單 -->
+      <article id="worksheet-root" class="worksheet-paper">
+        <div class="ws-helper-bar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span>⌨️ 輸入小幫手：</span>
+            <button type="button" class="ws-sqrt-btn" onmousedown="event.preventDefault()" onclick="insertSqrtSymbol()">＋ 插入 √ 符號</button>
+            <span style="color:#64748b;">（支援 <code>sqrt3</code> / <code>根號3</code>，按 <code>Enter</code> 跳下一格）</span>
+          </div>
+          <span id="ws-progress-pill" class="ws-progress-pill">填答進度：0 / 16 格</span>
+        </div>
+
+        <div class="ws-header">
+          <div class="ws-title-row">
+            <h2>【數學探究學習單】正方形中摺出正△、最大正△與最大正六邊形</h2>
+            <span style="font-size:0.76rem;font-weight:700;padding:3px 9px;border:1px solid #94a3b8;border-radius:6px;">
+              幾何摺紙 × 畢氏定理 × 三角函數極值
+            </span>
+          </div>
+          <div class="ws-meta-grid">
+            <div class="ws-meta-item"><span>班級：</span><input id="ws-meta-class" type="text" placeholder="請填寫" /></div>
+            <div class="ws-meta-item"><span>座號：</span><input id="ws-meta-seat" type="text" placeholder="請填寫" /></div>
+            <div class="ws-meta-item"><span>姓名：</span><input id="ws-meta-name" type="text" placeholder="請填寫" /></div>
+          </div>
+        </div>
+
+        <!-- 任務一：方法一（底邊正△） -->
+        <div class="ws-section">
+          <div class="ws-sec-head">
+            <span class="ws-sec-badge amber">探究一：方法一 —— 以底邊 <span class="math"><span class="overline">AB</span> = 2</span> 摺出正 <span class="math">△PAB</span></span>
+            <button type="button" class="ws-hint-btn" onclick="toggleHint('hint-1')">💡 小提示</button>
+          </div>
+          <div class="ws-two-col">
+            <div class="ws-diagram">
+              <svg viewBox="0 0 220 220">
+                <rect x="25" y="20" width="170" height="170" fill="#fff" stroke="#0f172a" stroke-width="2" />
+                <line x1="110" y1="20" x2="110" y2="190" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 4" />
+                <polyline points="110,180 120,180 120,190" fill="none" stroke="#0f172a" stroke-width="1.4" />
+                <polygon points="25,190 195,190 110,42.8" fill="rgba(217,119,6,0.1)" stroke="#e11d48" stroke-width="2" />
+                <circle cx="110" cy="42.8" r="3.5" fill="#e11d48" />
+                <text x="12" y="202" font-size="14" font-weight="bold">A</text>
+                <text x="105" y="207" font-size="14" font-weight="bold">C</text>
+                <text x="198" y="202" font-size="14" font-weight="bold">B</text>
+                <text x="116" y="45" font-size="14" font-weight="bold" fill="#e11d48">P</text>
+                <text class="diagram-hint" x="148" y="206" font-size="13" font-weight="bold">1</text>
+                <text class="diagram-hint" x="160" y="115" font-size="13" font-weight="bold" fill="#e11d48">2</text>
+                <text class="diagram-hint" x="90" y="122" font-size="13" font-weight="bold" fill="#0f172a">√3</text>
+              </svg>
+              <span>圖(一)：底邊正 <span class="math">△PAB</span> 示意圖</span>
+            </div>
+
+            <div class="ws-q-list">
+              <div class="ws-q-item">
+                (1) 設正方形邊長為 <span class="math">2</span>，對摺出垂直中線交底邊於中點 <span class="math">C</span>，則 <span class="math"><span class="overline">CB</span> =</span>
+                <input class="blank" data-ans="1" type="text" /><span class="ans-hint">1</span>。
+              </div>
+              <div class="ws-q-item">
+                (2) 固定頂點 <span class="math">B</span>，將 <span class="math">A</span> 摺向垂直中線上的 <span class="math">P</span> 點，因摺疊保持長度不變，故 <span class="math"><span class="overline">PB</span> = <span class="overline">AB</span> =</span>
+                <input class="blank" data-ans="2" type="text" /><span class="ans-hint">2</span>。
+              </div>
+              <div class="ws-q-item">
+                (3) 在直角 <span class="math">△PCB</span> 中，由畢氏定理可得高 <span class="math"><span class="overline">PC</span> = <span class="sqrt">√<span class="sqrt-over">2² - 1²</span></span> =</span>
+                <input class="blank" data-ans="√3" data-alt="根號3" placeholder="例:√3" type="text" /><span class="ans-hint">√3</span>，且 <span class="math">∠PBC =</span>
+                <input class="blank" data-ans="60" type="text" /><span class="ans-hint">60</span> °。
+              </div>
+              <div class="ws-q-item">
+                (4) 由對稱性同理可得 <span class="math"><span class="overline">PA</span> = 2</span>，故正 <span class="math">△PAB</span> 的面積為
+                <input class="blank" data-ans="√3" data-alt="根號3" placeholder="例:√3" type="text" /><span class="ans-hint">√3</span>（約 <span class="math">1.732</span>）。
+              </div>
+            </div>
+          </div>
+          <div id="hint-1" class="ws-hint-box">
+            💡 <strong>提示：</strong>對摺代表平分底邊；直角三角形三邊比例為 <span class="math">1 : √3 : 2</span> 時，對應角度為 <span class="math">30° - 60° - 90°</span>；三角形面積 = <span class="math">½ × 底 × 高</span>。
+          </div>
+        </div>
+
+        <!-- 任務二：方法二（15° 角與最大正△） -->
+        <div class="ws-section">
+          <div class="ws-sec-head">
+            <span class="ws-sec-badge indigo">探究二：方法二 —— 利用 <span class="math">15°</span> 摺紙原理摺出最大正 <span class="math">△ABC</span></span>
+            <button type="button" class="ws-hint-btn" onclick="toggleHint('hint-2')">💡 小提示</button>
+          </div>
+          <div class="ws-two-col">
+            <div class="ws-diagram">
+              <svg viewBox="0 0 220 220">
+                <rect x="25" y="20" width="170" height="170" fill="#fff" stroke="#0f172a" stroke-width="2" />
+                <line x1="110" y1="20" x2="110" y2="190" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 4" />
+                <polygon points="25,190 195,144.4 70.6,20" fill="rgba(79,70,229,0.09)" stroke="#e11d48" stroke-width="2" />
+                <line x1="25" y1="190" x2="110" y2="42.8" stroke="#334155" stroke-width="1.3" stroke-dasharray="3 3" />
+                <circle cx="110" cy="42.8" r="3" fill="#4f46e5" />
+                <text x="12" y="202" font-size="14" font-weight="bold">A</text>
+                <text x="199" y="149" font-size="14" font-weight="bold">B</text>
+                <text x="66" y="15" font-size="14" font-weight="bold">C</text>
+                <text x="115" y="47" font-size="13" font-weight="bold" fill="#4f46e5">P</text>
+                <text x="105" y="206" font-size="13" font-weight="bold">2</text>
+                <text x="72" y="185" font-size="12" font-weight="bold" fill="#e11d48">θ</text>
+                <text x="31" y="138" font-size="12" font-weight="bold" fill="#e11d48">α</text>
+                <text class="diagram-hint" x="43" y="164" font-size="11" font-weight="bold" fill="#4f46e5">60°</text>
+              </svg>
+              <span>圖(二)：最大內接正 <span class="math">△ABC</span> 示意圖</span>
+            </div>
+
+            <div class="ws-q-list">
+              <div class="ws-q-item">
+                (1) 將左上頂點摺向垂直中線上的 <span class="math">P</span> 點，構造出斜邊為 <span class="math">2</span>、底股為 <span class="math">1</span> 的直角三角形，得出夾角 <span class="math">60°</span>；因 <span class="math">∠A = 90°</span>，摺線將剩餘 <span class="math">30°</span> 平分，故偏轉角 <span class="math">θ =</span>
+                <input class="blank" data-ans="15" type="text" /><span class="ans-hint">15</span> °。
+              </div>
+              <div class="ws-q-item">
+                (2) 在右下直角三角形中，鄰邊為 <span class="math">2</span>、斜邊為正三角形邊長 <span class="math">x</span>，由 <span class="math">cos θ = <span class="frac"><span>2</span><span>x</span></span></span> 可得 <span class="math">x = <span class="frac"><span>2</span><span>cos θ</span></span></span>，代回面積公式得正 <span class="math">△ABC</span> 面積為 <span class="math"><span class="frac"><span><span class="sqrt">√<span class="sqrt-over">3</span></span></span><span>cos²θ</span></span></span>。
+              </div>
+              <div class="ws-q-item">
+                (3) 因為 <span class="math">θ + α + 60° = 90°</span>，所以 <span class="math">θ + α =</span>
+                <input class="blank" data-ans="30" type="text" /><span class="ans-hint">30</span> °；受正方形對稱性限制，當 <span class="math">θ = 15°</span> 時分母 <span class="math">cos²θ</span> 最
+                <input class="blank" data-ans="小" placeholder="大/小" type="text" /><span class="ans-hint">小</span>，正 <span class="math">△ABC</span> 面積達到最
+                <input class="blank" data-ans="大" placeholder="大/小" type="text" /><span class="ans-hint">大</span>值（約 <span class="math">1.856</span>）。
+              </div>
+            </div>
+          </div>
+          <div id="hint-2" class="ws-hint-box">
+            💡 <strong>提示：</strong>分子 <span class="math">√3</span> 為定值時，分母 <span class="math">cos²θ</span> 越「小」，整個分數的值就越「大」！且在 <span class="math">0° ~ 15°</span> 之間，<span class="math">θ</span> 越大，<span class="math">cos θ</span> 越小。
+          </div>
+        </div>
+
+        <!-- 任務三：手繪摺痕練習框與綜合比較 -->
+        <div class="ws-section">
+          <div class="ws-sec-head">
+            <span class="ws-sec-badge emerald">探究三：雙法比較與動手繪製關鍵摺痕</span>
+            <button type="button" class="ws-hint-btn" onclick="toggleHint('hint-3')">💡 小提示</button>
+          </div>
+          <div class="ws-q-list" style="margin-bottom:8px;">
+            比較邊長為 <span class="math">2</span> 的正方形中，方法二摺出的最大正三角形面積比方法一多了約
+            <input class="blank" data-ans="7.18" data-alt="7.2" placeholder="例:7.18" type="text" /><span class="ans-hint">7.18</span> %。請在下方兩個正方形框中，分別畫出兩種摺法的<strong>關鍵摺痕虛線</strong>與<strong>目標正三角形</strong>：
+          </div>
+          <div id="hint-3" class="ws-hint-box" style="margin-bottom:10px;">
+            💡 <strong>提示：</strong>面積增加百分比 = <span class="math">(1.8564 - 1.7321) ÷ 1.7321 × 100% ≈ 7.18%</span>。下方畫板可直接用滑鼠或觸控筆繪製！
+          </div>
+          <div class="sketch-grid">
+            <div class="sketch-box">
+              <p>【練習框 A】方法一：底邊正 <span class="math">△PAB</span></p>
+              <canvas id="sketchCanvasA" class="sketch-canvas" width="196" height="196"></canvas>
+              <div class="sketch-tools">
+                <button type="button" class="sketch-tool-btn active" data-pad="A" data-mode="dash" onclick="setSketchMode('A','dash',this)">摺痕虛線</button>
+                <button type="button" class="sketch-tool-btn" data-pad="A" data-mode="solid" onclick="setSketchMode('A','solid',this)">正△紅線</button>
+                <button type="button" class="sketch-tool-btn active" data-pad="A" data-tool="line" onclick="toggleSketchTool('A',this)">📏 直線</button>
+                <button type="button" class="sketch-tool-btn" onclick="undoSketch('A')">↩ 復原</button>
+                <button type="button" class="sketch-tool-btn" onclick="clearSketch('A')">清除</button>
+                <button type="button" class="sketch-tool-btn" onclick="drawSketchAnswer('A')">參考圖</button>
+              </div>
+            </div>
+            <div class="sketch-box">
+              <p>【練習框 B】方法二：斜擺 <span class="math">15°</span> 最大正 <span class="math">△ABC</span></p>
+              <canvas id="sketchCanvasB" class="sketch-canvas" width="196" height="196"></canvas>
+              <div class="sketch-tools">
+                <button type="button" class="sketch-tool-btn active" data-pad="B" data-mode="dash" onclick="setSketchMode('B','dash',this)">摺痕虛線</button>
+                <button type="button" class="sketch-tool-btn" data-pad="B" data-mode="solid" onclick="setSketchMode('B','solid',this)">正△紅線</button>
+                <button type="button" class="sketch-tool-btn active" data-pad="B" data-tool="line" onclick="toggleSketchTool('B',this)">📏 直線</button>
+                <button type="button" class="sketch-tool-btn" onclick="undoSketch('B')">↩ 復原</button>
+                <button type="button" class="sketch-tool-btn" onclick="clearSketch('B')">清除</button>
+                <button type="button" class="sketch-tool-btn" onclick="drawSketchAnswer('B')">參考圖</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 任務四：延伸探究（正方形中摺出最大正六邊形） -->
+        <div class="ws-section" style="margin-bottom:0;">
+          <div class="ws-sec-head">
+            <span class="ws-sec-badge emerald">探究四（延伸）：以 <span class="math">1/4</span> 正方形最大正 <span class="math">△</span> 摺出最大正六邊形</span>
+            <button type="button" class="ws-hint-btn" onclick="toggleHint('hint-4')">💡 小提示</button>
+          </div>
+          <div class="ws-two-col">
+            <div class="ws-diagram">
+              <svg viewBox="0 0 220 220">
+                <rect x="25" y="20" width="170" height="170" fill="#fff" stroke="#0f172a" stroke-width="2" />
+                <line x1="110" y1="20" x2="110" y2="190" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4" />
+                <line x1="25" y1="105" x2="195" y2="105" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 4" />
+                <!-- 1/4 小正方形底色 -->
+                <rect x="110" y="20" width="85" height="85" fill="rgba(5,150,105,0.06)" stroke="none" />
+                <!-- 正六邊形：中心 (110,105)，R = 88 -->
+                <polygon points="195,82.2 132.8,20 47.8,42.8 25,127.8 87.2,190 172.2,167.2" fill="rgba(5,150,105,0.12)" stroke="#059669" stroke-width="2.2" />
+                <!-- 6 條放射摺痕 -->
+                <line x1="110" y1="105" x2="195" y2="82.2" stroke="#475569" stroke-width="1.3" stroke-dasharray="3 3" />
+                <line x1="110" y1="105" x2="132.8" y2="20" stroke="#475569" stroke-width="1.3" stroke-dasharray="3 3" />
+                <line x1="110" y1="105" x2="47.8" y2="42.8" stroke="#475569" stroke-width="1.3" stroke-dasharray="3 3" />
+                <line x1="110" y1="105" x2="25" y2="127.8" stroke="#475569" stroke-width="1.3" stroke-dasharray="3 3" />
+                <line x1="110" y1="105" x2="87.2" y2="190" stroke="#475569" stroke-width="1.3" stroke-dasharray="3 3" />
+                <line x1="110" y1="105" x2="172.2" y2="167.2" stroke="#475569" stroke-width="1.3" stroke-dasharray="3 3" />
+                <circle cx="110" cy="105" r="3" fill="#059669" />
+                <text x="98" y="100" font-size="13" font-weight="bold" fill="#059669">O</text>
+                <text class="diagram-hint" x="128" y="82" font-size="11" font-weight="bold" fill="#059669">60°</text>
+                <text class="diagram-hint" x="150" y="99" font-size="10.5" font-weight="bold" fill="#e11d48">15°</text>
+                <text class="diagram-hint" x="112" y="55" font-size="10.5" font-weight="bold" fill="#e11d48">15°</text>
+              </svg>
+              <span>圖(三)：大正方形內接最大正六邊形</span>
+            </div>
+
+            <div class="ws-q-list">
+              <div class="ws-q-item">
+                (1) 先將邊長為 <span class="math">2</span> 的正方形分成 4 個邊長為 <span class="math">1</span> 的 <span class="math">1/4</span> 小正方形，並沿對角線對摺；正六邊形可拆成 6 個以中心 <span class="math">O</span> 為頂點、頂角為
+                <input class="blank" data-ans="60" type="text" /><span class="ans-hint">60</span> ° 的全等正三角形。
+              </div>
+              <div class="ws-q-item">
+                (2) 套用「探究二」先備知識，以中心 <span class="math">O</span> 為頂點，在邊長 <span class="math">1</span> 的 <span class="math">1/4</span> 小正方形內摺出最大正三角形，其與中線的夾角為
+                <input class="blank" data-ans="15" type="text" /><span class="ans-hint">15</span> °，邊長為 <span class="math"><span class="frac"><span>1</span><span>cos 15°</span></span> = <span class="sqrt">√<span class="sqrt-over">6</span></span> - <span class="sqrt">√<span class="sqrt-over">2</span></span></span>。
+              </div>
+              <div class="ws-q-item">
+                (3) 此 <span class="math">1/4</span> 最大正三角形的邊長剛好等於大正方形最大正六邊形的邊長！利用它依序複製摺出其餘
+                <input class="blank" data-ans="5" type="text" /><span class="ans-hint">5</span> 個正三角形並沿底邊收邊攤開，即得邊長約為
+                <input class="blank" data-ans="1.035" data-alt="1.04" placeholder="例:1.035" type="text" /><span class="ans-hint">1.035</span> 的最大正六邊形。
+              </div>
+              <div class="ws-q-item">
+                (4) 【<span class="math">cos θ</span> 極值證明】改設正方形邊長為 <span class="math">1</span>、正六邊形邊長為 <span class="math">x</span>、偏轉角為 <span class="math">θ</span>，則主對角線（直徑）長為
+                <input class="blank" data-ans="2x" placeholder="例:2x" type="text" /><span class="ans-hint">2x</span>，由 <span class="math">cos θ = 1/(2x)</span> 得面積 <span class="math">A = <span class="frac"><span>3<span class="sqrt">√<span class="sqrt-over">3</span></span></span><span>8 cos²θ</span></span></span>；在對稱區間 <span class="math">0° ≤ θ ≤ 15°</span> 中，當 <span class="math">θ = 15°</span> 時分母最小、面積最大，約佔原正方形面積
+                <input class="blank" data-ans="69.62" data-alt="69.6" placeholder="例:69.62" type="text" /><span class="ans-hint">69.62</span> %（此時六邊形對角線與正方形對角線重疊）。
+              </div>
+            </div>
+          </div>
+          <div id="hint-4" class="ws-hint-box">
+            💡 <strong>提示：</strong>圓周 <span class="math">360° ÷ 6 = 60°</span>；大正方形邊長為 <span class="math">2</span> 時正六邊形邊長 <span class="math">1 ÷ cos 15° ≈ 1.035</span>。若改設正方形邊長為 <span class="math">1</span>，則主對角線為 <span class="math">2x</span>，最大面積為 <span class="math">3√3 - 9/2 ≈ 0.6962</span>（即 <span class="math">69.62%</span>）。
+          </div>
+        </div>
+
+        <div id="grade-banner" class="grade-banner"></div>
+      </article>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" style="text-align:center;padding:18px;font-size:0.76rem;color:#94a3b8;">
+    正方形中摺出正△與最大正△｜互動幾何摺紙教學與課堂學習單
+  </footer>
+
+  <!-- ==================== JavaScript 互動模擬與動畫引擎 ==================== -->
+  <script>
+    /* ==================== 1. 分頁切換邏輯 ==================== */
+    function switchTab(idx) {
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.getElementById(`tab-btn-${i}`);
+        const panel = document.getElementById(`panel-${i}`);
+        if (!btn || !panel) continue;
+        if (i === idx) {
+          btn.classList.add('active');
+          panel.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+          panel.classList.remove('active');
+        }
+      }
+      if (idx === 1) {
+        stopM2Play();
+        stopM3Play();
+        stopCmpPlay();
+        selectM1Step(1, true, true);
+      } else if (idx === 2) {
+        stopM1Play();
+        stopM3Play();
+        stopCmpPlay();
+        selectM2Step(1, true, true);
+      } else if (idx === 3) {
+        stopM1Play();
+        stopM2Play();
+        stopM3Play();
+        renderCmp1();
+        startCmpPlay(true);
+      } else if (idx === 5) {
+        stopM1Play();
+        stopM2Play();
+        stopCmpPlay();
+        requestAnimationFrame(() => selectM3Step(1, true, true));
+      } else {
+        stopM1Play();
+        stopM2Play();
+        stopM3Play();
+        stopCmpPlay();
+      }
+    }
+
+    /* ==================== 2. 3D 幾何摺紙引擎與透視相機 ==================== */
+    const m1Cam = { yaw: 0, pitch: 0.56 };
+    const m2Cam = { yaw: 0, pitch: 0.56 };
+    const m3Cam = { yaw: 0, pitch: 0.56 };
+
+    function resetCam(which) {
+      const cam = which === 'm1' ? m1Cam : which === 'm2' ? m2Cam : m3Cam;
+      cam.yaw = 0;
+      cam.pitch = 0.56;
+      if (which === 'm1') renderM1();
+      else if (which === 'm2') renderM2();
+      else renderM3();
+    }
+
+    function p3(x, y, z = 0) {
+      return { x, y, z };
+    }
+
+    function fold3D(P, L1, L2, progress, side = 'front') {
+      const p = p3(P.x, P.y, P.z || 0);
+      const a = p3(L1.x, L1.y, L1.z || 0);
+      const b = p3(L2.x, L2.y, L2.z || 0);
+      const ux0 = b.x - a.x, uy0 = b.y - a.y, uz0 = b.z - a.z;
+      const uLen = Math.hypot(ux0, uy0, uz0) || 1;
+      const ux = ux0 / uLen, uy = uy0 / uLen, uz = uz0 / uLen;
+
+      const vx = p.x - a.x, vy = p.y - a.y, vz = p.z - a.z;
+      const cx = uy * vz - uz * vy;
+      const cy = uz * vx - ux * vz;
+      const cz = ux * vy - uy * vx;
+
+      let dir = 1;
+      if (side === 'front') dir = cz < 0 ? -1 : 1;
+      else dir = cz > 0 ? -1 : 1;
+
+      const theta = dir * Math.PI * progress;
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
+      const dotUV = ux * vx + uy * vy + uz * vz;
+      const oneMinusCos = 1 - cosT;
+
+      return {
+        x: a.x + vx * cosT + cx * sinT + ux * dotUV * oneMinusCos,
+        y: a.y + vy * cosT + cy * sinT + uy * dotUV * oneMinusCos,
+        z: a.z + vz * cosT + cz * sinT + uz * dotUV * oneMinusCos
+      };
+    }
+
+    function shadeHex(hex, factor) {
+      if (!hex || hex[0] !== '#') return hex;
+      const clean = hex.slice(1);
+      const num = parseInt(clean, 16);
+      const r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) * factor)));
+      const g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) * factor)));
+      const b = Math.min(255, Math.max(0, Math.round((num & 255) * factor)));
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function createCamera3D(cam, size) {
+      const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+      const dist = 5.6;
+      const fov = size * 1.56;
+
+      const toCam = (pt) => {
+        const px = pt.x - 1;
+        const py = pt.y - 1;
+        const pz = pt.z || 0;
+        const x1 = px * cy - py * sy;
+        const y1 = px * sy + py * cy;
+        return {
+          x: x1,
+          y: y1 * cp + pz * sp,
+          z: -y1 * sp + pz * cp
+        };
+      };
+
+      const project = (pt) => {
+        const c = toCam(pt);
+        const s = fov / Math.max(0.8, dist - c.z);
+        return {
+          x: size * 0.5 + c.x * s,
+          y: size * 0.53 - c.y * s,
+          z: c.z
+        };
+      };
+
+      return { toCam, project, dist };
+    }
+
+    function drawTableGrid3D(ctx, camera) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(116, 134, 122, 0.22)';
+      ctx.lineWidth = 1;
+      const zPlane = -0.04;
+      for (let t = -0.4; t <= 2.41; t += 0.4) {
+        const h1 = camera.project(p3(-0.4, t, zPlane));
+        const h2 = camera.project(p3(2.4, t, zPlane));
+        ctx.beginPath();
+        ctx.moveTo(h1.x, h1.y);
+        ctx.lineTo(h2.x, h2.y);
+        ctx.stroke();
+
+        const v1 = camera.project(p3(t, -0.4, zPlane));
+        const v2 = camera.project(p3(t, 2.4, zPlane));
+        ctx.beginPath();
+        ctx.moveTo(v1.x, v1.y);
+        ctx.lineTo(v2.x, v2.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function createScene3D(camera) {
+      const faces = [];
+      const light = { x: 0.36, y: 0.52, z: 0.77 };
+
+      function addPoly(pts, frontColor, backColor, stroke, lineWidth = 1.6, zBias = 0, castShadow = false, lineDash = null) {
+        const camPts = pts.map((pt) => camera.toCam(pt));
+        const screenPts = pts.map((pt) => camera.project(pt));
+
+        let avgZ = 0;
+        let cx = 0, cy = 0, cz = 0;
+        let maxWorldZ = -Infinity;
+        pts.forEach((pt, idx) => {
+          avgZ += camPts[idx].z;
+          cx += camPts[idx].x;
+          cy += camPts[idx].y;
+          cz += camPts[idx].z;
+          if ((pt.z || 0) > maxWorldZ) maxWorldZ = pt.z || 0;
+        });
+        avgZ /= pts.length;
+        cx /= pts.length;
+        cy /= pts.length;
+        cz /= pts.length;
+
+        const e1x = camPts[1].x - camPts[0].x, e1y = camPts[1].y - camPts[0].y, e1z = camPts[1].z - camPts[0].z;
+        const e2x = camPts[2].x - camPts[0].x, e2y = camPts[2].y - camPts[0].y, e2z = camPts[2].z - camPts[0].z;
+        let nx = e1y * e2z - e1z * e2y;
+        let ny = e1z * e2x - e1x * e2z;
+        let nz = e1x * e2y - e1y * e2x;
+        const nLen = Math.hypot(nx, ny, nz) || 1;
+        nx /= nLen; ny /= nLen; nz /= nLen;
+
+        const vx = -cx, vy = -cy, vz = camera.dist - cz;
+        const isFront = (nx * vx + ny * vy + nz * vz) >= 0;
+        const rawColor = isFront ? frontColor : (backColor || frontColor);
+
+        let fill = rawColor;
+        if (rawColor && rawColor[0] === '#') {
+          const ndotl = Math.abs(nx * light.x + ny * light.y + nz * light.z);
+          fill = shadeHex(rawColor, 0.78 + 0.25 * ndotl);
+        }
+
+        if (castShadow && maxWorldZ > 0.04) {
+          const shPts = pts.map((pt) => {
+            const lift = Math.max(0, pt.z || 0);
+            return camera.project(p3(pt.x + lift * 0.08, pt.y - lift * 0.06, -0.025));
+          });
+          faces.push({
+            screenPts: shPts,
+            avgZ: -10,
+            zBias: -100,
+            fill: 'rgba(15, 23, 42, 0.13)',
+            stroke: null,
+            lineWidth: 0,
+            lineDash: null
+          });
+        }
+
+        faces.push({ screenPts, avgZ, zBias, fill, stroke, lineWidth, lineDash });
+      }
+
+      function flush(ctx) {
+        faces.sort((a, b) => (a.avgZ + a.zBias * 0.002) - (b.avgZ + b.zBias * 0.002));
+        faces.forEach((f) => {
+          ctx.save();
+          ctx.beginPath();
+          f.screenPts.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+          if (f.fill) {
+            ctx.fillStyle = f.fill;
+            ctx.fill();
+          }
+          if (f.stroke) {
+            if (f.lineDash) ctx.setLineDash(f.lineDash);
+            ctx.strokeStyle = f.stroke;
+            ctx.lineWidth = f.lineWidth;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+      }
+
+      return { addPoly, flush };
+    }
+
+    function drawDashed3D(ctx, camera, p1, p2, color = '#475569', dash = [5, 4], width = 1.5, zOffset = 0.006) {
+      const a = camera.project(p3(p1.x, p1.y, (p1.z || 0) + zOffset));
+      const b = camera.project(p3(p2.x, p2.y, (p2.z || 0) + zOffset));
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash(dash);
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLabel3D(ctx, camera, pt, text, color = '#0f172a', ox = 0, oy = 0) {
+      const p = camera.project(p3(pt.x, pt.y, (pt.z || 0) + 0.01));
+      ctx.save();
+      ctx.font = 'bold 13px -apple-system, "Noto Sans TC", sans-serif';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.strokeText(text, p.x + ox, p.y + oy);
+      ctx.fillStyle = color;
+      ctx.fillText(text, p.x + ox, p.y + oy);
+      ctx.restore();
+    }
+
+    function drawStageHint3D(ctx, size, text, accent = '#0f172a') {
+      if (!text) return;
+      ctx.save();
+      ctx.font = 'bold 12px -apple-system, "Noto Sans TC", sans-serif';
+      const padX = 12;
+      const w = Math.min(size - 24, ctx.measureText(text).width + padX * 2);
+      const h = 24;
+      const x = (size - w) / 2;
+      const y = size - 32;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, size / 2, y + h / 2 + 0.5, w - 12);
+      ctx.restore();
+    }
+
+    /* ==================== 2B. 摺紙 Web Audio 音效引擎 ==================== */
+    let sfxEnabled = true;
+    let sharedAudioCtx = null;
+
+    function getAudioCtx() {
+      if (!sharedAudioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) sharedAudioCtx = new AC();
+      }
+      if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById('sfx-toggle-btn');
+      if (btn) {
+        btn.textContent = sfxEnabled ? '🔊 音效：開' : '🔇 音效：關';
+        btn.style.opacity = sfxEnabled ? '1' : '0.72';
+      }
+      if (sfxEnabled) playOrigamiSfx('crease');
+    }
+
+    function playOrigamiSfx(kind) {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (kind === 'fold') {
+          // 柔和紙張翻摺沙沙聲
+          const len = Math.floor(ctx.sampleRate * 0.13);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(900, now);
+          filter.frequency.exponentialRampToValueAtTime(1700, now + 0.12);
+          filter.Q.value = 1.6;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(now);
+        } else if (kind === 'crease') {
+          // 壓線清脆聲
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.07);
+          gain.gain.setValueAtTime(0.10, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (kind === 'step') {
+          // 步驟完成提示音
+          [523.25, 659.25].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.09, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.18);
+          });
+        } else if (kind === 'done') {
+          // 全部完成和弦
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            gain.gain.setValueAtTime(0.11, now + idx * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.36);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.07);
+            osc.stop(now + idx * 0.07 + 0.36);
+          });
+        }
+      } catch (e) {}
+    }
+
+    /* ==================== 3. 分頁 1：方法一（底邊正△）模擬器 ==================== */
+    let teachMode = 'theory'; // 'pure'（先純摺法，無劇透） | 'theory'（完整原理與幾何證明）
+
+    const SHARED_WASHI_THEMES = {
+      orange: { front: '#ecc8a1', back: '#faf7f0', border: '#a6632c' },
+      amber:  { front: '#ecc8a1', back: '#faf7f0', border: '#a6632c' },
+      green:  { front: '#aed6b8', back: '#f4f9f5', border: '#357a50' },
+      pink:   { front: '#f1c2cc', back: '#fdf6f8', border: '#b34b66' },
+      blue:   { front: '#b4d2ec', back: '#f4f8fc', border: '#336799' },
+      violet: { front: '#cfc1e8', back: '#f7f5fc', border: '#664ca3' }
+    };
+
+    const m1Themes = SHARED_WASHI_THEMES;
+
+    const m1StepsData = {
+      1: {
+        badge: '步驟 1 / 4：對摺找出垂直中線',
+        title: '步驟 1：對摺找出垂直中線',
+        pureDesc: '把正方形色紙的「左邊」和「右邊」整齊對齊對摺，壓出中間這條垂直中線後再展開。',
+        desc: '設正方形色紙邊長為 2，底邊兩頂點記為 A、B。將左右兩邊對齊對摺並展開，壓出一條垂直中線，交底邊於中點 C，此時 AC = CB = 1。',
+        math: '💡 幾何關鍵：垂直中線上的任意一點 P，到 A 與 B 的距離必相等（PA = PB）。'
+      },
+      2: {
+        badge: '步驟 2 / 4：頂點 A 摺向垂直中線 P 點',
+        title: '步驟 2：固定頂點 B，將頂點 A 摺向垂直中線上的 P 點',
+        pureDesc: '手指按住右下角 B 不動，把左下角 A 往右上方翻摺，讓 A 剛好落在中間那條垂直中線上（記為點 P），壓實這條斜摺痕！',
+        desc: '固定右下頂點 B 不動，將左下頂點 A 向內翻摺，使 A 精準落在垂直中線上的 P 點。因摺疊不改變線段長度，故 PB = AB = 2！',
+        math: '💡 摺疊保長：頂點 A 移至 P 點後，線段 PB 的長度即原本的底邊長 AB = 2。'
+      },
+      3: {
+        badge: '步驟 3 / 4：對稱摺並向後收摺成正△',
+        title: '步驟 3：展開並對稱摺出 PA，再將兩側與上方多餘紙翼向後收摺',
+        pureDesc: '把剛才翻過來的紙展開，換按住左下角 A 不動、把右下角 B 摺到同一個點 P 壓出另一條斜痕；最後沿兩條斜痕把多餘的紙向後收折，正三角形就完成囉！',
+        desc: '展開左翼並以同樣方式固定 A 將 B 摺向 P 點，壓出摺痕 PA；最後沿 PA、PB 將左右兩側與上方多餘色紙向後收摺，即完成正 △PAB！',
+        math: '★ 完工驗證：三邊長 PA = PB = AB = 2，三內角皆為 60°，為完全對稱之正三角形。'
+      },
+      4: {
+        badge: '步驟 4 / 4：畢氏定理與 1 : √3 : 2 幾何驗證',
+        title: '步驟 4：幾何原理驗證（直角 △PCB）',
+        pureDesc: '已經摺好正三角形囉！用直尺或量角器量量看三條邊是不是一樣長、三個角是不是都相等？想看數學證明可點下方按鈕！',
+        desc: '觀察右半部的直角 △PCB：底股 CB = 1、斜邊 PB = 2，由畢氏定理求得高 PC = √(2² - 1²) = √3，因此 △PCB 為 1 : √3 : 2 特殊直角三角形，∠PBC = 60°！',
+        math: '📐 面積計算：底邊 AB = 2，高 PC = √3，故正 △PAB 面積 = ½ × 2 × √3 = √3 ≈ 1.732。'
+      }
+    };
+
+    const m1State = { step: 1, progress: 1, playing: false, raf: null, color: 'orange', autoChain: false, chainTimer: null };
+
+    function setM1Color(val) {
+      if (!m1Themes[val]) return;
+      m1State.color = val;
+      document.getElementById('m1-swatch').style.background = m1Themes[val].front;
+      const backSw = document.getElementById('m1-back-swatch');
+      if (backSw) backSw.style.background = m1Themes[val].back;
+      renderM1();
+    }
+
+    function updateM1UI() {
+      const info = m1StepsData[m1State.step];
+      document.getElementById('m1-step-badge').textContent = info.badge;
+      document.getElementById('m1-title').textContent = info.title;
+      document.getElementById('m1-desc').textContent = teachMode === 'pure' ? info.pureDesc : info.desc;
+      document.getElementById('m1-math').textContent = info.math;
+      for (let i = 1; i <= 4; i++) {
+        const b = document.getElementById(`m1-btn-${i}`);
+        b.className = i === m1State.step ? 'step-card-btn active-amber' : 'step-card-btn';
+      }
+    }
+
+    function selectM1Step(step, autoPlay = true, autoChain = false) {
+      stopM1Play();
+      m1State.step = step;
+      m1State.autoChain = autoChain;
+      document.getElementById('m1-color').value = m1State.color;
+      updateM1UI();
+
+      if (autoPlay) {
+        m1State.progress = 0;
+        m1State.sfxFlags = {};
+        document.getElementById('m1-slider').value = 0;
+        document.getElementById('m1-pct').textContent = '0%';
+        startM1Play();
+      } else {
+        m1State.progress = 1;
+        document.getElementById('m1-slider').value = 100;
+        document.getElementById('m1-pct').textContent = '100%';
+        renderM1();
+      }
+    }
+
+    function prevM1Step() { selectM1Step(m1State.step > 1 ? m1State.step - 1 : 4, true); }
+    function nextM1Step() { selectM1Step(m1State.step < 4 ? m1State.step + 1 : 1, true); }
+
+    function onM1Slider(val) {
+      stopM1Play();
+      m1State.progress = Number(val) / 100;
+      document.getElementById('m1-pct').textContent = `${val}%`;
+      renderM1();
+    }
+
+    function startM1Play() {
+      m1State.playing = true;
+      if (!m1State.sfxFlags) m1State.sfxFlags = {};
+      document.getElementById('m1-play-btn').textContent = '⏸ 暫停動畫';
+      if (m1State.progress >= 0.99) {
+        m1State.progress = 0;
+        m1State.sfxFlags = {};
+      }
+      if (m1State.progress < 0.05 && !m1State.sfxFlags.start) {
+        m1State.sfxFlags.start = true;
+        playOrigamiSfx('fold');
+      }
+
+      const tick = () => {
+        if (!m1State.playing) return;
+        const prev = m1State.progress;
+        const speed = (m1State.step === 3 && m1State.progress <= 0.45) ? 0.0042 * 0.225 : 0.0042;
+        m1State.progress += speed;
+        if (prev < 0.5 && m1State.progress >= 0.5 && !m1State.sfxFlags.mid) {
+          m1State.sfxFlags.mid = true;
+          playOrigamiSfx('crease');
+        }
+        if (m1State.progress >= 1) {
+          m1State.progress = 1;
+          document.getElementById('m1-slider').value = 100;
+          document.getElementById('m1-pct').textContent = '100%';
+          renderM1();
+          playOrigamiSfx(m1State.step === 4 ? 'done' : 'step');
+          const shouldChain = m1State.autoChain && m1State.step < 4;
+          const nextStep = m1State.step + 1;
+          stopM1Play();
+          if (shouldChain) {
+            m1State.chainTimer = setTimeout(() => selectM1Step(nextStep, true, true), 1000);
+          }
+          return;
+        }
+        const pct = Math.round(m1State.progress * 100);
+        document.getElementById('m1-slider').value = pct;
+        document.getElementById('m1-pct').textContent = `${pct}%`;
+        renderM1();
+        m1State.raf = requestAnimationFrame(tick);
+      };
+      m1State.raf = requestAnimationFrame(tick);
+    }
+
+    function stopM1Play() {
+      m1State.playing = false;
+      m1State.autoChain = false;
+      if (m1State.chainTimer) {
+        clearTimeout(m1State.chainTimer);
+        m1State.chainTimer = null;
+      }
+      if (m1State.raf) cancelAnimationFrame(m1State.raf);
+      document.getElementById('m1-play-btn').textContent = '▶ 重播動畫';
+    }
+
+    function toggleM1Play() {
+      if (m1State.playing) {
+        stopM1Play();
+      } else if (m1State.progress >= 0.99) {
+        selectM1Step(1, true, true);
+      } else {
+        startM1Play();
+      }
+    }
+
+    function renderM1() {
+      const canvas = document.getElementById('canvasM1');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const size = Math.max(240, Math.floor(rect.width - 14));
+      if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+
+      const camera = createCamera3D(m1Cam, size);
+      drawTableGrid3D(ctx, camera);
+      const scene = createScene3D(camera);
+
+      const theme = m1Themes[m1State.color];
+      const showNotes = document.getElementById('m1-show-notes').checked;
+      const sqrt3 = Math.sqrt(3);
+
+      const A = p3(0, 0, 0);
+      const B = p3(2, 0, 0);
+      const TR = p3(2, 2, 0);
+      const TL = p3(0, 2, 0);
+      const C = p3(1, 0, 0);
+      const T_mid = p3(1, 2, 0);
+      const P = p3(1, sqrt3, 0);
+      const L_fold = p3(0, 2 / sqrt3, 0);
+      const R_fold = p3(2, 2 / sqrt3, 0);
+
+      const ease = (t) => {
+        const x = Math.max(0, Math.min(1, t));
+        return 0.5 - 0.5 * Math.cos(Math.PI * x);
+      };
+      const prog = m1State.progress;
+
+      if (m1State.step === 1) {
+        const foldAmt = Math.sin(ease(prog) * Math.PI) * 0.88;
+        scene.addPoly([A, C, T_mid, TL], theme.front, theme.back, theme.border, 1.8, 0, false);
+        if (foldAmt > 0.002) {
+          const B_f = fold3D(B, C, T_mid, foldAmt, 'front');
+          const TR_f = fold3D(TR, C, T_mid, foldAmt, 'front');
+          scene.addPoly([C, B_f, TR_f, T_mid], theme.front, theme.back, theme.border, 1.6, 4, true);
+        } else {
+          scene.addPoly([C, B, TR, T_mid], theme.front, theme.back, theme.border, 1.8, 0, false);
+        }
+      } else if (m1State.step === 2) {
+        const eProg = ease(prog);
+        scene.addPoly([L_fold, B, TR, TL], theme.front, theme.back, theme.border, 1.8, 0, false);
+        const A_f = fold3D(A, B, L_fold, eProg, 'front');
+        scene.addPoly([B, L_fold, A_f], theme.front, theme.back, theme.border, 1.6, 5, eProg > 0.02 && eProg < 0.98);
+      } else if (m1State.step === 3) {
+        if (prog <= 0.45) {
+          // 階段 1 (0% ~ 45%)：對稱鏡像示範 —— 固定 A，將右下角 B 沿 A-R_fold 摺向 P 再展開，壓出對稱摺痕 PA
+          const pSym = Math.sin(ease(prog / 0.45) * Math.PI);
+          scene.addPoly([A, R_fold, TR, TL], theme.front, theme.back, theme.border, 1.8, 0, false);
+          if (pSym > 0.002) {
+            const B_f = fold3D(B, A, R_fold, pSym, 'front');
+            scene.addPoly([A, B_f, R_fold], theme.front, theme.back, theme.border, 1.6, 5, true);
+          } else {
+            scene.addPoly([A, B, R_fold], theme.front, theme.back, theme.border, 1.8, 0, false);
+          }
+        } else {
+          // 階段 2 (45% ~ 100%)：沿 PA、PB 將左右與上方多餘紙翼對稱向後折，向後折部分全改為透明虛線
+          const pTuck = ease((prog - 0.45) / 0.55);
+          const backAmt = pTuck * 0.38;
+          const TL_f = fold3D(TL, A, P, backAmt, 'back');
+          const T_mid_L = fold3D(T_mid, A, P, backAmt, 'back');
+          const TR_f = fold3D(TR, B, P, backAmt, 'back');
+          const T_mid_R = fold3D(T_mid, B, P, backAmt, 'back');
+          const isBack = pTuck > 0.04;
+          const backFillF = isBack ? null : theme.front;
+          const backFillB = isBack ? null : theme.back;
+          const backStroke = isBack ? 'rgba(100, 116, 139, 0.8)' : theme.border;
+          const backDash = isBack ? [5, 4] : null;
+
+          // 左側與右側多餘紙翼（單一平面四邊形，無多餘對角線，向後折時為完全透明虛線）
+          scene.addPoly([A, P, T_mid_L, TL_f], backFillF, backFillB, backStroke, 1.4, -4, false, backDash);
+          scene.addPoly([B, TR_f, T_mid_R, P], backFillF, backFillB, backStroke, 1.4, -4, false, backDash);
+
+          // 中央正 △PAB 主體（固定於最前方，外框隨收摺完成高亮）
+          scene.addPoly([A, B, P], theme.front, theme.back, pTuck > 0.85 ? '#e11d48' : theme.border, pTuck > 0.85 ? 2.4 : 1.8, 3, false);
+        }
+      } else if (m1State.step === 4) {
+        scene.addPoly([A, B, TR, TL], '#fffbeb', '#f8fafc', '#94a3b8', 1.6, 0, false);
+        scene.addPoly([p3(0, 0, 0.008), p3(2, 0, 0.008), p3(1, sqrt3, 0.008)], 'rgba(225, 29, 72, 0.16)', 'rgba(225, 29, 72, 0.16)', '#e11d48', 2.4, 4, false);
+        scene.addPoly([p3(1, 0, 0.016), p3(2, 0, 0.016), p3(1, sqrt3, 0.016)], 'rgba(79, 70, 229, 0.18)', 'rgba(79, 70, 229, 0.18)', '#4f46e5', 2, 8, false);
+      }
+
+      scene.flush(ctx);
+
+      if (m1State.step === 1) {
+        drawDashed3D(ctx, camera, C, T_mid, '#334155', [5, 4], 1.6);
+      } else if (m1State.step === 2) {
+        drawDashed3D(ctx, camera, C, T_mid, '#64748b', [4, 4], 1.3);
+        drawDashed3D(ctx, camera, B, L_fold, '#334155', [4, 3], 1.5);
+      } else if (m1State.step === 3) {
+        if (prog <= 0.45) {
+          drawDashed3D(ctx, camera, C, T_mid, '#64748b', [4, 4], 1.2);
+          drawDashed3D(ctx, camera, A, R_fold, '#334155', [4, 3], 1.5);
+        } else if (prog < 0.96) {
+          drawDashed3D(ctx, camera, A, P, '#e11d48', [4, 3], 1.5);
+          drawDashed3D(ctx, camera, B, P, '#e11d48', [4, 3], 1.5);
+        }
+      } else if (m1State.step === 4) {
+        drawDashed3D(ctx, camera, C, T_mid, '#475569', [4, 4], 1.5, 0.02);
+      }
+
+      if (showNotes) {
+        drawLabel3D(ctx, camera, A, 'A', '#0f172a', -14, 14);
+        drawLabel3D(ctx, camera, B, 'B', '#0f172a', 6, 14);
+        drawLabel3D(ctx, camera, C, 'C', '#0f172a', -4, 16);
+
+        if (m1State.step !== 1) {
+          const pP = camera.project(p3(P.x, P.y, 0.02));
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pP.x, pP.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#e11d48';
+          ctx.fill();
+          ctx.restore();
+          drawLabel3D(ctx, camera, P, 'P', '#0f172a', 7, 4);
+        }
+
+        if (m1State.step === 1) {
+          drawLabel3D(ctx, camera, p3(0.5, 0), '1', '#334155', -4, 15);
+          drawLabel3D(ctx, camera, p3(1.5, 0), '1', '#334155', -4, 15);
+          drawLabel3D(ctx, camera, p3(1, 1.1), '對摺中線', '#334155', 6, 0);
+        } else if (m1State.step === 2) {
+          drawDashed3D(ctx, camera, B, P, '#e11d48', [4, 3], 1.7, 0.015);
+          drawLabel3D(ctx, camera, p3(1.55, 0.9), 'PB = 2', '#e11d48', 6, 0);
+        } else if (m1State.step === 3) {
+          if (prog <= 0.45) {
+            drawDashed3D(ctx, camera, A, P, '#e11d48', [4, 3], 1.7, 0.015);
+          }
+        } else if (m1State.step === 4) {
+          drawLabel3D(ctx, camera, p3(1.5, 0), '1', '#0f172a', -4, 15);
+          drawLabel3D(ctx, camera, p3(1.55, 0.9), '2', '#e11d48', 6, 0);
+          drawLabel3D(ctx, camera, p3(0.45, 0.9), '2', '#e11d48', -14, 0);
+          drawLabel3D(ctx, camera, p3(1, 0.85), '√3', '#4f46e5', -22, 4);
+          drawLabel3D(ctx, camera, p3(1.72, 0.16), '60°', '#4f46e5', -10, -4);
+          drawAngleArc3D(ctx, camera, B, 120, 180, 0.32, '#4f46e5', 0.02);
+        }
+      }
+      if (showNotes) {
+        const m1Hint = m1State.step === 1
+          ? (prog < 0.5 ? '右半邊向垂直中線對摺…' : '展開並壓出垂直中線（平分底邊）')
+          : m1State.step === 2
+          ? (prog < 0.85 ? '固定 B 點，將頂點 A 摺向垂直中線 P' : 'A 落於 P 點 ⇒ PB = AB = 2！')
+          : m1State.step === 3
+          ? (prog <= 0.45 ? '對稱摺出 PA 摺痕並展開' : '將兩側多餘紙翼向後收齊，完成正 △PAB')
+          : '直角 △PCB 滿足 1 : √3 : 2 ⇒ ∠PBC = 60°';
+        drawStageHint3D(ctx, size, m1Hint, '#b45309');
+      }
+      ctx.restore();
+    }
+
+    /* ==================== 4. 分頁 2：方法二（最大正△）模擬器 ==================== */
+    const m2Themes = SHARED_WASHI_THEMES;
+
+    const m2StepsData = {
+      1: {
+        badge: '步驟 1 / 4：對摺水平與垂直中線',
+        title: '步驟 1：對摺找出水平與垂直中線',
+        pureDesc: '把正方形色紙「上下對摺」展開壓出水平中線，再「左右對摺」展開壓出垂直中線，形成十字折痕。',
+        desc: '設正方形邊長為 2。先上下對摺並展開壓出水平中線作為對稱參考，再左右對摺壓出垂直中線（距左邊界距離為 1）。',
+        math: '💡 摺紙原理預告：垂直中線提供長度 1 的股，配合正方形邊長 2，即可構造出 1 : √3 : 2 的 60° 角！'
+      },
+      2: {
+        badge: '步驟 2 / 4：構造 60° 與 θ = 15° 角',
+        title: '步驟 2：固定左下頂點 A，將左上頂點 B 摺向垂直中線上的 P 點',
+        pureDesc: '按住左下角 A 不動，把左上角 B 往右邊翻摺，讓 B 剛好落在中間的垂直中線上（P 點），壓出斜摺痕！',
+        desc: '在直角 △APC 中，斜邊 AP = AB = 2、底股 AC = 1，得出高 PC = √3 與 ∠PAC = 60°。因 ∠A = 90°，摺線平分剩餘 30°，壓出 θ = 15° 摺痕！',
+        math: '💡 角度推導：θ + θ + 60° = 90° ⇒ 2θ = 30° ⇒ θ = 15°。'
+      },
+      3: {
+        badge: '步驟 3 / 4：對稱摺出下側 α = 15°',
+        title: '步驟 3：以相同 15° 角對稱向內摺出下側邊 AB',
+        pureDesc: '把剛才的左邊展開，同樣按住左下角 A 不動，換把「右下角」往上翻摺到水平中線上（Q 點），壓出另一條對稱的斜摺痕！',
+        desc: '展開左翼（保留剛壓出的 15° 摺痕），固定左下頂點 A，將底邊向上翻摺使右下頂點落在水平中線 Q 點，壓出另一條夾角 α = 15° 的摺痕！',
+        math: '💡 核心夾角：兩條 15° 摺痕之間的夾角為 90° - 15° - 15° = 60°，正是最大正三角形的第一個內角！'
+      },
+      4: {
+        badge: '步驟 4 / 4：收摺完成最大內接正 △ABC',
+        title: '步驟 4：沿兩條 15° 摺痕向內收摺，並收齊右上多餘紙翼',
+        pureDesc: '同時沿著剛才壓出的兩條斜摺痕把左側與下方紙翼向內收摺，再把右上角多出來的三角形往後收齊，一個比方法一更大的正三角形就完成囉！',
+        desc: '同時沿左右兩側 15° 摺痕向內收摺，並將右上方多餘三角形沿 BC 邊向後折齊，即完成正方形中面積最大的正 △ABC！',
+        math: '★ 完工規格：邊長 x = 2 / cos(15°) ≈ 2.071，面積 = √3 / cos²(15°) ≈ 1.856（佔原正方形 46.41%）。'
+      }
+    };
+
+    const m2State = { step: 1, progress: 1, playing: false, raf: null, color: 'amber', autoChain: false, chainTimer: null };
+
+    function setM2Color(val) {
+      if (!m2Themes[val]) return;
+      m2State.color = val;
+      document.getElementById('m2-swatch').style.background = m2Themes[val].front;
+      const backSw = document.getElementById('m2-back-swatch');
+      if (backSw) backSw.style.background = m2Themes[val].back;
+      renderM2();
+    }
+
+    function updateM2UI() {
+      const info = m2StepsData[m2State.step];
+      document.getElementById('m2-step-badge').textContent = info.badge;
+      document.getElementById('m2-title').textContent = info.title;
+      document.getElementById('m2-desc').textContent = teachMode === 'pure' ? info.pureDesc : info.desc;
+      document.getElementById('m2-math').textContent = info.math;
+      for (let i = 1; i <= 4; i++) {
+        const b = document.getElementById(`m2-btn-${i}`);
+        b.className = i === m2State.step ? 'step-card-btn active' : 'step-card-btn';
+      }
+    }
+
+    function selectM2Step(step, autoPlay = true, autoChain = false) {
+      stopM2Play();
+      m2State.step = step;
+      m2State.autoChain = autoChain;
+      document.getElementById('m2-color').value = m2State.color;
+      updateM2UI();
+
+      if (autoPlay) {
+        m2State.progress = 0;
+        m2State.sfxFlags = {};
+        document.getElementById('m2-slider').value = 0;
+        document.getElementById('m2-pct').textContent = '0%';
+        startM2Play();
+      } else {
+        m2State.progress = 1;
+        document.getElementById('m2-slider').value = 100;
+        document.getElementById('m2-pct').textContent = '100%';
+        renderM2();
+      }
+    }
+
+    function prevM2Step() { selectM2Step(m2State.step > 1 ? m2State.step - 1 : 4, true); }
+    function nextM2Step() { selectM2Step(m2State.step < 4 ? m2State.step + 1 : 1, true); }
+
+    function onM2Slider(val) {
+      stopM2Play();
+      m2State.progress = Number(val) / 100;
+      document.getElementById('m2-pct').textContent = `${val}%`;
+      renderM2();
+    }
+
+    function startM2Play() {
+      m2State.playing = true;
+      if (!m2State.sfxFlags) m2State.sfxFlags = {};
+      document.getElementById('m2-play-btn').textContent = '⏸ 暫停動畫';
+      if (m2State.progress >= 0.99) {
+        m2State.progress = 0;
+        m2State.sfxFlags = {};
+      }
+      if (m2State.progress < 0.05 && !m2State.sfxFlags.start) {
+        m2State.sfxFlags.start = true;
+        playOrigamiSfx('fold');
+      }
+
+      const tick = () => {
+        if (!m2State.playing) return;
+        const prev = m2State.progress;
+        m2State.progress += 0.0042;
+        if (prev < 0.5 && m2State.progress >= 0.5 && !m2State.sfxFlags.mid) {
+          m2State.sfxFlags.mid = true;
+          playOrigamiSfx('crease');
+        }
+        if (m2State.progress >= 1) {
+          m2State.progress = 1;
+          document.getElementById('m2-slider').value = 100;
+          document.getElementById('m2-pct').textContent = '100%';
+          renderM2();
+          playOrigamiSfx(m2State.step === 4 ? 'done' : 'step');
+          const shouldChain = m2State.autoChain && m2State.step < 4;
+          const nextStep = m2State.step + 1;
+          stopM2Play();
+          if (shouldChain) {
+            m2State.chainTimer = setTimeout(() => selectM2Step(nextStep, true, true), 1000);
+          }
+          return;
+        }
+        const pct = Math.round(m2State.progress * 100);
+        document.getElementById('m2-slider').value = pct;
+        document.getElementById('m2-pct').textContent = `${pct}%`;
+        renderM2();
+        m2State.raf = requestAnimationFrame(tick);
+      };
+      m2State.raf = requestAnimationFrame(tick);
+    }
+
+    function stopM2Play() {
+      m2State.playing = false;
+      m2State.autoChain = false;
+      if (m2State.chainTimer) {
+        clearTimeout(m2State.chainTimer);
+        m2State.chainTimer = null;
+      }
+      if (m2State.raf) cancelAnimationFrame(m2State.raf);
+      document.getElementById('m2-play-btn').textContent = '▶ 重播動畫';
+    }
+
+    function toggleM2Play() {
+      if (m2State.playing) {
+        stopM2Play();
+      } else if (m2State.progress >= 0.99) {
+        selectM2Step(1, true, true);
+      } else {
+        startM2Play();
+      }
+    }
+
+    function renderM2() {
+      const canvas = document.getElementById('canvasM2');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const size = Math.max(240, Math.floor(rect.width - 14));
+      if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+
+      const camera = createCamera3D(m2Cam, size);
+      drawTableGrid3D(ctx, camera);
+      const scene = createScene3D(camera);
+
+      const theme = m2Themes[m2State.color];
+      const showNotes = document.getElementById('m2-show-notes').checked;
+      const tan15 = Math.tan(15 * Math.PI / 180);
+      const sqrt3 = Math.sqrt(3);
+
+      const A = p3(0, 0, 0);
+      const D = p3(2, 0, 0);
+      const E = p3(2, 2, 0);
+      const B_orig = p3(0, 2, 0);
+      const C_mid = p3(1, 0, 0);
+      const T_mid = p3(1, 2, 0);
+      const L_mid = p3(0, 1, 0);
+      const R_mid = p3(2, 1, 0);
+      const P_pt = p3(1, sqrt3, 0);
+      const Q_pt = p3(sqrt3, 1, 0);
+      const C_tri = p3(2 * tan15, 2, 0);
+      const B_tri = p3(2, 2 * tan15, 0);
+
+      const ease = (t) => {
+        const x = Math.max(0, Math.min(1, t));
+        return 0.5 - 0.5 * Math.cos(Math.PI * x);
+      };
+      const prog = m2State.progress;
+
+      if (m2State.step === 1) {
+        if (prog <= 0.5) {
+          const foldAmt = Math.sin(ease(prog * 2) * Math.PI) * 0.85;
+          scene.addPoly([A, D, R_mid, L_mid], theme.front, theme.back, theme.border, 1.8, 0, false);
+          if (foldAmt > 0.002) {
+            const Ef = fold3D(E, L_mid, R_mid, foldAmt, 'front');
+            const Bf = fold3D(B_orig, L_mid, R_mid, foldAmt, 'front');
+            scene.addPoly([L_mid, R_mid, Ef, Bf], theme.front, theme.back, theme.border, 1.6, 4, true);
+          } else {
+            scene.addPoly([L_mid, R_mid, E, B_orig], theme.front, theme.back, theme.border, 1.8, 0, false);
+          }
+        } else {
+          const foldAmt = Math.sin(ease((prog - 0.5) * 2) * Math.PI) * 0.85;
+          scene.addPoly([A, C_mid, T_mid, B_orig], theme.front, theme.back, theme.border, 1.8, 0, false);
+          if (foldAmt > 0.002) {
+            const Df = fold3D(D, C_mid, T_mid, foldAmt, 'front');
+            const Ef = fold3D(E, C_mid, T_mid, foldAmt, 'front');
+            scene.addPoly([C_mid, Df, Ef, T_mid], theme.front, theme.back, theme.border, 1.6, 4, true);
+          } else {
+            scene.addPoly([C_mid, D, E, T_mid], theme.front, theme.back, theme.border, 1.8, 0, false);
+          }
+        }
+      } else if (m2State.step === 2) {
+        const eProg = ease(prog);
+        scene.addPoly([A, D, E, C_tri], theme.front, theme.back, theme.border, 1.8, 0, false);
+        const Bf = fold3D(B_orig, A, C_tri, eProg, 'front');
+        const lift = eProg * 0.006;
+        scene.addPoly([p3(A.x, A.y, lift), p3(C_tri.x, C_tri.y, lift), p3(Bf.x, Bf.y, Bf.z + lift)], theme.front, theme.back, theme.border, 1.6, 150, eProg > 0.02 && eProg < 0.98);
+      } else if (m2State.step === 3) {
+        const eProg = ease(prog);
+        scene.addPoly([A, B_tri, E, B_orig], theme.front, theme.back, theme.border, 1.8, 0, false);
+        const Df = fold3D(D, A, B_tri, eProg, 'front');
+        const lift = eProg * 0.006;
+        scene.addPoly([p3(A.x, A.y, lift), p3(Df.x, Df.y, Df.z + lift), p3(B_tri.x, B_tri.y, lift)], theme.front, theme.back, theme.border, 1.6, 150, eProg > 0.02 && eProg < 0.98);
+      } else if (m2State.step === 4) {
+        const p1 = ease(prog * 2);
+        const p2 = ease((prog - 0.5) * 2);
+        const isACBack = p1 > 0.04;
+        const isBCBack = p2 > 0.04;
+        const backStroke = 'rgba(100, 116, 139, 0.8)';
+
+        // AC 邊、AB 邊兩側 15° 紙翼同步「向後折」180° 收進 △ABC 背面（過程中以透明虛線呈現，收齊後完全隱藏於背面）
+        if (p1 < 0.98) {
+          const Bf = fold3D(B_orig, A, C_tri, p1, 'back');
+          const Df = fold3D(D, A, B_tri, p1, 'back');
+          scene.addPoly([A, C_tri, Bf], isACBack ? null : theme.front, isACBack ? null : theme.back, isACBack ? backStroke : theme.border, 1.4, -3, false, isACBack ? [5, 4] : null);
+          scene.addPoly([A, Df, B_tri], isACBack ? null : theme.front, isACBack ? null : theme.back, isACBack ? backStroke : theme.border, 1.4, -3, false, isACBack ? [5, 4] : null);
+        }
+
+        // 右上方 BC 邊多餘紙翼「向後折」180° 收進 △ABC 背面
+        if (p2 < 0.98) {
+          const Ef = fold3D(E, C_tri, B_tri, p2, 'back');
+          scene.addPoly([C_tri, B_tri, Ef], isBCBack ? null : theme.front, isBCBack ? null : theme.back, isBCBack ? backStroke : theme.border, 1.4, -4, false, isBCBack ? [5, 4] : null);
+        }
+
+        // 保留原本正方形的透明虛線輪廓，清楚對照最大正 △ABC 的內接關係
+        scene.addPoly([A, D, E, B_orig], 'rgba(255, 255, 255, 0.25)', 'rgba(255, 255, 255, 0.25)', 'rgba(100, 116, 139, 0.75)', 1.4, -6, false, [5, 4]);
+
+        // 中央完整最大正 △ABC 主體（保持在最前方）
+        const doneTri = prog > 0.85;
+        scene.addPoly([A, B_tri, C_tri], theme.front, theme.back, doneTri ? '#e11d48' : theme.border, doneTri ? 2.6 : 1.8, 10, false);
+      }
+
+      scene.flush(ctx);
+
+      if (m2State.step === 1) {
+        if (prog <= 0.5) {
+          drawDashed3D(ctx, camera, L_mid, R_mid, '#334155', [5, 4], 1.6);
+        } else {
+          drawDashed3D(ctx, camera, L_mid, p3(1, 1, 0), '#334155', [5, 4], 1.6);
+          drawDashed3D(ctx, camera, C_mid, T_mid, '#334155', [5, 4], 1.6);
+        }
+      } else if (m2State.step === 2) {
+        drawDashed3D(ctx, camera, C_mid, T_mid, '#64748b', [4, 4], 1.3);
+        drawDashed3D(ctx, camera, L_mid, R_mid, '#94a3b8', [4, 4], 1.1);
+        drawDashed3D(ctx, camera, A, C_tri, '#334155', [4, 3], 1.5);
+      } else if (m2State.step === 3) {
+        drawDashed3D(ctx, camera, C_mid, T_mid, '#64748b', [4, 4], 1.3);
+        drawDashed3D(ctx, camera, L_mid, R_mid, '#64748b', [4, 4], 1.3);
+        drawDashed3D(ctx, camera, A, C_tri, '#475569', [4, 4], 1.5);
+        drawDashed3D(ctx, camera, A, B_tri, '#334155', [4, 3], 1.5);
+      }
+
+      if (showNotes) {
+        drawLabel3D(ctx, camera, A, 'A', '#0f172a', -14, 14);
+        if (m2State.step === 1) {
+          drawLabel3D(ctx, camera, C_mid, 'C', '#0f172a', -4, 16);
+          drawLabel3D(ctx, camera, p3(0.5, 0), '1', '#0f172a', -4, 15);
+          drawLabel3D(ctx, camera, p3(1.5, 0), '1', '#0f172a', -4, 15);
+        } else if (m2State.step === 2) {
+          drawDashed3D(ctx, camera, A, P_pt, '#e11d48', [4, 3], 1.7, 0.015);
+          const pP = camera.project(p3(P_pt.x, P_pt.y, 0.02));
+          const pC = camera.project(p3(C_tri.x, C_tri.y, 0.02));
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pP.x, pP.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#e11d48';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(pC.x, pC.y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#e11d48';
+          ctx.fill();
+          ctx.restore();
+          drawLabel3D(ctx, camera, C_tri, 'C', '#e11d48', -4, -7);
+          drawLabel3D(ctx, camera, P_pt, 'P', '#e11d48', 7, 4);
+          drawLabel3D(ctx, camera, p3(0.32, 0.16), '60°', '#4f46e5', 0, 0);
+          drawLabel3D(ctx, camera, p3(0.05, 0.56), 'θ=15°', '#e11d48', 0, 0);
+          drawAngleArc3D(ctx, camera, A, 0, 60, 0.30, '#4f46e5', 0.016);
+          drawAngleArc3D(ctx, camera, A, 75, 90, 0.46, '#e11d48', 0.016);
+        } else if (m2State.step === 3) {
+          drawDashed3D(ctx, camera, A, Q_pt, '#e11d48', [4, 3], 1.7, 0.015);
+          const pQ = camera.project(p3(Q_pt.x, Q_pt.y, 0.02));
+          const pB = camera.project(p3(B_tri.x, B_tri.y, 0.02));
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pQ.x, pQ.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#e11d48';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(pB.x, pB.y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#e11d48';
+          ctx.fill();
+          ctx.restore();
+          drawLabel3D(ctx, camera, B_tri, 'B', '#e11d48', 7, 5);
+          drawLabel3D(ctx, camera, Q_pt, 'Q', '#e11d48', 6, -6);
+          drawLabel3D(ctx, camera, p3(0.36, 0.34), '60°', '#4f46e5', 0, 0);
+          drawLabel3D(ctx, camera, p3(0.48, 0.12), 'α=15°', '#e11d48', 0, 0);
+          drawAngleArc3D(ctx, camera, A, 15, 75, 0.32, '#4f46e5', 0.016);
+          drawAngleArc3D(ctx, camera, A, 0, 15, 0.46, '#e11d48', 0.016);
+        } else if (m2State.step === 4) {
+          drawLabel3D(ctx, camera, B_tri, 'B', '#e11d48', 7, 5);
+          drawLabel3D(ctx, camera, C_tri, 'C', '#e11d48', -4, -7);
+          drawLabel3D(ctx, camera, p3(0.28, 0.24), '60°', '#e11d48', 0, 0);
+          drawLabel3D(ctx, camera, p3(1.66, 0.56), '60°', '#e11d48', 0, 0);
+          drawLabel3D(ctx, camera, p3(0.56, 1.66), '60°', '#e11d48', 0, 0);
+          drawAngleArc3D(ctx, camera, A, 15, 75, 0.28, '#e11d48', 0.018);
+        }
+      }
+      if (showNotes) {
+        const m2Hint = m2State.step === 1
+          ? (prog <= 0.5 ? '壓出水平中線作為對稱參考' : '壓出垂直中線（提供邊長 1 的底股）')
+          : m2State.step === 2
+          ? (prog < 0.85 ? '將左上角摺向垂直中線 P（構造 60°）' : '平分剩餘 30° ⇒ 壓出 θ = 15° 摺痕！')
+          : m2State.step === 3
+          ? (prog < 0.85 ? '將右下角摺向水平中線 Q' : '兩條 15° 摺痕夾出 60° 內角！')
+          : (prog < 0.5 ? '兩側 15° 紙翼向後收進背面…' : '收齊右上角，完成最大內接正 △ABC！');
+        drawStageHint3D(ctx, size, m2Hint, '#4f46e5');
+      }
+      ctx.restore();
+    }
+
+    /* ==================== 5. 分頁 3：方法一 vs 方法二 比較探索器 ==================== */
+    function renderCmp1() {
+      const canvas = document.getElementById('canvasCmp1');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const size = Math.max(200, Math.floor(rect.width - 12));
+      if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+
+      const pad = size * 0.14;
+      const sq = size - pad * 2;
+      const toPx = (x, y) => ({ x: pad + (x / 2) * sq, y: size - pad - (y / 2) * sq });
+
+      const p00 = toPx(0, 0), p20 = toPx(2, 0), p22 = toPx(2, 2), p02 = toPx(0, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(p02.x, p02.y, sq, sq);
+
+      // 垂直中線
+      const p10 = toPx(1, 0), p12 = toPx(1, 2);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.moveTo(p10.x, p10.y);
+      ctx.lineTo(p12.x, p12.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // 正 △PAB
+      const pP = toPx(1, Math.sqrt(3));
+      ctx.beginPath();
+      ctx.moveTo(p00.x, p00.y);
+      ctx.lineTo(p20.x, p20.y);
+      ctx.lineTo(pP.x, pP.y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(184, 118, 50, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = '#b87632';
+      ctx.lineWidth = 2.3;
+      ctx.stroke();
+
+      ctx.font = 'bold 12px -apple-system, sans-serif';
+      ctx.fillStyle = '#243040';
+      ctx.fillText('A', p00.x - 14, p00.y + 12);
+      ctx.fillText('B', p20.x + 5, p20.y + 12);
+      ctx.fillStyle = '#b87632';
+      ctx.fillText('P', pP.x + 6, pP.y + 4);
+      ctx.fillText('邊長 = 2', (p00.x + p20.x) / 2 - 22, p00.y + 15);
+      ctx.restore();
+    }
+
+    const cmpState = { playing: false, raf: null, theta: 0, phase: 'up' };
+
+    function stopCmpPlay() {
+      cmpState.playing = false;
+      if (cmpState.raf) cancelAnimationFrame(cmpState.raf);
+      const btn = document.getElementById('cmp-play-btn');
+      if (btn) btn.textContent = '▶ 自動播放';
+    }
+
+    function startCmpPlay(fromZero = true) {
+      stopCmpPlay();
+      cmpState.playing = true;
+      if (fromZero) {
+        cmpState.theta = 0;
+        cmpState.phase = 'up';
+      }
+      const btn = document.getElementById('cmp-play-btn');
+      if (btn) btn.textContent = '⏸ 暫停';
+
+      const slider = document.getElementById('cmp-theta-slider');
+      const tick = () => {
+        if (!cmpState.playing) return;
+        if (cmpState.phase === 'up') {
+          cmpState.theta += 0.06;
+          if (cmpState.theta >= 18) {
+            cmpState.theta = 18;
+            cmpState.phase = 'settle';
+          }
+        } else {
+          cmpState.theta -= 0.05;
+          if (cmpState.theta <= 15) {
+            cmpState.theta = 15;
+            if (slider) slider.value = '15';
+            updateCmpExplorer(15);
+            stopCmpPlay();
+            return;
+          }
+        }
+        const rounded = Math.round(cmpState.theta * 10) / 10;
+        if (slider) slider.value = rounded;
+        updateCmpExplorer(rounded);
+        cmpState.raf = requestAnimationFrame(tick);
+      };
+      cmpState.raf = requestAnimationFrame(tick);
+    }
+
+    function toggleCmpPlay() {
+      if (cmpState.playing) stopCmpPlay();
+      else startCmpPlay(true);
+    }
+
+    function onCmpSliderInput(val) {
+      stopCmpPlay();
+      cmpState.theta = parseFloat(val);
+      updateCmpExplorer(val);
+    }
+
+    function updateCmpExplorer(val) {
+      const theta = parseFloat(val);
+      const rad = theta * Math.PI / 180;
+      const alpha = 30 - theta;
+      const alphaRad = alpha * Math.PI / 180;
+      const cosT = Math.cos(rad);
+      const sideX = 2 / cosT;
+      const area = Math.sqrt(3) / (cosT * cosT);
+      const ratio = (area / 4) * 100;
+
+      const badge = document.getElementById('cmp-theta-badge');
+      if (theta === 15) {
+        badge.textContent = '15.0°（★ 最大極值）';
+        badge.style.color = '#059669';
+      } else if (theta > 15) {
+        badge.textContent = `${theta.toFixed(1)}°（⚠ α=${alpha.toFixed(1)}°<15° 超出上邊界）`;
+        badge.style.color = '#e11d48';
+      } else {
+        badge.textContent = `${theta.toFixed(1)}°（α = ${alpha.toFixed(1)}°）`;
+        badge.style.color = '#4f46e5';
+      }
+
+      document.getElementById('cmp-side-val').textContent = sideX.toFixed(3);
+      document.getElementById('cmp-area-val').textContent = area.toFixed(3);
+      document.getElementById('cmp-ratio-val').textContent = `${ratio.toFixed(2)}%`;
+
+      // 繪製右側動態畫布
+      const canvas = document.getElementById('canvasCmp2');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const size = Math.max(200, Math.floor(rect.width - 12));
+      if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+
+      const pad = size * 0.14;
+      const sq = size - pad * 2;
+      const toPx = (x, y) => ({ x: pad + (x / 2) * sq, y: size - pad - (y / 2) * sq });
+
+      const p00 = toPx(0, 0), p02 = toPx(0, 2);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(p02.x, p02.y, sq, sq);
+
+      // 頂點 B(2, 2*tan(theta))，頂點 C 由 A(0,0) 逆時針旋轉 60° 得到：
+      // C_x = x * sin(alpha), C_y = x * cos(alpha)
+      const Bx = 2;
+      const By = 2 * Math.tan(rad);
+      const Cx = sideX * Math.sin(alphaRad);
+      const Cy = sideX * Math.cos(alphaRad);
+
+      const pA = toPx(0, 0);
+      const pB = toPx(Bx, By);
+      const pC = toPx(Cx, Cy);
+
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.lineTo(pC.x, pC.y);
+      ctx.closePath();
+
+      if (theta > 15) {
+        ctx.fillStyle = 'rgba(225, 29, 72, 0.16)';
+        ctx.strokeStyle = '#e11d48';
+      } else if (theta === 15) {
+        ctx.fillStyle = 'rgba(5, 150, 105, 0.18)';
+        ctx.strokeStyle = '#059669';
+      } else {
+        ctx.fillStyle = 'rgba(79, 70, 229, 0.15)';
+        ctx.strokeStyle = '#4f46e5';
+      }
+      ctx.lineWidth = 2.3;
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = 'bold 12px -apple-system, sans-serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText('A', pA.x - 14, pA.y + 12);
+      ctx.fillText('B', pB.x + 5, pB.y + 4);
+      ctx.fillText('C', pC.x - 4, pC.y - 6);
+      ctx.fillStyle = '#e11d48';
+      ctx.fillText(`θ=${theta}°`, pA.x + 36, pA.y - 4);
+      ctx.fillText(`α=${alpha}°`, pA.x + 3, pA.y - 38);
+      ctx.restore();
+    }
+
+    /* ==================== 6. 分頁 4：學習單批改、Web Audio 音效與慶祝彩帶 ==================== */
+    function playTone(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+        if (type === 'win') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);       // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+          osc.frequency.setValueAtTime(1046.5, now + 0.3); // C6
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now);
+          osc.stop(now + 0.55);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#4f46e5', '#e11d48', '#059669', '#d97706', '#0284c7'];
+      const particles = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 7 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        vy: 3 + Math.random() * 4,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vRot: -6 + Math.random() * 12,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 115) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    let lastFocusedBlank = null;
+
+    function normalizeWsAnswer(raw) {
+      if (!raw) return '';
+      // 全形轉半形並移除空白與常見單位符號
+      let s = raw.replace(/[\uff01-\uff5e]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
+      s = s.trim().replace(/\s+/g, '').replace(/[°度%]/g, '').toLowerCase();
+      if (s === 'sqrt(3)' || s === 'sqrt3' || s === '根號3') return '√3';
+      return s;
+    }
+
+    function insertSqrtSymbol() {
+      let target = lastFocusedBlank;
+      if (!target) {
+        const blanks = Array.from(document.querySelectorAll('#worksheet-root input.blank'));
+        target = blanks.find((b) => (b.getAttribute('data-ans') || '').includes('√') && !b.value.trim()) || blanks[0];
+      }
+      if (!target) return;
+      const start = target.selectionStart ?? target.value.length;
+      const end = target.selectionEnd ?? target.value.length;
+      target.value = target.value.slice(0, start) + '√' + target.value.slice(end);
+      target.focus();
+      target.setSelectionRange(start + 1, start + 1);
+      saveWorksheetProgress();
+    }
+
+    function gradeWorksheet() {
+      const blanks = document.querySelectorAll('#worksheet-root input.blank');
+      let correct = 0;
+      blanks.forEach((inp) => {
+        const val = normalizeWsAnswer(inp.value);
+        const ans = normalizeWsAnswer(inp.getAttribute('data-ans'));
+        const alt = normalizeWsAnswer(inp.getAttribute('data-alt'));
+        inp.classList.remove('correct', 'wrong');
+        if (val === ans || (alt && val === alt)) {
+          correct++;
+          inp.classList.add('correct');
+        } else {
+          inp.classList.add('wrong');
+        }
+      });
+
+      const banner = document.getElementById('grade-banner');
+      banner.style.display = 'block';
+      if (correct === blanks.length) {
+        banner.style.background = '#ecfdf5';
+        banner.style.color = '#065f46';
+        banner.style.border = '1.5px solid #6ee7b7';
+        banner.textContent = `🎉 恭喜全對！全部 ${blanks.length} 格完全正確，你已徹底精通正方形摺正三角形與最大正六邊形的原理！`;
+        playTone('win');
+        launchConfetti();
+      } else {
+        banner.style.background = '#fff1f2';
+        banner.style.color = '#9f1239';
+        banner.style.border = '1.5px solid #fda4af';
+        banner.textContent = `📝 目前答對 ${correct} / ${blanks.length} 格（紅底空格請再思考看看，或點擊「💡 小提示」與「顯示/隱藏解答」對照）。`;
+        playTone('check');
+      }
+    }
+
+    function toggleAnswerKey() {
+      document.getElementById('worksheet-root').classList.toggle('show-ans');
+    }
+
+    function toggleQuizMode() {
+      const root = document.getElementById('worksheet-root');
+      const btn = document.getElementById('ws-quiz-btn');
+      const isQuiz = root.classList.toggle('quiz-mode');
+      btn.classList.toggle('active-toggle', isQuiz);
+      btn.textContent = isQuiz ? '📝 測驗模式（已隱藏圖示提示）' : '📝 測驗模式';
+    }
+
+    function toggleHint(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('open');
+    }
+
+    function saveWorksheetProgress() {
+      try {
+        const blanks = Array.from(document.querySelectorAll('#worksheet-root input.blank')).map((b) => b.value);
+        const data = {
+          cls: document.getElementById('ws-meta-class')?.value || '',
+          seat: document.getElementById('ws-meta-seat')?.value || '',
+          name: document.getElementById('ws-meta-name')?.value || '',
+          blanks
+        };
+        localStorage.setItem('origami_ws_v1', JSON.stringify(data));
+      } catch (e) {}
+      updateWsProgress();
+    }
+
+    function updateWsProgress() {
+      const blanks = Array.from(document.querySelectorAll('#worksheet-root input.blank'));
+      const filled = blanks.filter((b) => b.value.trim().length > 0).length;
+      const pill = document.getElementById('ws-progress-pill');
+      if (!pill) return;
+      pill.textContent = filled === blanks.length
+        ? `填答進度：${filled} / ${blanks.length} 格（已完成）`
+        : `填答進度：${filled} / ${blanks.length} 格`;
+      pill.classList.toggle('complete', filled === blanks.length && blanks.length > 0);
+    }
+
+    function loadWorksheetProgress() {
+      try {
+        const raw = localStorage.getItem('origami_ws_v1');
+        if (raw) {
+          const data = JSON.parse(raw);
+          if (document.getElementById('ws-meta-class')) document.getElementById('ws-meta-class').value = data.cls || '';
+          if (document.getElementById('ws-meta-seat')) document.getElementById('ws-meta-seat').value = data.seat || '';
+          if (document.getElementById('ws-meta-name')) document.getElementById('ws-meta-name').value = data.name || '';
+          const blanks = document.querySelectorAll('#worksheet-root input.blank');
+          if (Array.isArray(data.blanks)) {
+            blanks.forEach((inp, i) => {
+              if (typeof data.blanks[i] === 'string') inp.value = data.blanks[i];
+            });
+          }
+        }
+      } catch (e) {}
+      updateWsProgress();
+    }
+
+    function resetWorksheet() {
+      const blanks = document.querySelectorAll('#worksheet-root input.blank');
+      blanks.forEach((inp) => {
+        inp.value = '';
+        inp.classList.remove('correct', 'wrong');
+      });
+      document.getElementById('worksheet-root').classList.remove('show-ans');
+      document.getElementById('grade-banner').style.display = 'none';
+      saveWorksheetProgress();
+    }
+
+    /* ==================== 6.5 探究三：互動手繪摺痕畫板 ==================== */
+    const sketchPads = {
+      A: { mode: 'dash', tool: 'line', drawing: false, start: null, snapshot: null, history: [] },
+      B: { mode: 'dash', tool: 'line', drawing: false, start: null, snapshot: null, history: [] }
+    };
+
+    function saveSketchState(key) {
+      try {
+        const canvas = document.getElementById(`sketchCanvas${key}`);
+        if (canvas) localStorage.setItem(`origami_ws_sketch_${key}`, canvas.toDataURL('image/png'));
+      } catch (e) {}
+    }
+
+    function pushSketchHistory(key) {
+      const canvas = document.getElementById(`sketchCanvas${key}`);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const snap = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const hist = sketchPads[key].history;
+      hist.push(snap);
+      if (hist.length > 20) hist.shift();
+    }
+
+    function drawSketchBase(key) {
+      const canvas = document.getElementById(`sketchCanvas${key}`);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(22, 22, 152, 152);
+      ctx.font = 'bold 13px -apple-system, sans-serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText('A', 8, 182);
+      if (key === 'A') ctx.fillText('B', 178, 182);
+    }
+
+    function setSketchMode(key, mode, btn) {
+      sketchPads[key].mode = mode;
+      const parent = btn.parentElement;
+      parent.querySelectorAll('.sketch-tool-btn[data-mode]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleSketchTool(key, btn) {
+      const pad = sketchPads[key];
+      pad.tool = pad.tool === 'line' ? 'free' : 'line';
+      if (pad.tool === 'line') {
+        btn.classList.add('active');
+        btn.textContent = '📏 直線';
+      } else {
+        btn.classList.remove('active');
+        btn.textContent = '✏️ 手繪';
+      }
+    }
+
+    function undoSketch(key) {
+      const hist = sketchPads[key].history;
+      if (!hist.length) return;
+      const canvas = document.getElementById(`sketchCanvas${key}`);
+      if (!canvas) return;
+      const prev = hist.pop();
+      canvas.getContext('2d').putImageData(prev, 0, 0);
+      saveSketchState(key);
+    }
+
+    function clearSketch(key) {
+      pushSketchHistory(key);
+      drawSketchBase(key);
+      saveSketchState(key);
+    }
+
+    function drawSketchAnswer(key) {
+      pushSketchHistory(key);
+      drawSketchBase(key);
+      const canvas = document.getElementById(`sketchCanvas${key}`);
+      const ctx = canvas.getContext('2d');
+      const x0 = 22, y0 = 22, s = 152;
+      ctx.save();
+      if (key === 'A') {
+        const cx = x0 + s / 2, py = y0 + s - (s * Math.sqrt(3)) / 2;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, y0);
+        ctx.lineTo(cx, y0 + s);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0 + s);
+        ctx.lineTo(x0 + s, y0 + s);
+        ctx.lineTo(cx, py);
+        ctx.closePath();
+        ctx.stroke();
+      } else {
+        const tan15 = Math.tan((15 * Math.PI) / 180);
+        const bx = x0 + s, by = y0 + s * (1 - tan15);
+        const cx = x0 + s * tan15, cy = y0;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x0 + s / 2, y0);
+        ctx.lineTo(x0 + s / 2, y0 + s);
+        ctx.moveTo(x0, y0 + s / 2);
+        ctx.lineTo(x0 + s, y0 + s / 2);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0 + s);
+        ctx.lineTo(bx, by);
+        ctx.lineTo(cx, cy);
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.restore();
+      saveSketchState(key);
+    }
+
+    function applySketchStrokeStyle(ctx, mode) {
+      if (mode === 'dash') {
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.8;
+      } else {
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 2.4;
+      }
+    }
+
+    function initSketchPads() {
+      ['A', 'B'].forEach((key) => {
+        drawSketchBase(key);
+        const canvas = document.getElementById(`sketchCanvas${key}`);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        try {
+          const saved = localStorage.getItem(`origami_ws_sketch_${key}`);
+          if (saved) {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0);
+            img.src = saved;
+          }
+        } catch (e) {}
+
+        const getPos = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          return {
+            x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+            y: ((e.clientY - rect.top) / rect.height) * canvas.height
+          };
+        };
+        canvas.addEventListener('pointerdown', (e) => {
+          const pad = sketchPads[key];
+          pad.drawing = true;
+          canvas.setPointerCapture(e.pointerId);
+          pushSketchHistory(key);
+          const p = getPos(e);
+          pad.start = p;
+          pad.snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          if (pad.tool === 'free') {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            applySketchStrokeStyle(ctx, pad.mode);
+          }
+        });
+        canvas.addEventListener('pointermove', (e) => {
+          const pad = sketchPads[key];
+          if (!pad.drawing) return;
+          const p = getPos(e);
+          if (pad.tool === 'line') {
+            ctx.putImageData(pad.snapshot, 0, 0);
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(pad.start.x, pad.start.y);
+            ctx.lineTo(p.x, p.y);
+            applySketchStrokeStyle(ctx, pad.mode);
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+          }
+        });
+        const stopDraw = () => {
+          if (!sketchPads[key].drawing) return;
+          sketchPads[key].drawing = false;
+          sketchPads[key].snapshot = null;
+          saveSketchState(key);
+        };
+        canvas.addEventListener('pointerup', stopDraw);
+        canvas.addEventListener('pointercancel', stopDraw);
+      });
+    }
+
+    /* ==================== 4B. 延伸課程：最大正六邊形模擬器 ==================== */
+    const m3Themes = SHARED_WASHI_THEMES;
+
+    const m3StepsData = {
+      1: {
+        badge: '步驟 1 / 4：先將正方形分成四個小正方形',
+        title: '步驟 1：先將正方形分成四個小正方形',
+        pureDesc: '把正方形色紙左右、上下各對摺一次再展開，壓出十字折痕，把色紙平分成四格小正方形並找出中心點 O。',
+        desc: '設大正方形邊長為 2，先左右、上下各對摺一次並展開，壓出十字中線，找出中心點 O，同時將大正方形分成 4 個邊長為 1 的 1/4 小正方形。',
+        math: '💡 先備知識連結：邊長 1 的 1/4 小正方形內接最大正△邊長為 1 / cos(15°) = √6 - √2 ≈ 1.035，剛好等於邊長 2 大正方形內接最大正六邊形的邊長！'
+      },
+      2: {
+        badge: '步驟 2 / 4：將正方形沿對角線對摺成 △',
+        title: '步驟 2：將正方形沿對角線對摺成等腰直角 △',
+        pureDesc: '把正方形沿對角線對摺，讓左下角與右上角完全重疊，折成一個大三角形。',
+        desc: '沿著左上到右下的對角線對摺，使左下角疊合到右上角。此時中心 O 位在斜邊中點，而直角處剛好包含一個完整的 1/4 小正方形（虛線格）。',
+        math: '💡 對稱對齊：對角線（45°）將成為正六邊形的對稱軸，並直接把兩側 60° 扇區摺到同一側，為接下來「複製 6 個正△」做好準備！'
+      },
+      3: {
+        badge: '步驟 3 / 4：再從 1/4 的正方形中摺最大正 △',
+        title: '步驟 3：在 1/4 小正方形中摺出最大正 △（先備知識）',
+        pureDesc: '以斜邊中點 O 為頂點，照前面「最大正△」的摺法把左右兩側紙翼往內折進來，讓三層剛好重疊成一個正三角形！',
+        desc: '以斜邊中點 O 為頂點，套用「方法二（15° 最大正△）」的先備知識，將左右兩側多餘紙翼沿著與中線夾 15° 的兩條摺線向內摺疊，壓出頂角 60° 的最大正△！',
+        math: '💡 角度巧合：對角線為 135° / -45°，兩條摺線分別在 75° 與 15°，左右兩翼剛好各是 60°（135°-75°=60°、15°-(-45°)=60°），摺進來後完全重疊在正△上！'
+      },
+      4: {
+        badge: '步驟 4 / 4：利用此最大正 △ 再去摺其餘 5 個正 △',
+        title: '步驟 4：壓出外邊界並攤開，完成最大正六邊形',
+        pureDesc: '沿著剛才正三角形的底邊把多出來的角往內摺出邊界並壓實，最後把整張紙完全攤開——神奇的最大正六邊形就出現了！',
+        desc: '先沿著正△的底邊將右上多餘角向內折出外邊界（圖 7），再將全部紙張攤開（圖 8）。因前面對摺疊合了 6 層，攤開後即同時完成 6 個全等正△組成的最大正六邊形！',
+        math: '★ 完工規格：正六邊形邊長 R = 1 / cos(15°) = √6 - √2 ≈ 1.035（約為大正方形邊長的 51.76%），面積佔大正方形約 69.62%！'
+      }
+    };
+
+    const m3State = { step: 1, progress: 1, playing: false, raf: null, color: 'green', autoChain: false, chainTimer: null };
+
+    function setM3Color(val) {
+      if (!m3Themes[val]) return;
+      m3State.color = val;
+      document.getElementById('m3-swatch').style.background = m3Themes[val].front;
+      const backSw = document.getElementById('m3-back-swatch');
+      if (backSw) backSw.style.background = m3Themes[val].back;
+      renderM3();
+    }
+
+    function updateM3UI() {
+      const info = m3StepsData[m3State.step];
+      document.getElementById('m3-step-badge').textContent = info.badge;
+      document.getElementById('m3-title').textContent = info.title;
+      document.getElementById('m3-desc').textContent = teachMode === 'pure' ? info.pureDesc : info.desc;
+      document.getElementById('m3-math').textContent = info.math;
+      for (let i = 1; i <= 4; i++) {
+        const b = document.getElementById(`m3-btn-${i}`);
+        b.className = i === m3State.step ? 'step-card-btn active-emerald' : 'step-card-btn';
+      }
+    }
+
+    function selectM3Step(step, autoPlay = true, autoChain = false) {
+      stopM3Play();
+      m3State.step = step;
+      m3State.autoChain = autoChain;
+      m3State.progress = autoPlay ? 0 : 1;
+      document.getElementById('m3-color').value = m3State.color;
+      updateM3UI();
+
+      if (autoPlay) {
+        m3State.sfxFlags = {};
+        document.getElementById('m3-slider').value = 0;
+        document.getElementById('m3-pct').textContent = '0%';
+        startM3Play();
+      } else {
+        document.getElementById('m3-slider').value = 100;
+        document.getElementById('m3-pct').textContent = '100%';
+        renderM3();
+      }
+    }
+
+    function prevM3Step() { selectM3Step(m3State.step > 1 ? m3State.step - 1 : 4, true); }
+    function nextM3Step() { selectM3Step(m3State.step < 4 ? m3State.step + 1 : 1, true); }
+
+    function onM3Slider(val) {
+      stopM3Play();
+      m3State.progress = Number(val) / 100;
+      document.getElementById('m3-pct').textContent = `${val}%`;
+      renderM3();
+    }
+
+    function startM3Play() {
+      m3State.playing = true;
+      if (!m3State.sfxFlags) m3State.sfxFlags = {};
+      document.getElementById('m3-play-btn').textContent = '⏸ 暫停動畫';
+      if (m3State.progress >= 0.99) {
+        m3State.progress = 0;
+        m3State.sfxFlags = {};
+      }
+      if (m3State.progress < 0.05 && !m3State.sfxFlags.start) {
+        m3State.sfxFlags.start = true;
+        playOrigamiSfx('fold');
+      }
+
+      const tick = () => {
+        if (!m3State.playing) return;
+        const prev = m3State.progress;
+        const speed = m3State.step === 4 ? 0.0030 : 0.0038;
+        m3State.progress += speed;
+        if (prev < 0.5 && m3State.progress >= 0.5 && !m3State.sfxFlags.mid) {
+          m3State.sfxFlags.mid = true;
+          playOrigamiSfx('crease');
+        }
+        if (m3State.progress >= 1) {
+          m3State.progress = 1;
+          document.getElementById('m3-slider').value = 100;
+          document.getElementById('m3-pct').textContent = '100%';
+          renderM3();
+          playOrigamiSfx(m3State.step === 4 ? 'done' : 'step');
+          const shouldChain = m3State.autoChain && m3State.step < 4;
+          const nextStep = m3State.step + 1;
+          stopM3Play();
+          if (shouldChain) {
+            m3State.chainTimer = setTimeout(() => selectM3Step(nextStep, true, true), 1100);
+          }
+          return;
+        }
+        const pct = Math.round(m3State.progress * 100);
+        document.getElementById('m3-slider').value = pct;
+        document.getElementById('m3-pct').textContent = `${pct}%`;
+        renderM3();
+        m3State.raf = requestAnimationFrame(tick);
+      };
+      m3State.raf = requestAnimationFrame(tick);
+    }
+
+    function stopM3Play() {
+      m3State.playing = false;
+      m3State.autoChain = false;
+      if (m3State.chainTimer) {
+        clearTimeout(m3State.chainTimer);
+        m3State.chainTimer = null;
+      }
+      if (m3State.raf) cancelAnimationFrame(m3State.raf);
+      const btn = document.getElementById('m3-play-btn');
+      if (btn) btn.textContent = '▶ 重播動畫';
+    }
+
+    function toggleM3Play() {
+      if (m3State.playing) {
+        stopM3Play();
+      } else if (m3State.progress >= 0.99) {
+        selectM3Step(1, true, true);
+      } else {
+        startM3Play();
+      }
+    }
+
+    function drawAngleArc3D(ctx, camera, center, deg1, deg2, radius, color = '#e11d48', zOffset = 0.015) {
+      const steps = 16;
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const ang = ((deg1 + (deg2 - deg1) * (i / steps)) * Math.PI) / 180;
+        const pt = p3(center.x + radius * Math.cos(ang), center.y + radius * Math.sin(ang), (center.z || 0) + zOffset);
+        const s = camera.project(pt);
+        if (i === 0) ctx.moveTo(s.x, s.y);
+        else ctx.lineTo(s.x, s.y);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderM3() {
+      const canvas = document.getElementById('canvasM3');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const size = Math.max(240, Math.floor(rect.width - 14));
+      if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+
+      const camera = createCamera3D(m3Cam, size);
+      drawTableGrid3D(ctx, camera);
+      const scene = createScene3D(camera);
+
+      const theme = m3Themes[m3State.color];
+      const showNotes = document.getElementById('m3-show-notes').checked;
+      const tan15 = Math.tan(15 * Math.PI / 180);
+      const R = 1 / Math.cos(15 * Math.PI / 180);
+
+      const BL = p3(0, 0, 0);
+      const BR = p3(2, 0, 0);
+      const TR = p3(2, 2, 0);
+      const TL = p3(0, 2, 0);
+      const BM = p3(1, 0, 0);
+      const TM = p3(1, 2, 0);
+      const LM = p3(0, 1, 0);
+      const RM = p3(2, 1, 0);
+      const O  = p3(1, 1, 0);
+
+      const V_top   = p3(1 + tan15, 2, 0);
+      const V_right = p3(2, 1 + tan15, 0);
+
+      const H1 = V_right;
+      const H2 = V_top;
+      const H3 = p3(1 - R / Math.SQRT2, 1 + R / Math.SQRT2, 0);
+      const H4 = p3(0, 1 - tan15, 0);
+      const H5 = p3(1 - tan15, 0, 0);
+      const H6 = p3(1 + R / Math.SQRT2, 1 - R / Math.SQRT2, 0);
+
+      const ease = (t) => {
+        const x = Math.max(0, Math.min(1, t));
+        return 0.5 - 0.5 * Math.cos(Math.PI * x);
+      };
+      const prog = m3State.progress;
+
+      if (m3State.step === 1) {
+        if (prog <= 0.5) {
+          const foldAmt = Math.sin(ease(prog * 2) * Math.PI) * 0.85;
+          scene.addPoly([BL, BM, TM, TL], theme.front, theme.back, theme.border, 1.8, 0, false);
+          if (foldAmt > 0.002) {
+            const BRf = fold3D(BR, BM, TM, foldAmt, 'front');
+            const TRf = fold3D(TR, BM, TM, foldAmt, 'front');
+            scene.addPoly([BM, BRf, TRf, TM], theme.front, theme.back, theme.border, 1.6, 4, true);
+          } else {
+            scene.addPoly([BM, BR, TR, TM], theme.front, theme.back, theme.border, 1.8, 0, false);
+          }
+          if (prog > 0.85) {
+            // fallback
+          }
+        } else {
+          const foldAmt = Math.sin(ease((prog - 0.5) * 2) * Math.PI) * 0.85;
+          scene.addPoly([BL, BR, RM, LM], theme.front, theme.back, theme.border, 1.8, 0, false);
+          if (foldAmt > 0.002) {
+            const TRf = fold3D(TR, LM, RM, foldAmt, 'front');
+            const TLf = fold3D(TL, LM, RM, foldAmt, 'front');
+            scene.addPoly([LM, RM, TRf, TLf], theme.front, theme.back, theme.border, 1.6, 4, true);
+          } else {
+            scene.addPoly([LM, RM, TR, TL], theme.front, theme.back, theme.border, 1.8, 0, false);
+            if (prog > 0.85 && showNotes) {
+              scene.addPoly([O, RM, TR, TM], 'rgba(5, 150, 105, 0.14)', 'rgba(5, 150, 105, 0.14)', '#059669', 1.6, 2, false);
+            }
+          }
+        }
+        scene.flush(ctx);
+        if (showNotes) {
+          const vPeak = prog <= 0.5 && Math.sin(ease(prog * 2) * Math.PI) > 0.72;
+          const hPeak = prog > 0.5 && Math.sin(ease((prog - 0.5) * 2) * Math.PI) > 0.72;
+          if (prog <= 0.5) {
+            drawDashed3D(ctx, camera, BM, TM, vPeak ? '#059669' : '#475569', [5, 4], vPeak ? 2.4 : 1.6);
+          } else {
+            drawDashed3D(ctx, camera, BM, O, '#475569', [5, 4], 1.6);
+          }
+          if (prog > 0.48) drawDashed3D(ctx, camera, LM, RM, hPeak ? '#059669' : '#475569', [5, 4], hPeak ? 2.4 : 1.6);
+          drawLabel3D(ctx, camera, O, 'O', '#059669', 6, -6);
+          drawLabel3D(ctx, camera, p3(1.5, 1.5), '1/4', '#059669', -10, 4);
+        }
+      } else if (m3State.step === 2) {
+        const eProg = ease(prog);
+        scene.addPoly([TL, BR, TR], theme.front, theme.back, theme.border, 1.8, 0, false);
+        if (showNotes) {
+          scene.addPoly([O, RM, TR, TM], 'rgba(5, 150, 105, 0.10)', 'rgba(5, 150, 105, 0.10)', null, 0, 1, false);
+        }
+        const BLf = fold3D(BL, TL, BR, eProg, 'front');
+        const BMf = fold3D(BM, TL, BR, eProg, 'front');
+        const LMf = fold3D(LM, TL, BR, eProg, 'front');
+        scene.addPoly([TL, BLf, BR], theme.front, theme.back, theme.border, 1.6, 4, eProg > 0.02 && eProg < 0.98);
+        scene.flush(ctx);
+        if (showNotes) {
+          drawDashed3D(ctx, camera, TL, BR, '#475569', [5, 4], 1.6);
+          drawDashed3D(ctx, camera, O, TM, '#059669', [4, 4], 1.5, 0.012);
+          drawDashed3D(ctx, camera, O, RM, '#059669', [4, 4], 1.5, 0.012);
+          if (eProg < 0.96) {
+            drawDashed3D(ctx, camera, O, BMf, '#64748b', [4, 4], 1.3, 0.008);
+            drawDashed3D(ctx, camera, O, LMf, '#64748b', [4, 4], 1.3, 0.008);
+          }
+          drawLabel3D(ctx, camera, O, 'O', '#059669', -14, 12);
+          drawLabel3D(ctx, camera, p3(1.52, 1.52), '1/4 正方形', '#059669', -24, 4);
+        }
+      } else if (m3State.step === 3) {
+        const pLeft = ease((prog - 0.14) / 0.43);
+        const pRight = ease((prog - 0.57) / 0.43);
+        scene.addPoly([O, V_right, TR, V_top], theme.front, theme.back, theme.border, 1.8, 0, false);
+        if (showNotes && prog > 0.88) {
+          scene.addPoly([O, V_right, V_top], 'rgba(5, 150, 105, 0.14)', 'rgba(5, 150, 105, 0.14)', '#059669', 2.0, 2, false);
+        }
+        const liftPts = (pts, dz) => dz > 0 ? pts.map((q) => p3(q.x, q.y, q.z + dz)) : pts;
+        const TLf = fold3D(TL, O, V_top, pLeft, 'front');
+        const BRf = fold3D(BR, O, V_right, pRight, 'front');
+        scene.addPoly(liftPts([TLf, O, V_top], pLeft > 0.96 ? 0.004 : 0), theme.front, theme.back, theme.border, 1.6, 4, pLeft > 0.02 && pLeft < 0.98);
+        scene.addPoly(liftPts([O, BRf, V_right], pRight > 0.96 ? 0.008 : 0), theme.front, theme.back, theme.border, 1.6, 6, pRight > 0.02 && pRight < 0.98);
+        scene.flush(ctx);
+        if (showNotes) {
+          drawDashed3D(ctx, camera, O, TM, '#475569', [4, 4], 1.3, 0.012);
+          drawDashed3D(ctx, camera, O, RM, '#475569', [4, 4], 1.3, 0.012);
+          drawDashed3D(ctx, camera, O, V_top, '#e11d48', [5, 3], 2.0, 0.016);
+          drawDashed3D(ctx, camera, O, V_right, '#e11d48', [5, 3], 2.0, 0.016);
+          drawAngleArc3D(ctx, camera, O, 15, 75, 0.28, '#059669', 0.016);
+          drawAngleArc3D(ctx, camera, O, 0, 15, 0.42, '#e11d48', 0.016);
+          drawAngleArc3D(ctx, camera, O, 75, 90, 0.42, '#e11d48', 0.016);
+          if (prog > 0.85) {
+            drawDashed3D(ctx, camera, V_top, V_right, '#059669', [5, 3], 2.2, 0.018);
+          }
+          drawLabel3D(ctx, camera, O, 'O (60°)', '#059669', -18, 16);
+          drawLabel3D(ctx, camera, p3(1.13, 1.65), '15°', '#e11d48', -6, 0);
+          drawLabel3D(ctx, camera, p3(1.62, 1.13), '15°', '#e11d48', 0, 4);
+        }
+      } else {
+        if (prog <= 0.28) {
+          const pA = ease(prog / 0.28);
+          const TLf = fold3D(TL, O, V_top, 1, 'front');
+          const BRf = fold3D(BR, O, V_right, 1, 'front');
+          const TRf = fold3D(TR, V_top, V_right, pA, 'front');
+          scene.addPoly([TLf, O, V_top], theme.front, theme.back, theme.border, 1.4, -2, false);
+          scene.addPoly([O, BRf, V_right], theme.front, theme.back, theme.border, 1.4, -1, false);
+          scene.addPoly([O, V_right, V_top], theme.front, theme.back, '#059669', 2.2, 2, false);
+          scene.addPoly([V_top, TRf, V_right], theme.front, theme.back, theme.border, 1.6, 5, pA > 0.02 && pA < 0.98);
+          scene.flush(ctx);
+          if (showNotes) {
+            drawDashed3D(ctx, camera, V_top, V_right, '#059669', [5, 3], 2.1, 0.016);
+            drawLabel3D(ctx, camera, O, 'O', '#059669', -14, 14);
+          }
+        } else if (prog <= 0.46) {
+          const u0 = 1 - ease((prog - 0.28) / 0.18);
+          const TLf = fold3D(TL, O, V_top, 1, 'front');
+          const BRf = fold3D(BR, O, V_right, 1, 'front');
+          const TRf = fold3D(TR, V_top, V_right, u0, 'front');
+          scene.addPoly([TLf, O, V_top], theme.front, theme.back, theme.border, 1.4, -2, false);
+          scene.addPoly([O, BRf, V_right], theme.front, theme.back, theme.border, 1.4, -1, false);
+          scene.addPoly([O, V_right, V_top], theme.front, theme.back, '#059669', 2.0, 2, false);
+          scene.addPoly([V_top, TRf, V_right], theme.front, theme.back, theme.border, 1.6, 5, u0 > 0.02 && u0 < 0.98);
+          scene.flush(ctx);
+          if (showNotes) {
+            drawDashed3D(ctx, camera, V_top, V_right, '#059669', [5, 3], 2.0, 0.016);
+          }
+        } else if (prog <= 0.72) {
+          const uR = 1 - ease((prog - 0.46) / 0.18);
+          const uL = 1 - ease((prog - 0.54) / 0.18);
+          const TLf = fold3D(TL, O, V_top, uL, 'front');
+          const BRf = fold3D(BR, O, V_right, uR, 'front');
+          scene.addPoly([O, V_right, TR, V_top], theme.front, theme.back, theme.border, 1.8, 0, false);
+          scene.addPoly([TLf, O, V_top], theme.front, theme.back, theme.border, 1.6, 4, uL > 0.02 && uL < 0.98);
+          scene.addPoly([O, BRf, V_right], theme.front, theme.back, theme.border, 1.6, 6, uR > 0.02 && uR < 0.98);
+          scene.flush(ctx);
+          if (showNotes) {
+            drawDashed3D(ctx, camera, O, H1, '#475569', [4, 3], 1.4, 0.012);
+            drawDashed3D(ctx, camera, O, H2, '#475569', [4, 3], 1.4, 0.012);
+            drawDashed3D(ctx, camera, H1, H2, '#059669', [5, 3], 2.0, 0.014);
+          }
+        } else {
+          const u2 = 1 - ease((prog - 0.72) / 0.28);
+          const reveal = 1 - u2;
+          scene.addPoly([TL, BR, TR], theme.front, theme.back, theme.border, 1.8, 0, false);
+          const BLf = fold3D(BL, TL, BR, u2, 'front');
+          const H4f = fold3D(H4, TL, BR, u2, 'front');
+          const H5f = fold3D(H5, TL, BR, u2, 'front');
+          if (u2 > 0.01) {
+            scene.addPoly([TL, BLf, BR], theme.front, theme.back, theme.border, 1.6, 4, true);
+          } else {
+            scene.addPoly([TL, BL, BR], theme.front, theme.back, theme.border, 1.8, 0, false);
+          }
+          scene.flush(ctx);
+          if (showNotes) {
+            drawDashed3D(ctx, camera, BM, TM, '#94a3b8', [4, 4], 1.1, 0.008);
+            drawDashed3D(ctx, camera, LM, RM, '#94a3b8', [4, 4], 1.1, 0.008);
+            // 上半部正六邊形邊與放射摺痕
+            [H1, H2, H3, H6].forEach((pt) => drawDashed3D(ctx, camera, O, pt, '#475569', [4, 3], 1.4, 0.012));
+            drawDashed3D(ctx, camera, H6, H1, '#059669', [], 2.4, 0.015);
+            drawDashed3D(ctx, camera, H1, H2, '#059669', [], 2.4, 0.015);
+            drawDashed3D(ctx, camera, H2, H3, '#059669', [], 2.4, 0.015);
+            // 隨左下半片同步展開的另外三邊與放射摺痕
+            drawDashed3D(ctx, camera, O, H4f, '#475569', [4, 3], 1.4, 0.012);
+            drawDashed3D(ctx, camera, O, H5f, '#475569', [4, 3], 1.4, 0.012);
+            drawDashed3D(ctx, camera, H3, H4f, '#059669', [], 2.4, 0.015);
+            drawDashed3D(ctx, camera, H4f, H5f, '#059669', [], 2.4, 0.015);
+            drawDashed3D(ctx, camera, H5f, H6, '#059669', [], 2.4, 0.015);
+            if (reveal > 0.85) {
+              drawAngleArc3D(ctx, camera, O, 15, 75, 0.25, '#059669', 0.016);
+              drawLabel3D(ctx, camera, O, 'O', '#059669', 6, -6);
+              drawLabel3D(ctx, camera, p3(1.48, 1.45), '正六邊形', '#059669', -22, 6);
+            }
+          }
+        }
+      }
+      if (showNotes) {
+        const m3Hint = m3State.step === 1
+          ? (prog <= 0.5 ? '垂直對摺找出中線…' : '水平對摺，畫出 4 個 1/4 小正方形')
+          : m3State.step === 2
+          ? '沿對角線對摺成等腰直角 △（O 在斜邊中點）'
+          : m3State.step === 3
+          ? (prog < 0.15 ? '鎖定 1/4 小正方形與 15° 基準角' : prog < 0.57 ? '先摺入左上翼（60° 重疊）' : '再摺入右下翼，完成 1/4 最大正△！')
+          : (prog <= 0.28 ? '沿正△底邊折入外邊界…' : prog <= 0.72 ? '依序展開兩翼，保留 60° 摺痕' : '沿對角線攤平，浮現最大正六邊形！');
+        drawStageHint3D(ctx, size, m3Hint, '#059669');
+      }
+      ctx.restore();
+    }
+
+    /* ==================== 7. 視窗縮放與頁面初始化 ==================== */
+    window.addEventListener('resize', () => {
+      renderM1();
+      renderM2();
+      renderM3();
+      renderCmp1();
+      updateCmpExplorer(document.getElementById('cmp-theta-slider').value);
+    });
+
+    function bindOrbit3D(canvasId, cam, renderFn) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      let dragging = false;
+      let lastX = 0, lastY = 0;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        cam.yaw += dx * 0.01;
+        cam.pitch = Math.max(-1.1, Math.min(1.4, cam.pitch + dy * 0.01));
+        renderFn();
+      });
+      const stopDrag = () => { dragging = false; };
+      canvas.addEventListener('pointerup', stopDrag);
+      canvas.addEventListener('pointercancel', stopDrag);
+    }
+
+    function setTeachMode(mode) {
+      teachMode = mode === 'pure' ? 'pure' : 'theory';
+      const isPure = teachMode === 'pure';
+      document.body.classList.toggle('pure-fold-mode', isPure);
+      const btn = document.getElementById('teach-mode-btn');
+      if (btn) {
+        btn.textContent = isPure ? '✋ 模式：純摺法（不劇透）' : '💡 模式：完整原理';
+        btn.className = isPure ? 'teach-mode-btn pure-on' : 'teach-mode-btn theory-on';
+      }
+      ['m1-show-notes', 'm2-show-notes', 'm3-show-notes'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = !isPure;
+      });
+      updateM1UI(); renderM1();
+      updateM2UI(); renderM2();
+      updateM3UI(); renderM3();
+    }
+
+    function toggleTeachMode() {
+      setTeachMode(teachMode === 'pure' ? 'theory' : 'pure');
+    }
+
+    window.onload = function () {
+      setM1Color('orange');
+      setM2Color('amber');
+      setM3Color('green');
+      selectM1Step(1, true, true);
+      updateM2UI();
+      renderM2();
+      updateM3UI();
+      renderM3();
+      bindOrbit3D('canvasM1', m1Cam, renderM1);
+      bindOrbit3D('canvasM2', m2Cam, renderM2);
+      bindOrbit3D('canvasM3', m3Cam, renderM3);
+      renderCmp1();
+      updateCmpExplorer(15);
+      initSketchPads();
+      loadWorksheetProgress();
+      const allBlanks = Array.from(document.querySelectorAll('#worksheet-root input.blank'));
+      document.querySelectorAll('#worksheet-root input').forEach((inp) => {
+        if (inp.classList.contains('blank')) {
+          inp.addEventListener('focus', () => { lastFocusedBlank = inp; });
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const idx = allBlanks.indexOf(inp);
+              if (idx >= 0 && idx < allBlanks.length - 1) {
+                allBlanks[idx + 1].focus();
+              } else {
+                gradeWorksheet();
+              }
+            }
+          });
+        }
+        inp.addEventListener('input', () => {
+          inp.classList.remove('correct', 'wrong');
+          saveWorksheetProgress();
+        });
+      });
+    };
+  </script>
+</body>
+</html>

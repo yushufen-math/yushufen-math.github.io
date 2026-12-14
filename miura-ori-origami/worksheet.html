@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國高中數學探究學習單——UNIT 12：太空太陽能板的秘密（三浦摺疊）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; background: #e2e8f0; color: #0f172a; line-height: 1.44; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid #cbd5e1; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
+    .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tlabel { font-size: 12px; font-weight: 700; color: #475569; }
+    .tbtn { padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; }
+    .tbtn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .tbtn.print-btn { background: #0d9488; color: #fff; border-color: #0d9488; }
+    select.tselect { padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 13px; font-weight: 700; font-family: inherit; }
+
+    .pages-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 12px 40px; overflow-x: auto; }
+    .sheet { width: 210mm; height: 297mm; background: #fff; padding: 11mm 13mm 10mm; box-shadow: 0 10px 30px rgba(15,23,42,0.16); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; flex-shrink: 0; }
+    .sheet.hidden-page { display: none; }
+    .sheet-header { border-bottom: 2px solid #0f172a; padding-bottom: 4.5px; margin-bottom: 6.5px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .sheet-title { font-size: 15pt; font-weight: 900; }
+    .sheet-sub { font-size: 8.4pt; color: #475569; margin-top: 1.5px; }
+    .student-meta { display: flex; gap: 9px; font-size: 9pt; font-weight: 700; white-space: nowrap; }
+    .meta-line { display: inline-block; border-bottom: 1px solid #334155; min-width: 36px; text-align: center; }
+    .meta-line.name { min-width: 56px; }
+
+    .intro-banner { background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; border-radius: 6px; padding: 5.5px 9px; font-size: 8.6pt; margin-bottom: 7px; line-height: 1.46; }
+    .section { margin-bottom: 6.5px; }
+    .sec-title { font-size: 10.2pt; font-weight: 800; background: #f1f5f9; border-left: 4px solid #0284c7; padding: 2.5px 8px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+    .sec-title.rose { border-left-color: #e11d48; }
+    .sec-title.teal { border-left-color: #0d9488; }
+    .sec-tag { font-size: 8pt; font-weight: 600; color: #475569; }
+    .proof-grid { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 9px; align-items: start; }
+    .step-card { border: 1px solid #cbd5e1; border-radius: 7px; padding: 6.5px 9px; background: #fafafa; }
+    .step-list { list-style: none; font-size: 8.45pt; display: flex; flex-direction: column; gap: 3.8px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 5px; line-height: 1.42; }
+    .chk-box { display: inline-block; width: 10.5px; height: 10.5px; border: 1.3px solid #334155; border-radius: 2px; margin-top: 2.5px; flex-shrink: 0; }
+    .step-pill { display: inline-block; padding: 0 4.5px; border-radius: 4px; font-weight: 800; font-size: 7.7pt; background: #e0f2fe; color: #0369a1; margin-right: 2px; }
+    .diagram-box { border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 6px 4px; background: #fafafa; text-align: center; }
+
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 8.2pt; margin: 4px 0 5px; }
+    table.data-tbl th, table.data-tbl td { border: 1px solid #475569; padding: 3px 4px; text-align: center; }
+    table.data-tbl th { background: #f1f5f9; font-weight: 800; }
+    table.data-tbl td { height: 21px; }
+
+    .blank { display: inline-block; border-bottom: 1.1px solid #334155; min-width: 36px; text-align: center; padding: 0 3px; font-weight: 800; color: transparent; }
+    .blank.xs { min-width: 24px; } .blank.sm { min-width: 38px; } .blank.md { min-width: 58px; } .blank.lg { min-width: 84px; }
+    .ans-cell { color: transparent; font-weight: 800; }
+    .answer-line { border-bottom: 1px dashed #64748b; min-height: 18px; margin-top: 2px; padding: 1px 4px; font-size: 8.3pt; font-weight: 700; color: transparent; }
+    body.show-answers .blank, body.show-answers .ans-cell, body.show-answers .answer-line { color: #dc2626 !important; }
+    body.show-answers .blank { border-bottom-color: #dc2626; }
+    .q-list { font-size: 8.55pt; display: flex; flex-direction: column; gap: 4.5px; }
+    .q-item { line-height: 1.48; }
+    .q-num { font-weight: 900; color: #0369a1; margin-right: 3px; }
+
+    .tpl-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 6px; }
+    .tpl-note { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 9px; font-size: 8.35pt; color: #334155; line-height: 1.45; }
+    .tips-grid { width: 100%; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; align-items: center; }
+    .tips-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; font-size: 8.1pt; color: #334155; line-height: 1.44; }
+    .ruler-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; text-align: center; background: #fff; }
+    .ruler-caption { font-size: 7.4pt; font-weight: 700; color: #475569; margin-bottom: 1px; }
+    .sheet-footer { border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.8pt; color: #64748b; font-weight: 600; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; } .toolbar { display: none !important; } .pages-wrap { padding: 0; gap: 0; }
+      .sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="toolbar">
+    <div class="tgroup">
+      <span class="tlabel">版本切換：</span>
+      <button id="btnStudent" class="tbtn active">📝 學生空白版</button>
+      <button id="btnTeacher" class="tbtn">🔴 教師紅字解答版</button>
+    </div>
+    <div class="tgroup">
+      <span class="tlabel">列印範圍：</span>
+      <select id="selScope" class="tselect">
+        <option value="all">全部 4 頁（學習單 + 4×4 三浦摺疊圖 + 平坦摺疊檢測卡）</option>
+        <option value="ws">僅印第 1–2 頁（A4 雙面學習單）</option>
+        <option value="tpl">僅印第 3–4 頁（實作底圖 A＋B）</option>
+        <option value="p3">僅印第 3 頁（底圖 A：4×4 紅山藍谷三浦摺疊圖）</option>
+        <option value="p4">僅印第 4 頁（底圖 B：川崎與前川定理檢測卡）</option>
+      </select>
+    </div>
+    <div class="tgroup">
+      <button id="btnPrint" class="tbtn print-btn">🖨️ 列印 / 存成 PDF</button>
+      <a class="tbtn" href="./simulator.html">🛰️ 3D 模擬器</a>
+      <a class="tbtn" href="./index.html">🏠 首頁</a>
+      <a class="tbtn" href="../index.html">📚 總目錄</a>
+    </div>
+  </div>
+
+  <div class="paper-tools" role="group" aria-label="學習單預覽比例"><button aria-pressed="true">整頁預覽</button><button aria-pressed="false">原尺寸</button></div><div class="pages-wrap">
+    <!-- PAGE 1 -->
+    <article id="page1" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 12｜太空太陽能板的秘密——三浦摺疊（Miura-ori）</div>
+            <div class="sheet-sub">國高中數學探究與實作｜剛體單自由度・負蒲松比・川崎定理與前川定理</div>
+          </div>
+          <div class="student-meta">
+            <span>班級：<span class="meta-line"></span></span>
+            <span>座號：<span class="meta-line"></span></span>
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <div class="intro-banner">
+          <strong>🛰️ 航太工程任務：</strong>1995 年日本 SFU 衛星首次把東京大學三浦公亮教授發明的「三浦摺疊」太陽能板送上太空！它由無數全等的 <strong>75° / 105° 平行四邊形</strong>拼成，只需拉動<strong>一個對角</strong>，整片巨大陣列就能像機械手一樣同步展開，完全不需要彎曲剛硬的太陽能矽晶片！
+        </div>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>任務一｜動手摺出 4×4 三浦太陽能陣列</span>
+            <span class="sec-tag">使用第 3 頁「4×4 三浦摺疊底圖」操作 ☑</span>
+          </div>
+          <div class="proof-grid">
+            <div class="step-card">
+              <ul class="step-list">
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 1</span>沿第 3 頁外圍黑框剪下 4×4 摺疊片（原投影寬度 14.4 cm、高度 14.6 cm）。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 2</span>先摺出 3 條<strong>橫向鋸齒摺線</strong>：由上往下依序為<strong>紅山線（凸起）→ 藍谷線（凹下）→ 紅山線（凸起）</strong>。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 3</span>再把 3 條<strong>直向摺線</strong>依顏色「分段摺出山谷」（每段跨過橫線就會山谷互換！），可用直尺背輕壓讓摺痕更銳利。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 4</span>將紙片輕推收合成超薄小方塊，接著左手捏住左下角、右手捏住右上角，體驗<strong>一拉秒開、一推秒收</strong>的單自由度魔法！</span></li>
+              </ul>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 180 124" width="100%" height="120">
+                <rect x="4" y="4" width="172" height="116" rx="6" fill="#fff" stroke="#cbd5e1" />
+                <!-- Interior vertex diagram: 75/105/105/75 -->
+                <circle cx="90" cy="64" r="3.2" fill="#0f172a" />
+                <!-- Up ray (V, blue) -->
+                <line x1="90" y1="64" x2="90" y2="16" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5,3" />
+                <!-- Down ray (M, red) -->
+                <line x1="90" y1="64" x2="90" y2="112" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="2.5,2.5" />
+                <!-- Left-up 75 deg from up (M, red) -->
+                <line x1="90" y1="64" x2="26" y2="47" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="2.5,2.5" />
+                <!-- Right-up 75 deg from up (M, red) -->
+                <line x1="90" y1="64" x2="154" y2="47" stroke="#e11d48" stroke-width="2.2" stroke-dasharray="2.5,2.5" />
+                <text x="95" y="25" font-size="8.2" font-weight="800" fill="#0284c7">谷線 V (1)</text>
+                <text x="95" y="109" font-size="8.2" font-weight="800" fill="#be123c">山線 M (3)</text>
+                <text x="108" y="45" font-size="8.5" font-weight="800" fill="#0f172a">θ₁ = 75°</text>
+                <text x="106" y="84" font-size="8.5" font-weight="800" fill="#0f172a">θ₂ = 105°</text>
+                <text x="41" y="84" font-size="8.5" font-weight="800" fill="#0f172a">θ₃ = 105°</text>
+                <text x="44" y="45" font-size="8.5" font-weight="800" fill="#0f172a">θ₄ = 75°</text>
+                <text x="90" y="117" font-size="7.4" font-weight="700" fill="#475569" text-anchor="middle">標準三浦內部頂點（3 山 1 谷）</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title rose">
+            <span>任務二｜實測「面積壓縮比」與神奇的「負蒲松比」</span>
+            <span class="sec-tag">直尺實測＋搭配 3D 模擬器 Lab 1</span>
+          </div>
+          <p style="font-size:8.4pt;margin-bottom:4px;">請用直尺量測你的 4×4 三浦摺疊成品在「完全攤平」與「完全壓扁收合」兩種狀態下的外接寬度、高度與投影面積：</p>
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:24%;">狀態</th>
+                <th style="width:18%;">橫向寬度 W (cm)</th>
+                <th style="width:18%;">縱向高度 H (cm)</th>
+                <th style="width:20%;">外接面積 W×H (cm²)</th>
+                <th style="width:20%;">佔原面積比例</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>100% 完全攤平</strong></td>
+                <td class="ans-cell">14.4 cm</td>
+                <td class="ans-cell">14.6 cm</td>
+                <td class="ans-cell">210.2 cm²</td>
+                <td class="ans-cell">100%</td>
+              </tr>
+              <tr>
+                <td><strong>半展開（模擬器 s=50%）</strong></td>
+                <td class="ans-cell">7.2 cm</td>
+                <td class="ans-cell">5.4 cm（有效週期）</td>
+                <td class="ans-cell">約 38.9 cm²</td>
+                <td class="ans-cell">約 18.5%</td>
+              </tr>
+              <tr>
+                <td><strong>完全壓平收合（單格大小）</strong></td>
+                <td class="ans-cell">約 3.6 cm</td>
+                <td class="ans-cell">約 3.7 cm</td>
+                <td class="ans-cell">約 13.3 cm²</td>
+                <td class="ans-cell">約 6.3%（縮小 16 倍！）</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="q-list" style="margin-top:4px;">
+            <div class="q-item"><span class="q-num">Q1.</span>一般橡皮筋往左右拉長時，上下寬度會變 <span class="blank xs">窄</span>（稱為正蒲松比 ν &gt; 0）；但三浦摺疊往左右拉開時，上下高度反而同步變 <span class="blank xs">寬</span>（稱為<strong>負蒲松比 ν &lt; 0</strong>，拉脹效應 Auxetic）！</div>
+            <div class="q-item"><span class="q-num">Q2.</span>為什麼太空衛星寧願用 <strong>75° 平行四邊形</strong>的三浦摺疊，而不用 <strong>90° 正方形</strong>的格子來摺疊太陽能板？
+              <div class="answer-line">90° 方格的橫線與直線互相獨立，必須先展開橫向、再展開縱向（需要 2 組獨立馬達，且容易卡住）；75° 斜向鋸齒讓橫縱雙向耦合，只要 1 組馬達推拉單一自由度就能同時雙向展開！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 12 太空太陽能板的秘密（三浦摺疊）</span>
+        <span>第 1 頁／共 4 頁（探究實作頁）</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 2 -->
+    <article id="page2" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 12｜平坦摺疊兩大定理的數學證明（川崎定理 &amp; 前川定理）</div>
+            <div class="sheet-sub">交錯角和 180° 推導・山谷線差值 2 證明・工程與醫學微創應用</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>證明一｜川崎定理（Kawasaki's Theorem）：為什麼交錯角之和必為 180°？</span>
+            <span class="sec-tag">配合第 4 頁檢測卡與 Lab 2</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">1.</span>想像一隻螞蟻繞著內部頂點 O 走一小圈圓周（共 360°）。紙張被 2n 條摺痕分成 2n 個扇形角 θ₁, θ₂, …, θ₂ₙ。當紙張完全壓扁在平面上時，螞蟻每跨過一條摺痕（不管是山線還是谷線），前進的方向都會<strong>瞬間反向（翻轉 180°）</strong>！</div>
+            <div class="q-item"><span class="q-num">2.</span>因此，如果把奇數號扇形視為「順時針前進（＋）」，偶數號扇形就是「逆時針折返（－）」。要讓螞蟻走完一整圈後<strong>恰好回到原出發點</strong>而不把紙扯破，總角位移必須等於 0°：
+              <div style="margin:3px 0 3px 16px;font-weight:700;">θ₁ − θ₂ + θ₃ − θ₄ + … − θ₂ₙ ＝ <span class="blank sm">0°</span>，也就是 (θ₁ + θ₃ + …) ＝ (θ₂ + θ₄ + …)。</div>
+            </div>
+            <div class="q-item"><span class="q-num">3.</span>又因為所有扇形角總和為一圓周 <strong>360°</strong>，所以奇數角和與偶數角和必各佔一半，皆等於 <span class="blank sm">180°</span>！</div>
+            <div class="q-item"><span class="q-num">4.</span>驗算三浦摺疊頂點（四個角依序 75°, 105°, 105°, 75°）：θ₁ + θ₃ ＝ 75° + 105° ＝ <span class="blank sm">180°</span>，θ₂ + θ₄ ＝ 105° + 75° ＝ <span class="blank sm">180°</span>，完美符合川崎定理！</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title rose">
+            <span>證明二｜前川定理（Maekawa's Theorem）：為什麼永遠滿足 |M − V| = 2？</span>
+            <span class="sec-tag">多邊形內角和妙證</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">1.</span>將完全壓平的摺紙從側面切開（切斷繞著頂點 O 的那一小圈），這圈紙的橫截面會形成一個有 <strong>M + V</strong> 個頂點的封閉多邊形：每個<strong>山線（M）</strong>處紙張內折夾角接近 <strong>0°</strong>，每個<strong>谷線（V）</strong>處紙張反折露出接近 <strong>360°</strong> 的優角！</div>
+            <div class="q-item"><span class="q-num">2.</span>設總頂點數 n = M + V，則這個 n 邊形的內角總和（用 0° 與 360° 近似）可寫成：0° × M + 360° × V ＝ (n − 2) × 180° ＝ (M + V − 2) × 180°。</div>
+            <div class="q-item"><span class="q-num">3.</span>將等號兩邊同除以 180°，得到 <strong>2V ＝ M + V − 2</strong>，移項化簡即得：<span class="blank md">M − V = 2</span>（若將紙翻面，山谷互換，則 V − M = 2，故合寫為 <strong>|M − V| = 2</strong>！）。</div>
+            <div class="q-item"><span class="q-num">4.</span><strong>推論：</strong>若某內部頂點恰有 4 條摺痕，那麼 (M, V) 只可能是 <span class="blank md">(3, 1) 或 (1, 3)</span>，絕對不可能是 (2, 2) 或 (4, 0)！</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title teal">
+            <span>探究實測｜第 4 頁「4 頂點平坦摺疊檢測卡」實驗紀錄</span>
+            <span class="sec-tag">剪下第 4 頁四張小卡動手驗證</span>
+          </div>
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:18%;">檢測卡片</th>
+                <th style="width:24%;">4 個扇形角 (θ₁,θ₂,θ₃,θ₄)</th>
+                <th style="width:18%;">θ₁+θ₃ / θ₂+θ₄</th>
+                <th style="width:16%;">山谷數 (M, V)</th>
+                <th style="width:24%;">實測能否壓平？</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>卡 A（三浦）</strong></td>
+                <td>75°, 105°, 105°, 75°</td>
+                <td class="ans-cell">180° / 180°</td>
+                <td class="ans-cell">(3, 1)</td>
+                <td class="ans-cell">✅ 輕鬆完全壓平</td>
+              </tr>
+              <tr>
+                <td><strong>卡 B（偏斜合法）</strong></td>
+                <td>60°, 120°, 120°, 60°</td>
+                <td class="ans-cell">180° / 180°</td>
+                <td class="ans-cell">(3, 1)</td>
+                <td class="ans-cell">✅ 可完全壓平</td>
+              </tr>
+              <tr>
+                <td><strong>卡 C（川崎違規）</strong></td>
+                <td>65°, 95°, 95°, 105°</td>
+                <td class="ans-cell">160° / 200°</td>
+                <td class="ans-cell">(3, 1)</td>
+                <td class="ans-cell">❌ 頂點翹起無法壓平</td>
+              </tr>
+              <tr>
+                <td><strong>卡 D（前川違規）</strong></td>
+                <td>90°, 90°, 90°, 90°</td>
+                <td class="ans-cell">180° / 180°</td>
+                <td class="ans-cell">(2, 2)</td>
+                <td class="ans-cell">❌ 互相抵觸無法壓平</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="q-item" style="font-size:8.4pt;margin-top:3px;"><span class="q-num">💭 跨域思考：</span>除了太空太陽能板，三浦摺疊的「高壓縮比＋負蒲松比」也廣泛用於<strong>心臟血管支架（Stent）</strong>與大型防災帳篷。請舉例說明為什麼微創心臟支架需要這種結構：
+            <div class="answer-line">（範例）支架必須先壓縮成極細管徑送入狹窄血管，到達阻塞處後再單一步驟均勻撐開成堅固圓筒，三浦摺疊正好兼顧極小體積與高支撐強度！</div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 12 太空太陽能板的秘密（三浦摺疊）</span>
+        <span>第 2 頁／共 4 頁（數學證明頁）</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 3: 100% Real-Scale 4x4 Miura-ori Mountain & Valley Crease Pattern -->
+    <article id="page3" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實作底圖 A｜100% 原尺寸 4×4 三浦摺疊（紅山藍谷摺線圖）</div>
+            <div class="sheet-sub">精準 75° / 105° 剛體平行四邊形陣列｜寬 144 mm × 高 145.6 mm・紅點線＝山線 (M)・藍虛線＝谷線 (V)</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+        <div class="tpl-note">
+          <strong>摺疊秘訣：</strong>① 沿外圍<strong>黑色實線</strong>（鋸齒外框）精準剪下 → ② 先把 3 條<strong>橫向鋸齒線</strong>（紅山、藍谷、紅山）完整折出銳利折痕 → ③ 再依顏色逐段折出 3 條<strong>直向摺線</strong>（紅＝往前凸的山線，藍＝往後凹的谷線）→ ④ 四角輕推，整片 16 格瞬間收合成 3.6×3.7 cm 的超薄小塊！
+        </div>
+      </div>
+
+      <div class="tpl-wrap">
+        <!-- Exact 4x4 Miura-ori: dx=36, dy=34, zig=9.646 (75 deg exact!)
+             x(i) = 15 + i*36 (i=0..4 -> 15, 51, 87, 123, 159)
+             y(i,j) = 14 + j*34 + (i%2)*9.646 (j=0..4 -> even: 14, 48, 82, 116, 150; odd: 23.65, 57.65, 91.65, 125.65, 159.65) -->
+        <svg viewBox="0 0 174 174" width="174mm" height="174mm" xmlns="http://www.w3.org/2000/svg">
+          <!-- Light blue tint on outer boundary -->
+          <polygon points="15,14 51,23.65 87,14 123,23.65 159,14 159,150 123,159.65 87,150 51,159.65 15,150"
+            fill="#f0f9ff" stroke="#0f172a" stroke-width="0.75" />
+
+          <!-- Subtle checkerboard shading on alternate parallelograms -->
+          <polygon points="15,14 51,23.65 51,57.65 15,48" fill="#e0f2fe" fill-opacity="0.55" />
+          <polygon points="87,14 123,23.65 123,57.65 87,48" fill="#e0f2fe" fill-opacity="0.55" />
+          <polygon points="51,57.65 87,48 87,82 51,91.65" fill="#e0f2fe" fill-opacity="0.55" />
+          <polygon points="123,57.65 159,48 159,82 123,91.65" fill="#e0f2fe" fill-opacity="0.55" />
+          <polygon points="15,82 51,91.65 51,125.65 15,116" fill="#e0f2fe" fill-opacity="0.55" />
+          <polygon points="87,82 123,91.65 123,125.65 87,116" fill="#e0f2fe" fill-opacity="0.55" />
+          <polygon points="51,125.65 87,116 87,150 51,159.65" fill="#e0f2fe" fill-opacity="0.55" />
+          <polygon points="123,125.65 159,116 159,150 123,159.65" fill="#e0f2fe" fill-opacity="0.55" />
+
+          <!-- Horizontal Zigzag Creases: j=1 (Red M), j=2 (Blue V), j=3 (Red M) -->
+          <!-- j=1: (15,48)-(51,57.65)-(87,48)-(123,57.65)-(159,48) -> RED MOUNTAIN -->
+          <polyline points="15,48 51,57.65 87,48 123,57.65 159,48" fill="none" stroke="#e11d48" stroke-width="0.95" stroke-dasharray="1.8,1.4" />
+          <!-- j=2: (15,82)-(51,91.65)-(87,82)-(123,91.65)-(159,82) -> BLUE VALLEY -->
+          <polyline points="15,82 51,91.65 87,82 123,91.65 159,82" fill="none" stroke="#0284c7" stroke-width="0.95" stroke-dasharray="4.2,1.8" />
+          <!-- j=3: (15,116)-(51,125.65)-(87,116)-(123,125.65)-(159,116) -> RED MOUNTAIN -->
+          <polyline points="15,116 51,125.65 87,116 123,125.65 159,116" fill="none" stroke="#e11d48" stroke-width="0.95" stroke-dasharray="1.8,1.4" />
+
+          <!-- Vertical Ribs i=1 (x=51): j=0 V, j=1 M, j=2 V, j=3 M -->
+          <line x1="51" y1="23.65" x2="51" y2="57.65" stroke="#0284c7" stroke-width="0.95" stroke-dasharray="4.2,1.8" />
+          <line x1="51" y1="57.65" x2="51" y2="91.65" stroke="#e11d48" stroke-width="0.95" stroke-dasharray="1.8,1.4" />
+          <line x1="51" y1="91.65" x2="51" y2="125.65" stroke="#0284c7" stroke-width="0.95" stroke-dasharray="4.2,1.8" />
+          <line x1="51" y1="125.65" x2="51" y2="159.65" stroke="#e11d48" stroke-width="0.95" stroke-dasharray="1.8,1.4" />
+
+          <!-- Vertical Ribs i=2 (x=87): j=0 M, j=1 V, j=2 M, j=3 V -->
+          <line x1="87" y1="14" x2="87" y2="48" stroke="#e11d48" stroke-width="0.95" stroke-dasharray="1.8,1.4" />
+          <line x1="87" y1="48" x2="87" y2="82" stroke="#0284c7" stroke-width="0.95" stroke-dasharray="4.2,1.8" />
+          <line x1="87" y1="82" x2="87" y2="116" stroke="#e11d48" stroke-width="0.95" stroke-dasharray="1.8,1.4" />
+          <line x1="87" y1="116" x2="87" y2="150" stroke="#0284c7" stroke-width="0.95" stroke-dasharray="4.2,1.8" />
+
+          <!-- Vertical Ribs i=3 (x=123): j=0 V, j=1 M, j=2 V, j=3 M -->
+          <line x1="123" y1="23.65" x2="123" y2="57.65" stroke="#0284c7" stroke-width="0.95" stroke-dasharray="4.2,1.8" />
+          <line x1="123" y1="57.65" x2="123" y2="91.65" stroke="#e11d48" stroke-width="0.95" stroke-dasharray="1.8,1.4" />
+          <line x1="123" y1="91.65" x2="123" y2="125.65" stroke="#0284c7" stroke-width="0.95" stroke-dasharray="4.2,1.8" />
+          <line x1="123" y1="125.65" x2="123" y2="159.65" stroke="#e11d48" stroke-width="0.95" stroke-dasharray="1.8,1.4" />
+
+          <!-- Re-stroke crisp outer cutting frame -->
+          <polygon points="15,14 51,23.65 87,14 123,23.65 159,14 159,150 123,159.65 87,150 51,159.65 15,150"
+            fill="none" stroke="#0f172a" stroke-width="0.8" />
+
+          <!-- Angle & Pull Corner Annotations -->
+          <text x="53.5" y="52.5" font-size="3.1" font-weight="800" fill="#0f172a">75°</text>
+          <text x="53.5" y="65" font-size="3.1" font-weight="800" fill="#0f172a">105°</text>
+          <text x="19" y="146" font-size="3.1" font-weight="900" fill="#047857">↙ 捏此角</text>
+          <text x="156" y="21" font-size="3.1" font-weight="900" fill="#047857" text-anchor="end">拉此角 ↗</text>
+
+          <!-- Legend at bottom -->
+          <line x1="18" y1="168" x2="34" y2="168" stroke="#e11d48" stroke-width="1.0" stroke-dasharray="1.8,1.4" />
+          <text x="36" y="169.2" font-size="3.1" font-weight="800" fill="#be123c">紅點線＝山線 M（往正面凸折）</text>
+          <line x1="94" y1="168" x2="110" y2="168" stroke="#0284c7" stroke-width="1.0" stroke-dasharray="4.2,1.8" />
+          <text x="112" y="169.2" font-size="3.1" font-weight="800" fill="#0369a1">藍虛線＝谷線 V（往背面凹折）</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="tips-grid" style="margin-bottom:5px;">
+          <div class="tips-box">
+            <strong>🛰️ 壓線小技巧：</strong>印在 <strong>100～120 gsm</strong> 稍厚紙張上效果最像真實太陽能板！摺完後請檢查中央每一個十字交點：是不是正好都是 <strong>3 條同色＋1 條異色</strong>（前川定理）？
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印 100% 校準尺（實長 5.0 cm）</div>
+            <svg viewBox="0 0 56 11" width="56mm" height="11mm">
+              <line x1="3" y1="6.5" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" />
+              <line x1="3" y1="3" x2="3" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="3" y="10" font-size="2.6" text-anchor="middle">0</text>
+              <line x1="13" y1="4" x2="13" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="13" y="10" font-size="2.6" text-anchor="middle">1</text>
+              <line x1="23" y1="4" x2="23" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="23" y="10" font-size="2.6" text-anchor="middle">2</text>
+              <line x1="33" y1="4" x2="33" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="33" y="10" font-size="2.6" text-anchor="middle">3</text>
+              <line x1="43" y1="4" x2="43" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="43" y="10" font-size="2.6" text-anchor="middle">4</text>
+              <line x1="53" y1="3" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="53" y="10" font-size="2.6" text-anchor="middle">5cm</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="sheet-footer">
+          <span>摺紙裡的數學世界｜UNIT 12 實作底圖 A（4×4 三浦摺疊摺線圖）</span>
+          <span>第 3 頁／共 4 頁（100% 原尺寸列印）</span>
+        </footer>
+      </div>
+    </article>
+
+    <!-- PAGE 4: Kawasaki & Maekawa Flat-Foldability 4 Test Cards -->
+    <article id="page4" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實作底圖 B｜平坦摺疊定理檢測卡（合法 vs. 違規實測）</div>
+            <div class="sheet-sub">4 張 78 × 78 mm 實驗圓盤｜親手試摺並把實驗結果記錄在第 2 頁表格中</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+        <div class="tpl-note">
+          <strong>實驗方法：</strong>沿黑色實線剪下 4 張實驗方卡（卡 A、B、C、D），嚴格依照卡上標示的<strong>紅點線＝山線 (M)</strong>、<strong>藍虛線＝谷線 (V)</strong> 試著把中心頂點完全壓平！體會為什麼少滿足川崎或前川其中任何一條定理，紙張都會死活壓不平！
+        </div>
+      </div>
+
+      <div class="tpl-wrap">
+        <svg viewBox="0 0 174 174" width="174mm" height="174mm" xmlns="http://www.w3.org/2000/svg">
+          <!-- Card A: Top-Left (4..83, 4..83), center (43.5, 43.5), R=34 -->
+          <!-- Angles: 75, 105, 105, 75; Rays at -90 (V), -15 (M), 90 (M), 195 (M) -->
+          <rect x="5" y="5" width="78" height="78" rx="3" fill="#fff" stroke="#0f172a" stroke-width="0.6" />
+          <text x="9" y="12" font-size="3.4" font-weight="900" fill="#0f172a">卡 A｜標準三浦 (75°/105°, 3M1V)</text>
+          <circle cx="44" cy="46" r="31" fill="#f0f9ff" stroke="#94a3b8" stroke-width="0.4" />
+          <!-- -90 deg (0,-31) V -->
+          <line x1="44" y1="46" x2="44" y2="15" stroke="#0284c7" stroke-width="1.0" stroke-dasharray="4,1.6" />
+          <!-- -15 deg (+29.94, -8.02) M -->
+          <line x1="44" y1="46" x2="73.94" y2="37.98" stroke="#e11d48" stroke-width="1.0" stroke-dasharray="1.8,1.3" />
+          <!-- 90 deg (0,+31) M -->
+          <line x1="44" y1="46" x2="44" y2="77" stroke="#e11d48" stroke-width="1.0" stroke-dasharray="1.8,1.3" />
+          <!-- 195 deg (-29.94, -8.02) M -->
+          <line x1="44" y1="46" x2="14.06" y2="37.98" stroke="#e11d48" stroke-width="1.0" stroke-dasharray="1.8,1.3" />
+          <circle cx="44" cy="46" r="1.3" fill="#0f172a" />
+          <text x="53" y="34" font-size="3.1" font-weight="800" fill="#0f172a">75°</text>
+          <text x="53" y="61" font-size="3.1" font-weight="800" fill="#0f172a">105°</text>
+          <text x="27" y="61" font-size="3.1" font-weight="800" fill="#0f172a">105°</text>
+          <text x="29" y="34" font-size="3.1" font-weight="800" fill="#0f172a">75°</text>
+          <text x="46" y="21" font-size="2.8" font-weight="800" fill="#0284c7">V</text>
+          <text x="46" y="75" font-size="2.8" font-weight="800" fill="#be123c">M</text>
+
+          <!-- Card B: Top-Right (91..169, 5..83), center (130, 46), R=31 -->
+          <!-- Angles: 60, 120, 120, 60; Rays at -90 (V), -30 (M), 90 (M), 210 (M) -->
+          <rect x="91" y="5" width="78" height="78" rx="3" fill="#fff" stroke="#0f172a" stroke-width="0.6" />
+          <text x="95" y="12" font-size="3.4" font-weight="900" fill="#0f172a">卡 B｜偏斜合法 (60°/120°, 3M1V)</text>
+          <circle cx="130" cy="46" r="31" fill="#ecfdf5" stroke="#94a3b8" stroke-width="0.4" />
+          <line x1="130" y1="46" x2="130" y2="15" stroke="#0284c7" stroke-width="1.0" stroke-dasharray="4,1.6" />
+          <line x1="130" y1="46" x2="156.85" y2="30.5" stroke="#e11d48" stroke-width="1.0" stroke-dasharray="1.8,1.3" />
+          <line x1="130" y1="46" x2="130" y2="77" stroke="#e11d48" stroke-width="1.0" stroke-dasharray="1.8,1.3" />
+          <line x1="130" y1="46" x2="103.15" y2="30.5" stroke="#e11d48" stroke-width="1.0" stroke-dasharray="1.8,1.3" />
+          <circle cx="130" cy="46" r="1.3" fill="#0f172a" />
+          <text x="137" y="31" font-size="3.1" font-weight="800" fill="#0f172a">60°</text>
+          <text x="139" y="61" font-size="3.1" font-weight="800" fill="#0f172a">120°</text>
+          <text x="112" y="61" font-size="3.1" font-weight="800" fill="#0f172a">120°</text>
+          <text x="115" y="31" font-size="3.1" font-weight="800" fill="#0f172a">60°</text>
+          <text x="132" y="21" font-size="2.8" font-weight="800" fill="#0284c7">V</text>
+          <text x="132" y="75" font-size="2.8" font-weight="800" fill="#be123c">M</text>
+
+          <!-- Card C: Bottom-Left (5..83, 91..169), center (44, 132), R=31 -->
+          <!-- Kawasaki VIOLATION: 65, 95, 95, 105 (sum odd = 160, even = 200!) Rays at -90 (V), -25 (M), 70 (M), 165 (M) -->
+          <rect x="5" y="91" width="78" height="78" rx="3" fill="#fff" stroke="#0f172a" stroke-width="0.6" />
+          <text x="9" y="98" font-size="3.4" font-weight="900" fill="#be123c">卡 C｜川崎違規 (65°/95°/95°/105°)</text>
+          <circle cx="44" cy="132" r="31" fill="#fff1f2" stroke="#94a3b8" stroke-width="0.4" />
+          <line x1="44" y1="132" x2="44" y2="101" stroke="#0284c7" stroke-width="1.0" stroke-dasharray="4,1.6" />
+          <!-- -25 deg: (+28.1, -13.1) -->
+          <line x1="44" y1="132" x2="72.1" y2="118.9" stroke="#e11d48" stroke-width="1.0" stroke-dasharray="1.8,1.3" />
+          <!-- 70 deg: (+10.6, +29.13) -->
+          <line x1="44" y1="132" x2="54.6" y2="161.13" stroke="#e11d48" stroke-width="1.0" stroke-dasharray="1.8,1.3" />
+          <!-- 165 deg: (-29.94, +8.02) -->
+          <line x1="44" y1="132" x2="14.06" y2="140.02" stroke="#e11d48" stroke-width="1.0" stroke-dasharray="1.8,1.3" />
+          <circle cx="44" cy="132" r="1.3" fill="#0f172a" />
+          <text x="51" y="117" font-size="3.0" font-weight="800" fill="#be123c">65°</text>
+          <text x="58" y="142" font-size="3.0" font-weight="800" fill="#0f172a">95°</text>
+          <text x="30" y="152" font-size="3.0" font-weight="800" fill="#be123c">95°</text>
+          <text x="23" y="124" font-size="3.0" font-weight="800" fill="#0f172a">105°</text>
+
+          <!-- Card D: Bottom-Right (91..169, 91..169), center (130, 132), R=31 -->
+          <!-- Maekawa VIOLATION: 90, 90, 90, 90 with 2M 2V alternating! -->
+          <rect x="91" y="91" width="78" height="78" rx="3" fill="#fff" stroke="#0f172a" stroke-width="0.6" />
+          <text x="95" y="98" font-size="3.4" font-weight="900" fill="#be123c">卡 D｜前川違規 (90° 四角, 2M2V)</text>
+          <circle cx="130" cy="132" r="31" fill="#fff7ed" stroke="#94a3b8" stroke-width="0.4" />
+          <line x1="130" y1="132" x2="130" y2="101" stroke="#e11d48" stroke-width="1.0" stroke-dasharray="1.8,1.3" />
+          <line x1="130" y1="132" x2="161" y2="132" stroke="#0284c7" stroke-width="1.0" stroke-dasharray="4,1.6" />
+          <line x1="130" y1="132" x2="130" y2="163" stroke="#e11d48" stroke-width="1.0" stroke-dasharray="1.8,1.3" />
+          <line x1="130" y1="132" x2="99" y2="132" stroke="#0284c7" stroke-width="1.0" stroke-dasharray="4,1.6" />
+          <circle cx="130" cy="132" r="1.3" fill="#0f172a" />
+          <text x="142" y="121" font-size="3.1" font-weight="800" fill="#0f172a">90°</text>
+          <text x="142" y="147" font-size="3.1" font-weight="800" fill="#0f172a">90°</text>
+          <text x="112" y="147" font-size="3.1" font-weight="800" fill="#0f172a">90°</text>
+          <text x="112" y="121" font-size="3.1" font-weight="800" fill="#0f172a">90°</text>
+          <text x="132" y="107" font-size="2.8" font-weight="800" fill="#be123c">M</text>
+          <text x="155" y="130" font-size="2.8" font-weight="800" fill="#0284c7">V</text>
+          <text x="132" y="160" font-size="2.8" font-weight="800" fill="#be123c">M</text>
+          <text x="102" y="130" font-size="2.8" font-weight="800" fill="#0284c7">V</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="tips-grid" style="margin-bottom:5px;">
+          <div class="tips-box">
+            <strong>💡 課堂驚呼點：</strong>卡 D 雖然滿足 90°+90° = 180°，但一旦強制照「2 山 2 谷」去摺，紙張就會在中心鼓成一個立體馬鞍、永遠壓不扁；必須改掉其中一條山或谷（變成 3 山 1 谷）才能瞬間啪一聲壓平！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印 100% 校準尺（實長 5.0 cm）</div>
+            <svg viewBox="0 0 56 11" width="56mm" height="11mm">
+              <line x1="3" y1="6.5" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" />
+              <line x1="3" y1="3" x2="3" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="3" y="10" font-size="2.6" text-anchor="middle">0</text>
+              <line x1="13" y1="4" x2="13" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="13" y="10" font-size="2.6" text-anchor="middle">1</text>
+              <line x1="23" y1="4" x2="23" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="23" y="10" font-size="2.6" text-anchor="middle">2</text>
+              <line x1="33" y1="4" x2="33" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="33" y="10" font-size="2.6" text-anchor="middle">3</text>
+              <line x1="43" y1="4" x2="43" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="43" y="10" font-size="2.6" text-anchor="middle">4</text>
+              <line x1="53" y1="3" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="53" y="10" font-size="2.6" text-anchor="middle">5cm</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="sheet-footer">
+          <span>摺紙裡的數學世界｜UNIT 12 實作底圖 B（平坦摺疊定理檢測卡）</span>
+          <span>第 4 頁／共 4 頁（100% 原尺寸列印）</span>
+        </footer>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    const btnStudent = document.getElementById('btnStudent');
+    const btnTeacher = document.getElementById('btnTeacher');
+    const selScope = document.getElementById('selScope');
+    const pages = { p1: document.getElementById('page1'), p2: document.getElementById('page2'), p3: document.getElementById('page3'), p4: document.getElementById('page4') };
+    function setMode(teacher) {
+      document.body.classList.toggle('show-answers', teacher);
+      btnStudent.classList.toggle('active', !teacher);
+      btnTeacher.classList.toggle('active', teacher);
+    }
+    btnStudent.addEventListener('click', () => setMode(false));
+    btnTeacher.addEventListener('click', () => setMode(true));
+    function applyScope() {
+      const v = selScope.value;
+      pages.p1.classList.toggle('hidden-page', !(v === 'all' || v === 'ws'));
+      pages.p2.classList.toggle('hidden-page', !(v === 'all' || v === 'ws'));
+      pages.p3.classList.toggle('hidden-page', !(v === 'all' || v === 'tpl' || v === 'p3'));
+      pages.p4.classList.toggle('hidden-page', !(v === 'all' || v === 'tpl' || v === 'p4'));
+    }
+    selScope.addEventListener('change', applyScope);
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+  </script>
+<script>
+(()=>{
+ const wrap=document.querySelector('.pages-wrap'),buttons=document.querySelectorAll('.paper-tools button')
+ let full=false
+ function size(){
+  wrap.style.setProperty('--paper-scale',full?1:Math.min(1,(wrap.clientWidth-6)/(210*96/25.4)))
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(full))))
+  if(!full)wrap.scrollLeft=0
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const pages=[...wrap.querySelectorAll('.sheet')].filter(p=>p.offsetHeight)
+  const current=pages.find(p=>p.getBoundingClientRect().bottom>60)
+  const y=current?.getBoundingClientRect().top
+  full=!!i;size()
+  if(current)window.scrollBy(0,current.getBoundingClientRect().top-y)
+ })
+ window.addEventListener('resize',size);size()
+})()
+</script></body>
+</html>

@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A4 紙的白銀比例 √2 與黃金矩形 φ 3D 摺紙互動學習器</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    :root[data-theme="light"] {
+      --bg: #f1f5f9; --card: #ffffff; --content: #f8fafc; --border: #e2e8f0;
+      --fg: #0f172a; --muted: #64748b; --primary: #0284c7; --primary-hover: #0369a1;
+      --accent: #d97706; --purple: #7c3aed; --teal: #0d9488; --danger: #dc2626; --success: #059669;
+      --canvas-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #e2e8f0 100%);
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1120; --card: #111827; --content: #1e293b; --border: #334155;
+      --fg: #f8fafc; --muted: #94a3b8; --primary: #38bdf8; --primary-hover: #7dd3fc;
+      --accent: #fbbf24; --purple: #a78bfa; --teal: #2dd4bf; --danger: #f87171; --success: #34d399;
+      --canvas-grad: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      background: var(--bg); color: var(--fg); line-height: 1.5; min-height: 100vh;
+    }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    button { font-family: inherit; cursor: pointer; }
+    input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--primary); }
+
+    .app { max-width: 1420px; margin: 0 auto; padding: 10px 14px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+
+    .header { padding: 10px 15px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #d97706); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; flex-shrink: 0;
+    }
+    .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title-row h1 { font-size: 17.5px; font-weight: 900; }
+    .badge { font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: var(--primary); color: #fff; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+
+    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .phase-switch { display: inline-flex; padding: 3px; border-radius: 10px; border: 1px solid var(--border); background: var(--content); gap: 3px; }
+    .phase-btn { padding: 6px 12px; border-radius: 7px; border: none; font-size: 13px; font-weight: 800; background: transparent; color: var(--fg); transition: all 0.15s; }
+    .phase-btn.active { background: var(--primary); color: #fff; }
+    .phase-btn.theory.active { background: var(--accent); color: #fff; }
+
+    .tool-btn {
+      padding: 6px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .tool-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .stage-bar { padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .bar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mission-tabs { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--content); border: 1px solid var(--border); gap: 3px; }
+    .mission-btn { padding: 5px 11px; border-radius: 6px; border: none; font-size: 12.5px; font-weight: 800; background: transparent; color: var(--muted); }
+    .mission-btn.active { background: #0284c7; color: #fff; }
+    .mission-btn.gold.active { background: #d97706; color: #fff; }
+    .stage-steps-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .stage-btn {
+      padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg); white-space: nowrap;
+    }
+    .stage-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .stage-btn.theory-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .movie-btn {
+      padding: 6px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 800;
+      border: none; background: linear-gradient(135deg, #059669, #0284c7); color: #fff;
+    }
+    .movie-btn.playing { background: linear-gradient(135deg, #d97706, #ea580c); }
+
+    .main-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+    @media (min-width: 1024px) { .main-grid { grid-template-columns: minmax(0, 1fr) 410px; } }
+
+    .canvas-card { overflow: hidden; display: flex; flex-direction: column; }
+    .stage-banner {
+      padding: 9px 14px; background: var(--content); border-bottom: 1px solid var(--border);
+      font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .stage-banner .hint { font-weight: 800; }
+    .stage-banner .meta { font-family: ui-monospace, monospace; color: var(--muted); font-size: 12px; }
+
+    .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 11; min-height: 390px; max-height: 74vh; background: var(--canvas-grad); }
+    .canvas-hud-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 8px; }
+    .hud-pill {
+      pointer-events: auto; background: color-mix(in srgb, var(--card) 86%, transparent); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 10px; padding: 5px 10px; font-size: 12px; font-weight: 700;
+    }
+    .cam-btns { display: inline-flex; gap: 4px; pointer-events: auto; }
+    .cam-btn {
+      padding: 4px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--border); background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--fg);
+    }
+    .canvas-hud-bottom { position: absolute; bottom: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; }
+    .legend {
+      pointer-events: auto; background: color-mix(in srgb, var(--card) 86%, transparent); border: 1px solid var(--border);
+      border-radius: 9px; padding: 4px 10px; font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+    .leg-line { width: 18px; height: 0; border-top: 2.5px dashed #2563eb; display: inline-block; }
+    .leg-line.gold { border-top-style: solid; border-top-color: #d97706; }
+
+    .playbar { padding: 10px 14px; border-top: 1px solid var(--border); background: var(--content); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .play-ctrl { display: flex; align-items: center; gap: 6px; }
+    .pbtn { padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 800; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+    .pbtn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .slider-wrap { flex: 1; min-width: 170px; display: flex; align-items: center; gap: 9px; }
+    .slider-label { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .slider-val { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800; min-width: 38px; text-align: right; }
+
+    .side-card { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .step-kicker { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(2, 132, 199, 0.14); color: var(--primary); margin-bottom: 4px; }
+    .step-kicker.amber { background: rgba(217, 119, 6, 0.14); color: var(--accent); }
+    .step-title { font-size: 17px; font-weight: 900; line-height: 1.3; }
+    .mantra-pill {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(217, 119, 6, 0.1));
+      border: 1px solid rgba(2, 132, 199, 0.3); border-radius: 10px; padding: 8px 11px;
+      font-size: 13.5px; font-weight: 900; color: var(--primary);
+    }
+    .step-desc { font-size: 13.5px; line-height: 1.65; }
+    .tip-box { background: var(--content); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 10px; padding: 10px 12px; font-size: 12.8px; line-height: 1.6; }
+    .tip-box.amber { border-left-color: var(--accent); }
+    .tip-box strong { display: block; margin-bottom: 2px; font-size: 13px; }
+    .ctrl-section { background: var(--content); border: 1px solid var(--border); border-radius: 11px; padding: 11px 12px; display: flex; flex-direction: column; gap: 9px; }
+    .ctrl-title { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+    .swatch-row { display: flex; align-items: center; gap: 7px; }
+    .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
+    .swatch.active { border-color: var(--fg); transform: scale(1.12); }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .choice-btn { padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 800; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+    .choice-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 7px 6px; text-align: center; }
+    .stat-box .num { font-size: 17px; font-weight: 900; line-height: 1.15; }
+    .stat-box .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .formula-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 13px; line-height: 1.65; }
+    .formula-box .eq { font-family: "Cambria Math", "Times New Roman", serif; font-size: 14.5px; font-weight: 800; color: var(--primary); text-align: center; margin: 4px 0; }
+    .step-nav { display: flex; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .nav-btn { flex: 1; padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 800; border: 1px solid var(--border); background: var(--content); color: var(--fg); }
+    .nav-btn.next { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .nav-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="app">
+    <header class="card header">
+      <div class="brand">
+        <div class="brand-icon">√2</div>
+        <div>
+          <div class="title-row">
+            <h1>A4 紙的白銀比例 √2 與黃金矩形 φ 互動學習器</h1>
+            <span class="badge">UNIT 08・國二～高一探究</span>
+          </div>
+          <div class="subtitle">1 張 A4 紙摺出 √2 與正八邊形 × 1 張正方形 4 步摺出黃金矩形與黃金螺線！</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="phase-switch">
+          <button id="btnPhaseFold" class="phase-btn active">✋ 第一篇：純操作摺紙</button>
+          <button id="btnPhaseTheory" class="phase-btn theory">📐 第二篇：無理數探究</button>
+        </div>
+        <button id="btnSound" class="tool-btn">🔊 音效：開</button>
+        <button id="btnTheme" class="tool-btn">🌙 暗色投影</button>
+        <a class="tool-btn" href="./worksheet.html">🖨️ 學習單</a>
+        <a class="tool-btn" href="./index.html">🏠 首頁</a>
+      <a class="tool-btn" href="../index.html">📚 總目錄</a>
+      </div>
+    </header>
+
+    <section class="card stage-bar">
+      <div class="bar-left" id="stageBarLeft"></div>
+      <div id="stageBarRight"><button id="btnMovie" class="movie-btn">▶ 一鏡到底播放</button></div>
+    </section>
+
+    <main class="main-grid">
+      <section class="card canvas-card">
+        <div class="stage-banner">
+          <span class="hint" id="bannerHint">拖曳畫布可 360° 自由旋轉 3D 紙面・滾輪縮放視角</span>
+          <span class="meta" id="bannerMeta">3D 互動視角</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="stageCanvas"></canvas>
+          <div class="canvas-hud-top">
+            <div class="hud-pill" id="hudStatus">任務 A・A4 白銀比例｜步驟 1 / 4</div>
+            <div class="cam-btns">
+              <button class="cam-btn" id="camTop">俯視</button>
+              <button class="cam-btn" id="camIso">立體</button>
+              <button class="cam-btn" id="camReset">重置</button>
+            </div>
+          </div>
+          <div class="canvas-hud-bottom">
+            <div class="legend" id="canvasLegend">
+              <span class="leg-item"><span class="leg-line"></span>谷摺線（向內折）</span>
+              <span class="leg-item"><span class="leg-line gold"></span>關鍵比例線（√2 / √5 / φ）</span>
+            </div>
+          </div>
+        </div>
+        <div class="playbar">
+          <div class="play-ctrl">
+            <button id="btnPlayStep" class="pbtn primary">▶ 播放動畫</button>
+            <button id="btnReplayStep" class="pbtn">↺ 重播</button>
+          </div>
+          <div class="slider-wrap">
+            <span class="slider-label" id="sliderLabel">翻摺進度</span>
+            <input type="range" id="foldSlider" min="0" max="100" value="100" />
+            <span class="slider-val" id="sliderVal">100%</span>
+          </div>
+        </div>
+      </section>
+      <aside class="card side-card" id="sidePanel"></aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const SQRT2 = Math.SQRT2;
+      const PHI = (1 + Math.sqrt(5)) / 2;
+      const INV_PHI = 1 / PHI; // 0.6180339...
+
+      /* 1. Offline Web Audio */
+      let audioCtx = null, soundOn = true;
+      function ensureAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+      function playPaperRustle(duration = 0.22, pitch = 1420) {
+        const ctx = ensureAudio(); if (!ctx) return;
+        const now = ctx.currentTime, len = Math.floor(ctx.sampleRate * duration);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI) * 0.26;
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(pitch * 0.7, now); bp.frequency.exponentialRampToValueAtTime(pitch * 1.4, now + duration); bp.Q.value = 1.6;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.22, now + duration * 0.25); gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        src.connect(bp); bp.connect(gain); gain.connect(ctx.destination); src.start(now);
+      }
+      function playCreaseSnap() {
+        const ctx = ensureAudio(); if (!ctx) return;
+        const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(540, now); osc.frequency.exponentialRampToValueAtTime(170, now + 0.07);
+        gain.gain.setValueAtTime(0.13, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.09);
+      }
+
+      /* 2. 3D Math */
+      const V3 = {
+        add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+        sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+        scale: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+        dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+        cross: (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
+        len: (a) => Math.hypot(a[0], a[1], a[2]),
+        norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; },
+        lerp: (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]
+      };
+      function rotateAroundAxis(P, A, U, rad) {
+        const v = V3.sub(P, A), c = Math.cos(rad), s = Math.sin(rad);
+        const uDotV = V3.dot(U, v), uCrossV = V3.cross(U, v);
+        return [
+          A[0] + v[0]*c + uCrossV[0]*s + U[0]*uDotV*(1-c),
+          A[1] + v[1]*c + uCrossV[1]*s + U[1]*uDotV*(1-c),
+          A[2] + v[2]*c + uCrossV[2]*s + U[2]*uDotV*(1-c)
+        ];
+      }
+      function easeInOut(t) { t = Math.max(0, Math.min(1, t)); return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2; }
+      function shadeHex(color, factor) {
+        let r = 128, g = 128, b = 128;
+        if (color.startsWith('#')) {
+          const n = parseInt(color.slice(1), 16);
+          r = (n >> 16) & 255; g = (n >> 8) & 255; b = n & 255;
+        } else {
+          const m = color.match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+          if (m) { r = +m[1]; g = +m[2]; b = +m[3]; }
+        }
+        return `rgb(${Math.min(255,Math.max(0,Math.round(r*factor)))},${Math.min(255,Math.max(0,Math.round(g*factor)))},${Math.min(255,Math.max(0,Math.round(b*factor)))})`;
+      }
+
+      /* 3. State & Palettes */
+      const WASHI_PALETTES = [
+        { name: '晴空藍', front: '#fffdf7', back: '#0284c7', accent: '#0369a1' },
+        { name: '琥珀金', front: '#fffdf7', back: '#d97706', accent: '#b45309' },
+        { name: '抹茶綠', front: '#fffdf7', back: '#059669', accent: '#047857' },
+        { name: '櫻花粉', front: '#fffdf7', back: '#e11d48', accent: '#be123c' },
+        { name: '紫羅蘭', front: '#fffdf7', back: '#7c3aed', accent: '#5b21b6' }
+      ];
+
+      const state = {
+        phase: 'fold',
+        mission: 'a4',      // 'a4' (4 steps) | 'gold' (4 steps)
+        stepIdx: 0,
+        theoryTab: 0,       // 0: ISO A0-A6, 1: Golden vs Silver Spiral, 2: Octagon tan 22.5
+        t: 1,
+        playing: false,
+        moviePlaying: false,
+        paletteIdx: 0,
+        yaw: 0.0, pitch: 0.22, zoom: 1.0,
+        targetYaw: 0.0, targetPitch: 0.22,
+        isoLevel: 4,        // 0..6 (A0..A6)
+        spiralMode: 'gold'  // 'gold' | 'silver'
+      };
+
+      const A4_STEPS = [
+        {
+          short: '1. 45° 對角驗 √2',
+          mantra: '一句口訣：折出 1×1 正方形・對角線竟等於 A4 長邊！',
+          title: '步驟 1｜A4 紙 45° 摺出正方形 → 親眼驗證長邊 = √2！',
+          desc: '取 1 張標準 A4 紙（短邊 = 1，長邊 = √2 ≈ 1.414）。把左下角向上 45° 斜摺，使底邊完全貼齊左邊，壓出 1×1 正方形對角線（長 √2）。接著用這條對角線與 A4 長邊一比，竟然不多不少完全等長！',
+          tip: '驚人餘條：扣掉 1×1 正方形後，上方多出來的長條寬度恰為 √2 − 1 ≈ 0.414，這個數字竟然就是等一下正八邊形的精準邊長！',
+          cam: { yaw: 0.0, pitch: 0.22 }
+        },
+        {
+          short: '2. 對半摺成 A5',
+          mantra: '一句口訣：A4 對半成 A5・對角線完全重合＝100% 相似！',
+          title: '步驟 2｜長邊對半摺成 A5，旋轉 90° 驗證無限相似！',
+          desc: '把 A4 紙展開，改沿長邊中線對摺變成 A5 紙（尺寸 1 × √2/2）。將這張 A5 旋轉 90° 疊回 A4 左下角——你會看到 A5 與 A4 的對角線完全重疊成同一條直線，證明兩者 100% 相似！',
+          tip: '唯一解方程：設紙張長寬比為 x : 1，對半後變為 1 : (x/2)。要讓形狀完全不變，必須滿足 x / 1 = 1 / (x/2) ⇒ x² = 2 ⇒ x = √2！',
+          cam: { yaw: 0.0, pitch: 0.25 }
+        },
+        {
+          short: '3. 22.5° 切點定八邊',
+          mantra: '一句口訣：中線摺齊對角線・切出精準 22.5° 頂點！',
+          title: '步驟 3｜從正方形壓出 22.5° 角平分線，定出正八邊形頂點！',
+          desc: '把上方寬度 √2 − 1 的餘條往後折起，留下 1×1 正方形，並壓出「十字中線」與「兩條 45° 對角線」。接著將垂直中線向斜邊對角線對摺（平分 45° 成 22.5°！），摺線在頂邊的落點 K 距角點距離精準為 c = 1 − √2/2！',
+          tip: '三角函數解密：直角三角形中對邊 / 鄰邊 = tan 22.5° = √2 − 1，因此半邊長 (1/2) × tan 22.5° = (√2 − 1)/2，剛好切出正八邊形的一半邊長！',
+          cam: { yaw: 0.0, pitch: 0.26 }
+        },
+        {
+          short: '4. 四角內摺正八邊',
+          mantra: '一句口訣：四個角落沿 45° 齊折・純美正八邊形完工！',
+          title: '步驟 4｜四角依 22.5° 記號 45° 內摺 → 正八邊形大功告成！',
+          desc: '拖曳滑桿將正方形的四個角落沿 45° 折線向內折起（切去 4 個腰長 c = 1 − √2/2 的等腰直角三角形）。剩餘的 4 條原邊與 4 條新斜邊長度完全相等，都是 √2 − 1 ≈ 0.414，誕生完美正八邊形！',
+          tip: '面積驗算：原正方形面積 = 1，4 個切角總面積 = 4 × (1/2)c² = 3 − 2√2 ≈ 0.1716，故正八邊形面積 = 2√2 − 2 ≈ 82.84%！',
+          cam: { yaw: -0.25, pitch: 0.34 }
+        }
+      ];
+
+      const GOLD_STEPS = [
+        {
+          short: '1. 對摺出 1:2 斜邊',
+          mantra: '一句口訣：底邊中點連右上角・兩股 1 : 2 ⇒ 斜邊 √5/2！',
+          title: '步驟 1｜正方形對摺定底邊中點 M，壓出 √5/2 黃金斜邊！',
+          desc: '取 1 張 15×15 cm 正方形色紙（邊長視為 1）。先左右對摺壓出垂直中線定底邊中點 M，接著把 M 連到右上角 C 壓出一條斜摺線——在直角三角形 MBC 中，MB = 1/2、BC = 1，由畢氏定理得斜邊 MC = √5 / 2！',
+          tip: '免圓規秘密：黃金比例 φ = (1 + √5) / 2 的靈魂就在 √5，只需要「對摺一次」就能精準造出 1 : 2 : √5 的黃金直角三角形！',
+          cam: { yaw: 0.0, pitch: 0.22 }
+        },
+        {
+          short: '2. 底邊摺上 √5 斜邊',
+          mantra: '一句口訣：把底邊 1/2 折上斜邊・剩下就是 (√5−1)/2！',
+          title: '步驟 2｜把短股 MB 摺上斜邊 MC，截出 1/φ = (√5−1)/2！',
+          desc: '壓住中點 M，將底邊 MB（長 1/2）向上翻摺完全貼齊斜邊 MC！右下角 B 落在斜邊上的點 P，使 MP = 1/2。因此斜邊上剩餘的線段長度 PC = √5/2 − 1/2 = (√5 − 1)/2 = 1/φ ≈ 0.618！',
+          tip: '倒數奇蹟：計算一下 1 / φ = 2 / (1 + √5) 有理化後，竟然剛好等於 (√5 − 1)/2 = φ − 1 ≈ 0.618！',
+          cam: { yaw: 0.0, pitch: 0.25 }
+        },
+        {
+          short: '3. 移轉 1/φ 至右邊',
+          mantra: '一句口訣：斜邊再貼齊右邊・黃金點 G 立刻現身！',
+          title: '步驟 3｜將剩餘斜邊 PC 摺貼至右邊 BC，定出黃金分點 G！',
+          desc: '壓住右上角 C，將剛剛折出的斜邊段 PC 往右翻摺貼齊正方形右邊 BC，使點 P 精準落在右邊的黃金分點 G 上！此時從頂端 C 往下量到 G 的距離 CG 精準等於 1/φ ≈ 0.618！',
+          tip: '實測檢驗：用 15 cm 色紙摺時，CG 實測長度為 15 × 0.618 ≈ 9.27 cm，下方餘條高度則是 15 − 9.27 = 5.73 cm！',
+          cam: { yaw: 0.0, pitch: 0.25 }
+        },
+        {
+          short: '4. 水平摺出黃金矩形',
+          mantra: '一句口訣：沿 G 點水平摺起・長寬比 φ : 1 完美誕生！',
+          title: '步驟 4｜過黃金點 G 水平摺起底部 → 精準黃金矩形完工！',
+          desc: '將底邊向上水平摺過點 G（把高度 1 − 1/φ 的底部餘條收折到背後）。眼前露出的上方長方形寬 = 1、高 = 1/φ，長寬比精準等於 1 : (1/φ) = φ : 1 ≈ 1.618 : 1！',
+          tip: '自我相似彩蛋：若從這張黃金矩形再切掉一個 0.618 × 0.618 的正方形，剩下的小長方形竟然還是黃金矩形！快進第二篇看無限黃金螺線！',
+          cam: { yaw: -0.22, pitch: 0.34 }
+        }
+      ];
+
+      /* 4. 3D Renderer */
+      const canvas = document.getElementById('stageCanvas');
+      const ctx = canvas.getContext('2d');
+      let W = 800, H = 560, DPR = 1;
+      function resizeCanvas() {
+        const r = canvas.parentElement.getBoundingClientRect();
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(320, r.width); H = Math.max(320, r.height);
+        canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+      }
+      function worldToCam(p) {
+        const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+        const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+        const x1 = p[0]*cy - p[1]*sy, y1 = p[0]*sy + p[1]*cy, z1 = p[2];
+        return [x1, y1*cp - z1*sp, y1*sp + z1*cp];
+      }
+      function project(p) {
+        const c = worldToCam(p);
+        const camDist = 6.2;
+        const persp = camDist / Math.max(0.8, camDist - c[2]);
+        const scale = Math.min(W, H) * 0.27 * state.zoom * persp;
+        return { x: W * 0.5 + c[0] * scale, y: H * 0.5 - c[1] * scale, z: c[2], scale };
+      }
+      class Scene3D {
+        constructor() { this.items = []; }
+        addPoly(pts, opts = {}) {
+          const proj = pts.map(project), camPts = pts.map(worldToCam);
+          const n = V3.norm(V3.cross(V3.sub(camPts[1], camPts[0]), V3.sub(camPts[2] || camPts[1], camPts[0])));
+          const facingFront = n[2] >= 0;
+          const nn = facingFront ? n : V3.scale(n, -1);
+          const shade = 0.75 + 0.30 * Math.max(0, V3.dot(nn, V3.norm([0.35, 0.55, 0.85])));
+          let zSum = 0; for (const cp of camPts) zSum += cp[2];
+          const baseColor = opts.doubleSided ? (facingFront ? (opts.frontColor || '#fffdf7') : (opts.backColor || '#0284c7')) : (opts.color || opts.frontColor || '#0284c7');
+          this.items.push({
+            kind: 'poly', z: zSum / camPts.length + (opts.zBias || 0), proj,
+            fill: opts.noShade ? baseColor : shadeHex(baseColor, shade),
+            alpha: opts.alpha !== undefined ? opts.alpha : 1,
+            stroke: opts.stroke !== undefined ? opts.stroke : 'rgba(15,23,42,0.62)',
+            lineWidth: opts.lineWidth || 1.5
+          });
+        }
+        addLine(a, b, opts = {}) {
+          const pa = project(a), pb = project(b);
+          this.items.push({ kind: 'line', z: (pa.z + pb.z)*0.5 + (opts.zBias || 0.03), pa, pb, color: opts.color || '#2563eb', width: opts.width || 2.3, dash: opts.dash || null, arrow: !!opts.arrow });
+        }
+        addPoint(p, opts = {}) {
+          const pp = project(p);
+          this.items.push({ kind: 'point', z: pp.z + (opts.zBias || 0.06), pp, r: opts.r || 5, color: opts.color || '#dc2626', stroke: '#fff', label: opts.label || '' });
+        }
+        addLabel(p, text, opts = {}) {
+          const pp = project(p);
+          this.items.push({ kind: 'label', z: pp.z + (opts.zBias || 0.08), pp, text, color: opts.color || '#0f172a', bg: opts.bg || 'rgba(255,255,255,0.9)', size: opts.size || 12 });
+        }
+        render() {
+          this.items.sort((a, b) => a.z - b.z);
+          for (const it of this.items) {
+            if (it.kind === 'poly') {
+              ctx.save(); ctx.globalAlpha = it.alpha; ctx.beginPath();
+              ctx.moveTo(it.proj[0].x, it.proj[0].y);
+              for (let i = 1; i < it.proj.length; i++) ctx.lineTo(it.proj[i].x, it.proj[i].y);
+              ctx.closePath(); ctx.fillStyle = it.fill; ctx.fill();
+              if (it.stroke && it.lineWidth > 0) { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.lineWidth; ctx.lineJoin = 'round'; ctx.stroke(); }
+              ctx.restore();
+            } else if (it.kind === 'line') {
+              ctx.save(); ctx.beginPath();
+              if (it.dash) ctx.setLineDash(it.dash);
+              ctx.moveTo(it.pa.x, it.pa.y); ctx.lineTo(it.pb.x, it.pb.y);
+              ctx.strokeStyle = it.color; ctx.lineWidth = it.width; ctx.lineCap = 'round'; ctx.stroke();
+              if (it.arrow) {
+                const ang = Math.atan2(it.pb.y - it.pa.y, it.pb.x - it.pa.x), hl = 9;
+                ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(it.pb.x, it.pb.y);
+                ctx.lineTo(it.pb.x - hl*Math.cos(ang-0.45), it.pb.y - hl*Math.sin(ang-0.45));
+                ctx.lineTo(it.pb.x - hl*Math.cos(ang+0.45), it.pb.y - hl*Math.sin(ang+0.45));
+                ctx.closePath(); ctx.fillStyle = it.color; ctx.fill();
+              }
+              ctx.restore();
+            } else if (it.kind === 'point') {
+              ctx.save(); ctx.beginPath(); ctx.arc(it.pp.x, it.pp.y, it.r, 0, Math.PI*2);
+              ctx.fillStyle = it.color; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = it.stroke; ctx.stroke();
+              if (it.label) {
+                ctx.font = '800 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+                ctx.fillStyle = it.color; ctx.fillText(it.label, it.pp.x, it.pp.y - it.r - 3);
+              }
+              ctx.restore();
+            } else if (it.kind === 'label') {
+              ctx.save(); ctx.font = `800 ${it.size}px "Noto Sans TC", sans-serif`;
+              const m = ctx.measureText(it.text), bw = m.width + 12, bh = it.size + 6;
+              if (it.bg) { ctx.fillStyle = it.bg; ctx.beginPath(); ctx.roundRect(it.pp.x - bw/2, it.pp.y - bh/2, bw, bh, 5); ctx.fill(); }
+              ctx.fillStyle = it.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(it.text, it.pp.x, it.pp.y + 0.5);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      /* 5. Phase 1A: A4 Silver Ratio & Regular Octagon (4 Steps) */
+      function buildA4Scene(sc) {
+        const pal = WASHI_PALETTES[state.paletteIdx];
+        const t = easeInOut(state.t);
+        const step = state.stepIdx;
+        const eps = 0.012;
+
+        // A4 sheet: width = W0 = 1.9, height = H0 = W0 * sqrt(2)
+        const W0 = 1.9, H0 = W0 * SQRT2;
+        const x0 = -W0/2, x1 = W0/2, y0 = -H0/2, ySq = y0 + W0, y1 = H0/2;
+
+        if (step === 0) {
+          // Fold bottom-right corner (x1, y0) across 45° diagonal (x0, y0)-(x1, ySq) so bottom edge hits left edge!
+          // Wait: diagonal from (x0, ySq) to (x1, y0) folds (x0, y0) onto (x1, ySq) — let's fold bottom-left (x0, y0) up onto right edge (x1, ySq) across (x0, ySq)-(x1, y0)?
+          // Even cleaner: fold bottom-right (x1, y0) up to (x0, ySq) across (x0, y0)-(x1, ySq)!
+          const A = [x0, y0, 0], B = [x1, ySq, 0];
+          const U = V3.norm(V3.sub(B, A));
+          const ang = -t * Math.PI * 0.985;
+          const fixedPoly = [[x0, y0, 0], [x1, ySq, 0], [x1, y1, 0], [x0, y1, 0]];
+          const flap = [[x0, y0, 0], [x1, y0, 0], [x1, ySq, 0]].map(p => {
+            const r = rotateAroundAxis(p, A, U, ang);
+            return [r[0], r[1], r[2] + eps * t];
+          });
+          sc.addPoly(fixedPoly, { doubleSided: true, frontColor: pal.front, backColor: pal.back });
+          sc.addPoly(flap, { doubleSided: true, frontColor: pal.front, backColor: pal.back, zBias: 0.015 });
+          // Highlight top strip (height = sqrt(2)-1)
+          sc.addPoly([[x0, ySq, 0.004], [x1, ySq, 0.004], [x1, y1, 0.004], [x0, y1, 0.004]], {
+            doubleSided: true, frontColor: '#fef3c7', backColor: '#fbbf24', alpha: 0.55, stroke: '#d97706', lineWidth: 1.2
+          });
+          sc.addLine([x0, y0, 0.03], [x1, ySq, 0.03], { color: '#d97706', width: 2.8 });
+          sc.addLine([x0, ySq, 0.025], [x1, ySq, 0.025], { color: '#2563eb', dash: [6, 4], width: 2.0 });
+          sc.addLabel([0, y0 - 0.16, 0.04], '底邊 = 1（對角線 = √2 ≈ 1.414 ＝ A4 長邊！）', { color: '#0369a1' });
+          sc.addLabel([0, (ySq + y1)/2, 0.04], '餘條寬 = √2 − 1', { color: '#b45309', bg: 'rgba(254,243,199,0.92)' });
+          return;
+        }
+
+        if (step === 1) {
+          // Fold A4 in half horizontally (y=0) -> A5, then show rotated A5 overlay with aligned diagonal!
+          const tFold = easeInOut(Math.min(1, t / 0.55));
+          const tCmp = easeInOut(Math.max(0, (t - 0.55) / 0.45));
+          const botHalf = [[x0, y0, 0], [x1, y0, 0], [x1, 0, 0], [x0, 0, 0]];
+          const topHalf = [[x0, 0, 0], [x1, 0, 0], [x1, y1, 0], [x0, y1, 0]].map(p => {
+            const r = rotateAroundAxis(p, [0, 0, 0], [1, 0, 0], -tFold * Math.PI * 0.985 * (1 - tCmp));
+            return [r[0], r[1], r[2] + eps * tFold * (1 - tCmp)];
+          });
+          sc.addPoly(botHalf, { doubleSided: true, frontColor: pal.front, backColor: pal.back });
+          sc.addPoly(topHalf, { doubleSided: true, frontColor: pal.front, backColor: pal.back, zBias: 0.01 });
+          sc.addLine([x0, 0, 0.025], [x1, 0, 0.025], { color: '#2563eb', dash: [6, 4], width: 2.4 });
+          if (tCmp > 0.05) {
+            // Rotated A5 placed at bottom-left corner: width = H0/2 = W0*sqrt(2)/2, height = W0!
+            const a5W = H0 / 2, a5H = W0;
+            const a5 = [[x0, y0, 0.03], [x0 + a5W, y0, 0.03], [x0 + a5W, y0 + a5H, 0.03], [x0, y0 + a5H, 0.03]];
+            sc.addPoly(a5, { doubleSided: true, frontColor: '#fde68a', backColor: '#f59e0b', alpha: 0.72 * tCmp, stroke: '#b45309', lineWidth: 2.0, zBias: 0.03 });
+            // Common diagonal from (x0, y0) through (x0 + a5W, y0 + a5H) to (x1, y1)!
+            sc.addLine([x0, y0, 0.05], [x1, y1, 0.05], { color: '#dc2626', width: 2.8, zBias: 0.05 });
+            sc.addLabel([0, y0 - 0.16, 0.06], 'A4 與旋轉 90° 的 A5 共用同一條對角線 ⇒ 100% 相似！', { color: '#dc2626' });
+          } else {
+            sc.addLabel([0, y0 - 0.16, 0.05], '沿水平中線對摺變成 A5（1 × √2/2）', { color: '#0369a1' });
+          }
+          return;
+        }
+
+        // Steps 2 & 3: Square [-L, L]^2 -> 22.5° bisector -> Regular Octagon!
+        const L = 1.15;
+        const c = L * (2 - SQRT2); // clip leg on side 2L: (2L - 2c) = c*sqrt(2) => c = 2L/(2+sqrt(2)) = L*(2-sqrt(2))
+        const k = L - c;           // octagon half-side = L*(sqrt(2)-1)
+
+        if (step === 2) {
+          // Square with center O, vertical midline, diagonal to top-left (-L, L), and 22.5° fold bisecting vertical midline onto diagonal!
+          const sq = [[-L, -L, 0], [L, -L, 0], [L, L, 0], [-L, L, 0]];
+          sc.addPoly(sq, { doubleSided: true, frontColor: pal.front, backColor: pal.back });
+          sc.addLine([0, -L, 0.02], [0, L, 0.02], { color: '#059669', width: 1.9 });
+          sc.addLine([-L, 0, 0.02], [L, 0, 0.02], { color: '#059669', width: 1.5, dash: [4, 3] });
+          sc.addLine([-L, L, 0.02], [L, -L, 0.02], { color: '#94a3b8', width: 1.6, dash: [5, 3] });
+          sc.addLine([-L, -L, 0.02], [L, L, 0.02], { color: '#94a3b8', width: 1.6, dash: [5, 3] });
+
+          // 22.5 deg ray from O(0,0) to K(-k, L)
+          const K = [-k, L, 0.035];
+          const curK = V3.lerp([0, 0, 0.035], K, t);
+          sc.addLine([0, 0, 0.035], curK, { color: '#d97706', width: 3.0, zBias: 0.04 });
+          sc.addPoint([0, 0, 0.04], { color: '#0f172a', r: 4.5, label: '中心 O' });
+          if (t > 0.6) {
+            sc.addPoint(K, { color: '#dc2626', r: 5.5, label: 'K（22.5° 落點）' });
+            sc.addLine([-k, L, 0.03], [-L, k, 0.03], { color: '#2563eb', dash: [6, 4], width: 2.4 });
+            sc.addLabel([0, -L - 0.16, 0.05], 'tan 22.5° = √2 − 1 ⇒ 切點 K 精準定出正八邊形邊長！', { color: '#b45309' });
+          }
+          return;
+        }
+
+        // Step 3: All 4 corners fold inward around 45° creases to form exact Regular Octagon!
+        const ang = t * Math.PI * 0.985;
+        const oct = [[-k, L, 0], [k, L, 0], [L, k, 0], [L, -k, 0], [k, -L, 0], [-k, -L, 0], [-L, -k, 0], [-L, k, 0]];
+        sc.addPoly(oct, { doubleSided: true, frontColor: pal.front, backColor: pal.back, stroke: '#0f172a', lineWidth: 2.1 });
+
+        const corners = [
+          { A: [-L, k, 0], B: [-k, L, 0], C: [-L, L, 0] },
+          { A: [k, L, 0],  B: [L, k, 0],  C: [L, L, 0] },
+          { A: [L, -k, 0], B: [k, -L, 0], C: [L, -L, 0] },
+          { A: [-k, -L, 0],B: [-L, -k, 0],C: [-L, -L, 0] }
+        ];
+        corners.forEach(co => {
+          const U = V3.norm(V3.sub(co.B, co.A));
+          const tri = [co.A, co.B, co.C].map(p => {
+            const r = rotateAroundAxis(p, co.A, U, ang);
+            return [r[0], r[1], r[2] + eps * t];
+          });
+          sc.addPoly(tri, { doubleSided: true, frontColor: pal.front, backColor: pal.back, zBias: 0.015 });
+          sc.addLine([co.A[0], co.A[1], 0.03], [co.B[0], co.B[1], 0.03], { color: '#2563eb', dash: [5, 3], width: 2.2 });
+        });
+        if (t > 0.85) {
+          oct.forEach((v, i) => sc.addPoint([v[0], v[1], 0.03], { color: '#0284c7', r: 4.5 }));
+          sc.addLabel([0, 0, 0.06], '正八邊形完工！（8 邊全等 = √2 − 1）', { color: '#0369a1' });
+        }
+      }
+
+      /* 6. Phase 1B: Inside-Square Golden Rectangle (4 Steps) */
+      function buildGoldScene(sc) {
+        const pal = WASHI_PALETTES[state.paletteIdx];
+        const t = easeInOut(state.t);
+        const step = state.stepIdx;
+        const eps = 0.012;
+
+        // Square [-1, 1] x [-1, 1] (side = 2):
+        // M = (0, -1), B = (1, -1), C = (1, 1) -> MB = 1, BC = 2, MC = sqrt(5)!
+        const S = 1.12;
+        const pt = (x, y, z = 0) => [x * S, y * S, z];
+        const M = pt(0, -1), B = pt(1, -1), C = pt(1, 1);
+        const uMC = V3.norm(V3.sub(C, M));
+        // Point P on MC at distance MB (= S) from M:
+        const P = V3.add(M, V3.scale(uMC, S));
+        // Remaining PC = (sqrt(5)-1)*S = 2*S/PHI. Point G on BC at distance PC below C:
+        const gY = 1 - 2 * INV_PHI; // in [-1, 1] coords: 1 - 2*0.618 = -0.236068!
+        const G = pt(1, gY);
+
+        if (step === 0) {
+          // Vertical midline + hypotenuse MC (1 : 2 : sqrt(5))
+          sc.addPoly([pt(-1,-1), pt(1,-1), pt(1,1), pt(-1,1)], { doubleSided: true, frontColor: pal.front, backColor: pal.back });
+          sc.addLine(pt(0,-1,0.02), pt(0,1,0.02), { color: '#059669', dash: [5,3], width: 2.0 });
+          const curC = V3.lerp(M, C, t);
+          sc.addPoly([M, B, curC], { doubleSided: true, frontColor: '#fef3c7', backColor: '#fde68a', alpha: 0.72, stroke: '#d97706', lineWidth: 2.0, zBias: 0.02 });
+          sc.addLine([M[0], M[1], 0.035], [curC[0], curC[1], 0.035], { color: '#d97706', width: 3.0 });
+          sc.addPoint([M[0], M[1], 0.04], { color: '#0f172a', r: 4.8, label: '中點 M' });
+          sc.addPoint([C[0], C[1], 0.04], { color: '#d97706', r: 4.8, label: '角點 C' });
+          if (t > 0.7) sc.addLabel(pt(0.45, 0.15, 0.05), 'MC = √5 / 2（兩股 1 : 2）', { color: '#b45309' });
+          return;
+        }
+
+        if (step === 1) {
+          // Fold MB up onto MC (angle bisector at M -> ray at angle atan(2)/2 from +X)
+          const angMC = Math.atan2(2, 1);
+          const bisAng = angMC / 2;
+          // Bisector hits right edge x=1 at y = -1 + 1*tan(bisAng) = -1 + (sqrt(5)-1)/2 = (sqrt(5)-3)/2!
+          const Q = pt(1, (Math.sqrt(5) - 3) / 2);
+          const U = V3.norm(V3.sub(Q, M));
+          const foldRad = t * Math.PI * 0.985;
+          sc.addPoly([pt(-1,-1), M, Q, C, pt(-1,1)], { doubleSided: true, frontColor: pal.front, backColor: pal.back });
+          const flap = [M, B, Q].map(p => {
+            const r = rotateAroundAxis(p, M, U, foldRad);
+            return [r[0], r[1], r[2] + eps * t];
+          });
+          sc.addPoly(flap, { doubleSided: true, frontColor: pal.front, backColor: pal.back, zBias: 0.015 });
+          sc.addLine([M[0], M[1], 0.03], [C[0], C[1], 0.03], { color: '#d97706', width: 2.5 });
+          sc.addLine([M[0], M[1], 0.03], [Q[0], Q[1], 0.03], { color: '#2563eb', dash: [6, 4], width: 2.4 });
+          sc.addPoint([P[0], P[1], 0.045], { color: '#dc2626', r: 5.5, label: '落點 P' });
+          if (t > 0.7) sc.addLabel(pt(0.65, 0.45, 0.05), '剩餘 PC = (√5−1)/2 = 1/φ', { color: '#dc2626' });
+          return;
+        }
+
+        if (step === 2) {
+          // Fold PC onto BC around angle bisector at C!
+          // Vector C->M is (-1, -2), vector C->B is (0, -2). Bisector direction = norm(norm(-1,-2) + (0,-1))
+          const dCM = V3.norm([-1, -2, 0]), dCB = [0, -1, 0];
+          const dBis = V3.norm(V3.add(dCM, dCB));
+          // Intersect ray C + s*dBis with bottom edge y = -1 -> s = -2 / dBis[1]
+          const sHit = -2 / dBis[1];
+          const Rpt = pt(1 + sHit * dBis[0], -1);
+          const U = V3.norm(V3.sub(Rpt, C));
+          const foldRad = -t * Math.PI * 0.985;
+          // Show golden corner flap folding from left of bisector onto right edge!
+          sc.addPoly([pt(-1,-1), Rpt, C, pt(-1,1)], { doubleSided: true, frontColor: pal.front, backColor: pal.back });
+          const rightTri = [Rpt, B, C];
+          sc.addPoly(rightTri, { doubleSided: true, frontColor: pal.front, backColor: pal.back });
+          const moveMarker = rotateAroundAxis([P[0], P[1], 0.03], C, U, foldRad);
+          sc.addLine([M[0], M[1], 0.025], [C[0], C[1], 0.025], { color: '#d97706', width: 2.2 });
+          sc.addLine([C[0], C[1], 0.03], [Rpt[0], Rpt[1], 0.03], { color: '#2563eb', dash: [6, 4], width: 2.4 });
+          sc.addPoint(moveMarker, { color: '#dc2626', r: 5.8, label: t > 0.85 ? '黃金點 G！' : 'P → G' });
+          if (t > 0.85) {
+            sc.addLine(pt(-1, gY, 0.03), pt(1, gY, 0.03), { color: '#059669', dash: [6, 4], width: 2.4 });
+            sc.addLabel(pt(0, gY - 0.16, 0.05), 'CG = 1/φ ≈ 0.618（過 G 水平畫線！）', { color: '#059669' });
+          }
+          return;
+        }
+
+        // Step 3: Fold bottom strip below y = gY backward/upward to reveal exact 1 : 1/φ Golden Rectangle!
+        const foldRad = -t * Math.PI * 0.985;
+        const goldRect = [pt(-1, gY), pt(1, gY), pt(1, 1), pt(-1, 1)];
+        const botStrip = [pt(-1, -1), pt(1, -1), pt(1, gY), pt(-1, gY)].map(p => {
+          const r = rotateAroundAxis(p, pt(0, gY), [1, 0, 0], foldRad);
+          return [r[0], r[1], r[2] - eps * t];
+        });
+        sc.addPoly(goldRect, { doubleSided: true, frontColor: '#fef3c7', backColor: '#f59e0b', stroke: '#b45309', lineWidth: 2.2, zBias: 0.01 });
+        sc.addPoly(botStrip, { doubleSided: true, frontColor: pal.front, backColor: pal.back, zBias: -0.01 });
+        sc.addLine(pt(-1, gY, 0.03), pt(1, gY, 0.03), { color: '#2563eb', dash: [6, 4], width: 2.5 });
+        if (t > 0.8) {
+          sc.addLabel(pt(0, (gY + 1)/2, 0.05), '黃金矩形完工！（長 : 寬 = φ : 1 ≈ 1.618）', { color: '#92400e', bg: 'rgba(255,255,255,0.92)' });
+        }
+      }
+
+      /* 7. Phase 2: Three Interactive Labs */
+      function buildIsoScene(sc) {
+        // Draw A0 rectangle subdivided dynamically down to state.isoLevel (0..6)!
+        const W0 = 2.6, H0 = W0 / SQRT2; // landscape: width = sqrt(2), height = 1
+        let x0 = -W0/2, y0 = -H0/2, w = W0, h = H0;
+        const cols = ['#e0f2fe', '#bae6fd', '#7dd3fc', '#38bdf8', '#0ea5e9', '#0284c7', '#f59e0b'];
+        // Base A0 frame
+        sc.addPoly([[x0,y0,0],[x0+w,y0,0],[x0+w,y0+h,0],[x0,y0+h,0]], {
+          doubleSided: true, frontColor: '#f8fafc', backColor: '#e2e8f0', stroke: '#0f172a', lineWidth: 2.0
+        });
+        const maxLv = state.isoLevel;
+        for (let lv = 0; lv <= maxLv; lv++) {
+          const isLast = lv === maxLv;
+          const z = 0.005 * (lv + 1);
+          if (lv === 0) {
+            if (isLast) {
+              sc.addPoly([[x0,y0,z],[x0+w,y0,z],[x0+w,y0+h,z],[x0,y0+h,z]], { doubleSided: true, frontColor: cols[0], backColor: cols[0], stroke: '#0369a1', lineWidth: 2.2 });
+              sc.addLabel([x0+w/2, y0+h/2, z+0.03], 'A0 (1 m²)', { color: '#0369a1' });
+            }
+          } else {
+            // Split previous box in half along its longer side!
+            const cutVertical = w >= h;
+            if (cutVertical) {
+              const half = w / 2;
+              // Left half stays labeled A{lv}, right half keeps splitting
+              sc.addPoly([[x0,y0,z],[x0+half,y0,z],[x0+half,y0+h,z],[x0,y0+h,z]], {
+                doubleSided: true, frontColor: cols[(lv-1) % cols.length], backColor: cols[(lv-1) % cols.length], stroke: '#0f172a', lineWidth: 1.6
+              });
+              sc.addLabel([x0+half/2, y0+h/2, z+0.03], `A${lv}`, { color: '#0f172a', size: lv <= 3 ? 13 : 10.5 });
+              x0 += half; w = half;
+            } else {
+              const half = h / 2;
+              sc.addPoly([[x0,y0+half,z],[x0+w,y0+half,z],[x0+w,y0+h,z],[x0,y0+h,z]], {
+                doubleSided: true, frontColor: cols[(lv-1) % cols.length], backColor: cols[(lv-1) % cols.length], stroke: '#0f172a', lineWidth: 1.6
+              });
+              sc.addLabel([x0+w/2, y0+half+half/2, z+0.03], `A${lv}`, { color: '#0f172a', size: lv <= 3 ? 13 : 10.5 });
+              h = half;
+            }
+            if (isLast) {
+              sc.addPoly([[x0,y0,z+0.01],[x0+w,y0,z+0.01],[x0+w,y0+h,z+0.01],[x0,y0+h,z+0.01]], {
+                doubleSided: true, frontColor: '#fbbf24', backColor: '#d97706', stroke: '#92400e', lineWidth: 2.3
+              });
+              sc.addLabel([x0+w/2, y0+h/2, z+0.04], `A${lv}`, { color: '#78350f', size: 11.5 });
+            }
+          }
+        }
+      }
+
+      function buildSpiralScene(sc) {
+        const steps = Math.max(1, Math.round(state.t * 7));
+        if (state.spiralMode === 'gold') {
+          // Exact Recursive Golden Rectangle Subdivision + Quarter-Circle Golden Spiral!
+          const H0 = 1.85, W0 = H0 * PHI;
+          let x = -W0/2, y = -H0/2, w = W0, h = H0;
+          const cols = ['#fef3c7', '#fde68a', '#fcd34d', '#fbbf24', '#f59e0b', '#d97706', '#b45309'];
+          for (let k = 0; k < steps; k++) {
+            const dir = k % 4; // 0:left sq, 1:top sq, 2:right sq, 3:bottom sq
+            let sqX, sqY, s, cx, cy, a0, a1;
+            if (dir === 0) { s = h; sqX = x; sqY = y; cx = x + s; cy = y; a0 = Math.PI; a1 = Math.PI/2; x += s; w -= s; }
+            else if (dir === 1) { s = w; sqX = x; sqY = y + h - s; cx = x; cy = y + h - s; a0 = Math.PI/2; a1 = 0; h -= s; }
+            else if (dir === 2) { s = h; sqX = x + w - s; sqY = y; cx = x + w - s; cy = y + s; a0 = 0; a1 = -Math.PI/2; w -= s; }
+            else { s = w; sqX = x; sqY = y; cx = x + s; cy = y + s; a0 = -Math.PI/2; a1 = -Math.PI; y += s; h -= s; }
+            sc.addPoly([[sqX,sqY,0],[sqX+s,sqY,0],[sqX+s,sqY+s,0],[sqX,sqY+s,0]], {
+              doubleSided: true, frontColor: cols[k % cols.length], backColor: cols[k % cols.length], stroke: '#92400e', lineWidth: 1.5
+            });
+            // Draw smooth quarter arc
+            const segs = 16;
+            for (let j = 0; j < segs; j++) {
+              const t0 = a0 + (a1 - a0) * (j / segs), t1 = a0 + (a1 - a0) * ((j+1) / segs);
+              sc.addLine([cx + s*Math.cos(t0), cy + s*Math.sin(t0), 0.03], [cx + s*Math.cos(t1), cy + s*Math.sin(t1), 0.03], { color: '#dc2626', width: 3.0 });
+            }
+          }
+          // Remaining golden rectangle
+          sc.addPoly([[x,y,0],[x+w,y,0],[x+w,y+h,0],[x,y+h,0]], { doubleSided: true, frontColor: '#fffbeb', backColor: '#fffbeb', stroke: '#92400e', lineWidth: 1.5 });
+          sc.addLabel([0, -H0/2 - 0.18, 0.04], '黃金矩形（φ : 1）：每次切掉正方形，剩餘永遠還是黃金矩形！', { color: '#b45309' });
+        } else {
+          // Silver Ratio Recursive Spiral (whirling A-series halves!)
+          const H0 = 1.9, W0 = H0 * SQRT2;
+          let x = -W0/2, y = -H0/2, w = W0, h = H0;
+          const cols = ['#e0f2fe', '#bae6fd', '#7dd3fc', '#38bdf8', '#0ea5e9', '#0284c7', '#0369a1'];
+          const pts = [];
+          for (let k = 0; k < steps; k++) {
+            const dir = k % 4;
+            let bx, by, bw, bh;
+            if (dir === 0) { bw = w/2; bh = h; bx = x; by = y; x += bw; w = bw; pts.push([bx, by, 0.03]); }
+            else if (dir === 1) { bw = w; bh = h/2; bx = x; by = y + bh; h = bh; pts.push([bx, by+bh, 0.03]); }
+            else if (dir === 2) { bw = w/2; bh = h; bx = x + bw; by = y; w = bw; pts.push([bx+bw, by+bh, 0.03]); }
+            else { bw = w; bh = h/2; bx = x; by = y; y += bh; h = bh; pts.push([bx+bw, by, 0.03]); }
+            sc.addPoly([[bx,by,0],[bx+bw,by,0],[bx+bw,by+bh,0],[bx,by+bh,0]], {
+              doubleSided: true, frontColor: cols[k % cols.length], backColor: cols[k % cols.length], stroke: '#0c4a6e', lineWidth: 1.5
+            });
+          }
+          sc.addPoly([[x,y,0],[x+w,y,0],[x+w,y+h,0],[x,y+h,0]], { doubleSided: true, frontColor: '#f0f9ff', backColor: '#f0f9ff', stroke: '#0c4a6e', lineWidth: 1.5 });
+          for (let i = 0; i < pts.length - 1; i++) sc.addLine(pts[i], pts[i+1], { color: '#dc2626', width: 2.8 });
+          sc.addLabel([0, -H0/2 - 0.18, 0.04], '白銀矩形（√2 : 1）：每次對半切，形狀永遠相似、面積每次減半！', { color: '#0369a1' });
+        }
+      }
+
+      function buildOctAreaScene(sc) {
+        const L = 1.15;
+        const c = L * (2 - SQRT2);
+        const k = L - c;
+        const explode = easeInOut(state.t) * 0.42;
+        const oct = [[-k, L, 0], [k, L, 0], [L, k, 0], [L, -k, 0], [k, -L, 0], [-k, -L, 0], [-L, -k, 0], [-L, k, 0]];
+        sc.addPoly(oct, { doubleSided: true, frontColor: '#38bdf8', backColor: '#0284c7', stroke: '#0c4a6e', lineWidth: 2.2 });
+
+        const corners = [
+          { pts: [[-L, k, 0], [-k, L, 0], [-L, L, 0]], dir: [-1, 1, 0] },
+          { pts: [[k, L, 0],  [L, k, 0],  [L, L, 0]],  dir: [1, 1, 0] },
+          { pts: [[L, -k, 0], [k, -L, 0], [L, -L, 0]], dir: [1, -1, 0] },
+          { pts: [[-k, -L, 0],[-L, -k, 0],[-L, -L, 0]],dir: [-1, -1, 0] }
+        ];
+        corners.forEach(co => {
+          const off = V3.scale(V3.norm(co.dir), explode);
+          sc.addPoly(co.pts.map(p => V3.add(p, off)), {
+            doubleSided: true, frontColor: '#fbbf24', backColor: '#d97706', alpha: 0.88, stroke: '#92400e', lineWidth: 1.6
+          });
+        });
+        // Show 22.5 deg right triangle inside octagon
+        sc.addPoly([[0,0,0.03],[0,L,0.03],[k,L,0.03]], { doubleSided: true, frontColor: '#fef08a', backColor: '#fde047', alpha: 0.85, stroke: '#dc2626', lineWidth: 2.0, zBias: 0.03 });
+        sc.addLabel([0, -L - 0.25, 0.05], '正八邊形面積 ＝ 1 − 4×(c²/2) ＝ 2√2 − 2 ≈ 82.84%', { color: '#0369a1' });
+      }
+
+      /* 8. Main Loop & UI */
+      function drawFrame() {
+        ctx.save(); ctx.scale(DPR, DPR); ctx.clearRect(0, 0, W, H);
+        const sc = new Scene3D();
+        if (state.phase === 'fold') {
+          if (state.mission === 'a4') buildA4Scene(sc); else buildGoldScene(sc);
+        } else {
+          if (state.theoryTab === 0) buildIsoScene(sc);
+          else if (state.theoryTab === 1) buildSpiralScene(sc);
+          else buildOctAreaScene(sc);
+        }
+        sc.render(); ctx.restore();
+      }
+
+      let lastTs = 0;
+      function tick(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+        state.yaw += (state.targetYaw - state.yaw) * Math.min(1, dt * 8);
+        state.pitch += (state.targetPitch - state.pitch) * Math.min(1, dt * 8);
+        if (state.playing) {
+          state.t = Math.min(1, state.t + dt * 0.48);
+          syncSliderUI();
+          if (state.t >= 1) {
+            playCreaseSnap();
+            if (state.moviePlaying && state.phase === 'fold') {
+              const total = state.mission === 'a4' ? A4_STEPS.length : GOLD_STEPS.length;
+              if (state.stepIdx < total - 1) { state.stepIdx++; state.t = 0; applyStepCamera(); renderChrome(); playPaperRustle(); }
+              else { state.playing = false; state.moviePlaying = false; renderChrome(); }
+            } else { state.playing = false; renderChrome(); }
+          }
+        }
+        drawFrame(); requestAnimationFrame(tick);
+      }
+
+      function applyStepCamera() {
+        if (state.phase === 'fold') {
+          const list = state.mission === 'a4' ? A4_STEPS : GOLD_STEPS;
+          state.targetYaw = list[state.stepIdx].cam.yaw; state.targetPitch = list[state.stepIdx].cam.pitch;
+        } else { state.targetYaw = 0; state.targetPitch = 0.14; }
+      }
+      function syncSliderUI() {
+        const pct = Math.round(state.t * 100);
+        document.getElementById('foldSlider').value = pct;
+        document.getElementById('sliderVal').textContent = `${pct}%`;
+      }
+
+      function renderChrome() {
+        document.getElementById('btnPhaseFold').classList.toggle('active', state.phase === 'fold');
+        document.getElementById('btnPhaseTheory').classList.toggle('active', state.phase === 'theory');
+        const btnMovie = document.getElementById('btnMovie');
+        btnMovie.style.display = state.phase === 'fold' ? '' : 'none';
+        btnMovie.classList.toggle('playing', state.moviePlaying);
+        btnMovie.textContent = state.moviePlaying ? '⏸ 停止一鏡到底' : '▶ 一鏡到底播放';
+        document.getElementById('btnPlayStep').textContent = state.playing ? '⏸ 暫停' : '▶ 播放動畫';
+
+        const sLbl = document.getElementById('sliderLabel');
+        if (state.phase === 'fold') sLbl.textContent = '翻摺進度';
+        else if (state.theoryTab === 0) sLbl.textContent = '對切展示';
+        else if (state.theoryTab === 1) sLbl.textContent = '螺線遞迴階數';
+        else sLbl.textContent = '切開 4 個角';
+
+        const left = document.getElementById('stageBarLeft');
+        if (state.phase === 'fold') {
+          const isA4 = state.mission === 'a4';
+          const steps = isA4 ? A4_STEPS : GOLD_STEPS;
+          left.innerHTML = `
+            <div class="mission-tabs">
+              <button class="mission-btn ${isA4 ? 'active' : ''}" data-mission="a4">📄 任務 A：A4 驗 √2 與正八邊形</button>
+              <button class="mission-btn gold ${!isA4 ? 'active' : ''}" data-mission="gold">✨ 任務 B：正方形摺黃金矩形 φ</button>
+            </div>
+            <div class="stage-steps-row">
+              ${steps.map((s, i) => `<button class="stage-btn ${i === state.stepIdx ? 'active' : ''}" data-step="${i}">${s.short}</button>`).join('')}
+            </div>`;
+          left.querySelectorAll('[data-mission]').forEach(b => b.addEventListener('click', () => {
+            state.mission = b.dataset.mission; state.stepIdx = 0; state.t = 0; state.playing = true; state.moviePlaying = false;
+            applyStepCamera(); playPaperRustle(); renderChrome();
+          }));
+          left.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+            state.stepIdx = Number(b.dataset.step); state.t = 0; state.playing = true; state.moviePlaying = false;
+            applyStepCamera(); playPaperRustle(); renderChrome();
+          }));
+          const cur = steps[state.stepIdx];
+          document.getElementById('hudStatus').textContent = `${isA4 ? '任務 A・A4 白銀比例' : '任務 B・黃金矩形 φ'}｜步驟 ${state.stepIdx + 1} / ${steps.length}`;
+          document.getElementById('bannerHint').textContent = cur.title;
+          document.getElementById('canvasLegend').style.display = 'flex';
+        } else {
+          const tabs = ['1. ISO A0–A6 無限對切', '2. 黃金螺線 vs 白銀渦線', '3. 正八邊形面積與 22.5°'];
+          left.innerHTML = `<div class="stage-steps-row">${tabs.map((lbl, i) => `<button class="stage-btn theory-btn ${i === state.theoryTab ? 'active' : ''}" data-ttab="${i}">${lbl}</button>`).join('')}</div>`;
+          left.querySelectorAll('[data-ttab]').forEach(b => b.addEventListener('click', () => {
+            state.theoryTab = Number(b.dataset.ttab); state.playing = false; state.t = state.theoryTab === 2 ? 0.55 : 1;
+            applyStepCamera(); renderChrome();
+          }));
+          const names = ['ISO 216 國際紙張規格｜為什麼 A4 對半剪永遠相似？', '無理數螺線對決｜黃金比例 φ vs. 白銀比例 √2', '22.5° 三角函數與正八邊形面積切割證明'];
+          document.getElementById('hudStatus').textContent = `無理數探究實驗 ${state.theoryTab + 1} / 3`;
+          document.getElementById('bannerHint').textContent = names[state.theoryTab];
+          document.getElementById('canvasLegend').style.display = 'none';
+        }
+        syncSliderUI(); renderSidePanel();
+      }
+
+      function renderSidePanel() {
+        const panel = document.getElementById('sidePanel');
+        if (state.phase === 'fold') {
+          const isA4 = state.mission === 'a4';
+          const list = isA4 ? A4_STEPS : GOLD_STEPS;
+          const cur = list[state.stepIdx];
+          panel.innerHTML = `
+            <div>
+              <span class="step-kicker ${isA4 ? '' : 'amber'}">${isA4 ? '任務 A｜1 張 A4 影印紙' : '任務 B｜1 張正方形色紙'}</span>
+              <h2 class="step-title">${cur.title}</h2>
+            </div>
+            <div class="mantra-pill">✨ ${cur.mantra}</div>
+            <p class="step-desc">${cur.desc}</p>
+            <div class="tip-box ${isA4 ? '' : 'amber'}"><strong>💡 課堂實作與數學提示</strong>${cur.tip}</div>
+            <div class="ctrl-section">
+              <div class="ctrl-title">🎨 色紙配色切換（護眼和紙色）</div>
+              <div class="swatch-row">${WASHI_PALETTES.map((p, idx) => `<button class="swatch ${idx === state.paletteIdx ? 'active' : ''}" style="background:${p.back}" title="${p.name}" data-pal="${idx}"></button>`).join('')}</div>
+            </div>
+            <div class="step-nav">
+              <button class="nav-btn" id="btnPrev" ${state.stepIdx === 0 ? 'disabled' : ''}>← 上一步</button>
+              <button class="nav-btn next" id="btnNext">${state.stepIdx < list.length - 1 ? '下一步 →' : (isA4 ? '前往任務 B：黃金矩形 →' : '進入第二篇：無理數探究 →')}</button>
+            </div>`;
+          panel.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('click', () => { state.paletteIdx = Number(b.dataset.pal); renderSidePanel(); }));
+          document.getElementById('btnPrev').addEventListener('click', () => { if (state.stepIdx > 0) { state.stepIdx--; state.t = 0; state.playing = true; applyStepCamera(); playPaperRustle(); renderChrome(); } });
+          document.getElementById('btnNext').addEventListener('click', () => {
+            if (state.stepIdx < list.length - 1) { state.stepIdx++; state.t = 0; state.playing = true; applyStepCamera(); playPaperRustle(); renderChrome(); }
+            else if (isA4) { state.mission = 'gold'; state.stepIdx = 0; state.t = 0; state.playing = true; applyStepCamera(); playPaperRustle(); renderChrome(); }
+            else { state.phase = 'theory'; state.theoryTab = 0; state.playing = false; state.t = 1; applyStepCamera(); renderChrome(); }
+          });
+          return;
+        }
+
+        if (state.theoryTab === 0) {
+          const isoSpecs = [
+            { n: 'A0', dim: '841 × 1189 mm', area: '1 m² (1/1)' },
+            { n: 'A1', dim: '594 × 841 mm',  area: '1/2 m²' },
+            { n: 'A2', dim: '420 × 594 mm',  area: '1/4 m²' },
+            { n: 'A3', dim: '297 × 420 mm',  area: '1/8 m²' },
+            { n: 'A4', dim: '210 × 297 mm',  area: '1/16 m²' },
+            { n: 'A5', dim: '148 × 210 mm',  area: '1/32 m²' },
+            { n: 'A6', dim: '105 × 148 mm',  area: '1/64 m²' }
+          ];
+          const cur = isoSpecs[state.isoLevel];
+          panel.innerHTML = `
+            <div><span class="step-kicker amber">探究實驗 1｜等比數列與相似形</span><h2 class="step-title">ISO 國際紙張：為什麼 A4 恰為 1/16 m²？</h2></div>
+            <div class="ctrl-section">
+              <div class="ctrl-title">點選紙張規格（即時對半切割！）</div>
+              <div class="pill-group">${isoSpecs.map((s, i) => `<button class="choice-btn ${state.isoLevel === i ? 'active' : ''}" data-iso="${i}">${s.n}</button>`).join('')}</div>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-box"><div class="num" style="color:#0284c7">${cur.n}</div><div class="lbl">目前規格</div></div>
+              <div class="stat-box"><div class="num" style="font-size:13px">${cur.dim}</div><div class="lbl">精準尺寸</div></div>
+              <div class="stat-box"><div class="num" style="color:#d97706;font-size:15px">${cur.area}</div><div class="lbl">面積比例</div></div>
+            </div>
+            <div class="formula-box">
+              <strong>📐 影印機「141% 放大、71% 縮小」的數學來源</strong>
+              <div>• A4 放大成 A3：邊長乘以 <strong>√2 ≈ 1.414（141%）</strong>，面積變 2 倍！</div>
+              <div>• A4 縮小成 A5：邊長乘以 <strong>1/√2 ≈ 0.707（71%）</strong>，面積變 1/2！</div>
+              <div class="eq">A0 面積 = 1 m² ⇒ A<sub>n</sub> 面積 = (1/2)<sup>n</sup> m²</div>
+            </div>`;
+          panel.querySelectorAll('[data-iso]').forEach(b => b.addEventListener('click', () => { state.isoLevel = Number(b.dataset.iso); playCreaseSnap(); renderSidePanel(); }));
+          return;
+        }
+
+        if (state.theoryTab === 1) {
+          panel.innerHTML = `
+            <div><span class="step-kicker amber">探究實驗 2｜兩大無理數螺線對決</span><h2 class="step-title">黃金比例 φ vs. 白銀比例 √2</h2></div>
+            <div class="ctrl-section">
+              <div class="ctrl-title">切換螺線模式（搭配下方滑桿增加階數！）</div>
+              <div class="pill-group">
+                <button class="choice-btn ${state.spiralMode === 'gold' ? 'active' : ''}" data-sp="gold">🐚 黃金螺線（φ ≈ 1.618）</button>
+                <button class="choice-btn ${state.spiralMode === 'silver' ? 'active' : ''}" data-sp="silver">📄 白銀渦線（√2 ≈ 1.414）</button>
+              </div>
+            </div>
+            <div class="formula-box">
+              <strong>🔍 兩大自我相似方程式比較</strong>
+              <div>• <strong>黃金矩形（切掉 1 個正方形仍相似）</strong>：</div>
+              <div class="eq">φ / 1 = 1 / (φ − 1) ⇒ φ² − φ − 1 = 0 ⇒ φ = (1+√5)/2</div>
+              <div>• <strong>白銀矩形 A4（對半切仍相似）</strong>：</div>
+              <div class="eq">x / 1 = 1 / (x / 2) ⇒ x² = 2 ⇒ x = √2</div>
+            </div>
+            <div class="tip-box amber"><strong>💡 日本傳統建築的白銀比</strong>日本法隆寺五重塔與建築美學也大量採用 1 : √2「大和比（白銀比）」，給人沉穩安定感，而黃金比 1 : φ 則常見於鸚鵡螺與向日葵螺旋！</div>`;
+          panel.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { state.spiralMode = b.dataset.sp; state.t = 1; syncSliderUI(); renderSidePanel(); }));
+          return;
+        }
+
+        panel.innerHTML = `
+          <div><span class="step-kicker amber">探究實驗 3｜22.5° 三角函數與面積</span><h2 class="step-title">不用計算機求 tan 22.5° 與正八邊形面積！</h2></div>
+          <p class="step-desc">拖曳下方滑桿切開正方形的 4 個角落！在邊長 1 的正方形內切出正八邊形，設切去的等腰直角三角形股長為 <strong>c</strong>，則斜邊為 <strong>c√2</strong>：</p>
+          <div class="formula-box">
+            <div class="eq">1 − 2c = c√2 ⇒ c = 1 / (2 + √2) = 1 − √2/2</div>
+            <div>• 正八邊形邊長 <strong>s = c√2 = √2 − 1 ≈ 0.4142</strong></div>
+            <div>• 恰好驗證半角公式：<strong>tan 22.5° = (s/2) / (1/2) = √2 − 1</strong>！</div>
+            <div class="eq">面積 = 1 − 4 × (c²/2) = 2√2 − 2 ≈ 0.8284 (82.84%)</div>
+          </div>
+          <div class="tip-box"><strong>✨ 跨單元連結</strong>比較 UNIT 01 正方形內最大正△（佔 46.4%）、正方形內切圓（佔 78.5%）與今天的正八邊形（佔 82.8%），空間利用率一目了然！</div>`;
+      }
+
+      /* 9. Global Events */
+      document.getElementById('btnPhaseFold').addEventListener('click', () => { state.phase = 'fold'; state.playing = false; state.moviePlaying = false; state.t = 1; applyStepCamera(); renderChrome(); });
+      document.getElementById('btnPhaseTheory').addEventListener('click', () => { state.phase = 'theory'; state.playing = false; state.moviePlaying = false; state.t = state.theoryTab === 2 ? 0.55 : 1; applyStepCamera(); renderChrome(); });
+      document.getElementById('btnSound').addEventListener('click', (e) => { soundOn = !soundOn; e.currentTarget.textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關'; if (soundOn) playCreaseSnap(); });
+      document.getElementById('btnTheme').addEventListener('click', (e) => { const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', next); e.currentTarget.textContent = next === 'dark' ? '☀️ 亮色白板' : '🌙 暗色投影'; });
+      document.getElementById('btnPlayStep').addEventListener('click', () => { if (state.playing) { state.playing = false; state.moviePlaying = false; } else { if (state.t >= 0.99) state.t = 0; state.playing = true; playPaperRustle(); } renderChrome(); });
+      document.getElementById('btnReplayStep').addEventListener('click', () => { state.t = 0; state.playing = true; state.moviePlaying = false; playPaperRustle(); renderChrome(); });
+      document.getElementById('btnMovie').addEventListener('click', () => { if (state.moviePlaying) { state.moviePlaying = false; state.playing = false; } else { state.stepIdx = 0; state.t = 0; state.playing = true; state.moviePlaying = true; applyStepCamera(); playPaperRustle(); } renderChrome(); });
+      document.getElementById('foldSlider').addEventListener('input', (e) => { state.playing = false; state.moviePlaying = false; state.t = Number(e.target.value)/100; syncSliderUI(); document.getElementById('btnPlayStep').textContent = '▶ 播放動畫'; });
+      document.getElementById('camTop').addEventListener('click', () => { state.targetYaw = 0; state.targetPitch = 0.05; });
+      document.getElementById('camIso').addEventListener('click', () => { state.targetYaw = -0.45; state.targetPitch = 0.48; });
+      document.getElementById('camReset').addEventListener('click', () => { state.zoom = 1.0; applyStepCamera(); });
+
+      let dragging = false, lastX = 0, lastY = 0;
+      canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        state.targetYaw += (e.clientX - lastX) * 0.01;
+        state.targetPitch = Math.max(-1.45, Math.min(1.45, state.targetPitch + (e.clientY - lastY) * 0.01));
+        state.yaw = state.targetYaw; state.pitch = state.targetPitch;
+        lastX = e.clientX; lastY = e.clientY;
+      });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointercancel', () => { dragging = false; });
+      canvas.addEventListener('wheel', (e) => { e.preventDefault(); state.zoom = Math.max(0.55, Math.min(1.85, state.zoom * (e.deltaY > 0 ? 0.93 : 1.07))); }, { passive: false });
+      window.addEventListener('resize', resizeCanvas);
+
+      resizeCanvas(); applyStepCamera(); renderChrome(); requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

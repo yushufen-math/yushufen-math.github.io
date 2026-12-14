@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國高中數學探究學習單——UNIT 11：一刀剪出正五角星與摺剪定理</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; background: #e2e8f0; color: #0f172a; line-height: 1.44; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid #cbd5e1; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
+    .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tlabel { font-size: 12px; font-weight: 700; color: #475569; }
+    .tbtn { padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; }
+    .tbtn.active { background: #e11d48; color: #fff; border-color: #e11d48; }
+    .tbtn.print-btn { background: #0284c7; color: #fff; border-color: #0284c7; }
+    select.tselect { padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 13px; font-weight: 700; font-family: inherit; }
+
+    .pages-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 12px 40px; overflow-x: auto; }
+    .sheet { width: 210mm; height: 297mm; background: #fff; padding: 11mm 13mm 10mm; box-shadow: 0 10px 30px rgba(15,23,42,0.16); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; flex-shrink: 0; }
+    .sheet.hidden-page { display: none; }
+    .sheet-header { border-bottom: 2px solid #0f172a; padding-bottom: 4.5px; margin-bottom: 6.5px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .sheet-title { font-size: 15pt; font-weight: 900; }
+    .sheet-sub { font-size: 8.4pt; color: #475569; margin-top: 1.5px; }
+    .student-meta { display: flex; gap: 9px; font-size: 9pt; font-weight: 700; white-space: nowrap; }
+    .meta-line { display: inline-block; border-bottom: 1px solid #334155; min-width: 36px; text-align: center; }
+    .meta-line.name { min-width: 56px; }
+
+    .intro-banner { background: #fff1f2; border: 1px solid #fecdd3; border-left: 4px solid #e11d48; border-radius: 6px; padding: 5.5px 9px; font-size: 8.6pt; margin-bottom: 7px; line-height: 1.46; }
+    .section { margin-bottom: 6.5px; }
+    .sec-title { font-size: 10.2pt; font-weight: 800; background: #f1f5f9; border-left: 4px solid #e11d48; padding: 2.5px 8px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+    .sec-title.blue { border-left-color: #0284c7; }
+    .sec-title.teal { border-left-color: #0d9488; }
+    .sec-tag { font-size: 8pt; font-weight: 600; color: #475569; }
+    .proof-grid { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 9px; align-items: start; }
+    .step-card { border: 1px solid #cbd5e1; border-radius: 7px; padding: 6.5px 9px; background: #fafafa; }
+    .step-list { list-style: none; font-size: 8.45pt; display: flex; flex-direction: column; gap: 3.8px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 5px; line-height: 1.42; }
+    .chk-box { display: inline-block; width: 10.5px; height: 10.5px; border: 1.3px solid #334155; border-radius: 2px; margin-top: 2.5px; flex-shrink: 0; }
+    .step-pill { display: inline-block; padding: 0 4.5px; border-radius: 4px; font-weight: 800; font-size: 7.7pt; background: #ffe4e6; color: #be123c; margin-right: 2px; }
+    .diagram-box { border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 6px 4px; background: #fafafa; text-align: center; }
+
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 8.2pt; margin: 4px 0 5px; }
+    table.data-tbl th, table.data-tbl td { border: 1px solid #475569; padding: 3px 4px; text-align: center; }
+    table.data-tbl th { background: #f1f5f9; font-weight: 800; }
+    table.data-tbl td { height: 21px; }
+
+    .blank { display: inline-block; border-bottom: 1.1px solid #334155; min-width: 36px; text-align: center; padding: 0 3px; font-weight: 800; color: transparent; }
+    .blank.xs { min-width: 24px; } .blank.sm { min-width: 38px; } .blank.md { min-width: 58px; } .blank.lg { min-width: 84px; }
+    .ans-cell { color: transparent; font-weight: 800; }
+    .answer-line { border-bottom: 1px dashed #64748b; min-height: 18px; margin-top: 2px; padding: 1px 4px; font-size: 8.3pt; font-weight: 700; color: transparent; }
+    body.show-answers .blank, body.show-answers .ans-cell, body.show-answers .answer-line { color: #dc2626 !important; }
+    body.show-answers .blank { border-bottom-color: #dc2626; }
+    .q-list { font-size: 8.55pt; display: flex; flex-direction: column; gap: 4.5px; }
+    .q-item { line-height: 1.48; }
+    .q-num { font-weight: 900; color: #be123c; margin-right: 3px; }
+
+    .tpl-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 6px; }
+    .tpl-note { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 9px; font-size: 8.35pt; color: #334155; line-height: 1.45; }
+    .tips-grid { width: 100%; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; align-items: center; }
+    .tips-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; font-size: 8.1pt; color: #334155; line-height: 1.44; }
+    .ruler-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; text-align: center; background: #fff; }
+    .ruler-caption { font-size: 7.4pt; font-weight: 700; color: #475569; margin-bottom: 1px; }
+    .sheet-footer { border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.8pt; color: #64748b; font-weight: 600; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; } .toolbar { display: none !important; } .pages-wrap { padding: 0; gap: 0; }
+      .sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="toolbar">
+    <div class="tgroup">
+      <span class="tlabel">版本切換：</span>
+      <button id="btnStudent" class="tbtn active">📝 學生空白版</button>
+      <button id="btnTeacher" class="tbtn">🔴 教師紅字解答版</button>
+    </div>
+    <div class="tgroup">
+      <span class="tlabel">列印範圍：</span>
+      <select id="selScope" class="tselect">
+        <option value="all">全部 4 頁（學習單 + 五角星底圖 + 任意三角形與十字）</option>
+        <option value="ws">僅印第 1–2 頁（A4 雙面學習單）</option>
+        <option value="tpl">僅印第 3–4 頁（實作摺剪底圖 A＋B）</option>
+        <option value="p3">僅印第 3 頁（底圖 A：一刀剪五角星摺線圖）</option>
+        <option value="p4">僅印第 4 頁（底圖 B：一刀剪不等邊三角形＋十字）</option>
+      </select>
+    </div>
+    <div class="tgroup">
+      <button id="btnPrint" class="tbtn print-btn">🖨️ 列印 / 存成 PDF</button>
+      <a class="tbtn" href="./simulator.html">✂️ 3D 模擬器</a>
+      <a class="tbtn" href="./index.html">🏠 首頁</a>
+      <a class="tbtn" href="../index.html">📚 總目錄</a>
+    </div>
+  </div>
+
+  <div class="paper-tools" role="group" aria-label="學習單預覽比例"><button aria-pressed="true">整頁預覽</button><button aria-pressed="false">原尺寸</button></div><div class="pages-wrap">
+    <!-- PAGE 1 -->
+    <article id="page1" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 11｜一刀剪出正五角星與「摺剪定理」</div>
+            <div class="sheet-sub">國高中數學探究與實作｜角平分線・三角形內心・正弦定理與 MIT 直骨架</div>
+          </div>
+          <div class="student-meta">
+            <span>班級：<span class="meta-line"></span></span>
+            <span>座號：<span class="meta-line"></span></span>
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <div class="intro-banner">
+          <strong>✂️ 歷史傳奇與 MIT 定理：</strong>1776 年，縫紉師貝琪・羅斯（Betsy Ross）向華盛頓證明：把紙折成 <strong>10 層 36° 扇形</strong>，只需「直線剪一刀」，展開就是完美五角星！1999 年 MIT 數學家 Erik Demaine 更證明了<strong>摺剪定理（Fold-and-Cut Theorem）</strong>：平面上<strong>任何</strong>由直線段構成的圖形，都能靠摺紙讓所有邊線排成一直線，只剪一刀就能完整剪下！
+        </div>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>任務一｜動手實作：貝琪・羅斯一刀剪五角星</span>
+            <span class="sec-tag">使用第 3 頁「五角星底圖」操作 ☑</span>
+          </div>
+          <div class="proof-grid">
+            <div class="step-card">
+              <ul class="step-list">
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 1</span>剪下第 3 頁正方形紙，先沿中心水平線對摺成 2 層，找到摺線中心點 <strong>O</strong>。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 2</span>以 O 為頂點，依序沿 <strong>36°、72°、108°、144°</strong> 射線交互山谷摺疊，把整張紙收束成 <strong>10 層厚</strong>的 36° 窄扇形（每層恰好包覆 36°）。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 3</span>拿剪刀對準<strong>紅色實線（斜切角 β = 18°）</strong>筆直剪下「一刀」，再慢慢展開這 10 層紙片，觀察展開圖形！</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 4</span>（挑戰）若改成沿<strong>綠色虛線（斜切角 β = 54°）</strong>剪一刀，展開後會變成什麼正多邊形？<span class="blank md">正五邊形</span></span></li>
+              </ul>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 180 126" width="100%" height="122">
+                <rect x="6" y="6" width="168" height="114" rx="6" fill="#fff" stroke="#cbd5e1" />
+                <!-- 36 deg wedge diagram -->
+                <path d="M22,102 L156,102 L130,24 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1.3" />
+                <line x1="22" y1="102" x2="156" y2="102" stroke="#0f172a" stroke-width="1.6" />
+                <line x1="22" y1="102" x2="130" y2="24" stroke="#0f172a" stroke-width="1.6" />
+                <!-- angle arc 36 deg -->
+                <path d="M46,102 A24,24 0 0 0 41,88" fill="none" stroke="#0284c7" stroke-width="1.4" />
+                <text x="54" y="96" font-size="8.5" font-weight="800" fill="#0284c7">36°</text>
+                <!-- red cut beta=18 -->
+                <line x1="150" y1="102" x2="64" y2="71.5" stroke="#e11d48" stroke-width="2" />
+                <text x="98" y="81" font-size="8.5" font-weight="800" fill="#be123c">✂ β = 18°</text>
+                <!-- green cut beta=54 -->
+                <line x1="150" y1="102" x2="109" y2="39" stroke="#059669" stroke-width="1.6" stroke-dasharray="4,2" />
+                <text x="128" y="60" font-size="7.8" font-weight="800" fill="#047857">54°</text>
+                <circle cx="22" cy="102" r="2.8" fill="#0f172a" /><text x="12" y="106" font-size="9" font-weight="900">O</text>
+                <circle cx="150" cy="102" r="2.5" fill="#e11d48" /><text x="148" y="114" font-size="8.5" font-weight="800">P₀</text>
+                <circle cx="64" cy="71.5" r="2.5" fill="#e11d48" /><text x="53" y="67" font-size="8.5" font-weight="800">Q₁</text>
+                <text x="86" y="114" font-size="8" font-weight="700" fill="#475569">R（外星尖半徑）</text>
+                <text x="30" y="76" font-size="8" font-weight="700" fill="#b45309">r_in</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title blue">
+            <span>任務二｜一刀變形秀：不同斜切角 β 的星形變化表</span>
+            <span class="sec-tag">搭配 3D 模擬器 Lab 1 實測與查表</span>
+          </div>
+          <p style="font-size:8.45pt;margin-bottom:4px;">在 36° 扇形上，從星尖點 <strong>P₀</strong>（距離 O 為外半徑 <strong>R</strong>）以斜切角 <strong>β</strong> 往另一側摺線剪去，交點 <strong>Q₁</strong> 距離 O 為內凹半徑 <strong>r<sub>in</sub></strong>。請利用正弦定理與模擬器完成下表（sin 36° ≈ 0.588、sin 18° ≈ 0.309、sin 54° ≈ 0.809）：</p>
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:16%;">斜切角 β</th>
+                <th style="width:16%;">星尖頂角 (2β)</th>
+                <th style="width:20%;">∠O Q₁ P₀ = 180°−36°−β</th>
+                <th style="width:24%;">內外半徑比 r<sub>in</sub> / R</th>
+                <th style="width:24%;">展開後的圖形特徵</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>β = 12°</strong></td>
+                <td class="ans-cell">24°</td>
+                <td class="ans-cell">132°</td>
+                <td class="ans-cell">sin12° / sin48° ≈ 0.280</td>
+                <td class="ans-cell">極細長尖銳海星</td>
+              </tr>
+              <tr>
+                <td><strong>β = 18°</strong></td>
+                <td class="ans-cell">36°</td>
+                <td class="ans-cell">126°</td>
+                <td class="ans-cell">sin18° / sin54° ≈ 0.382 (= 1/φ²)</td>
+                <td class="ans-cell">標準黃金正五角星（五邊共線）</td>
+              </tr>
+              <tr>
+                <td><strong>β = 30°</strong></td>
+                <td class="ans-cell">60°</td>
+                <td class="ans-cell">114°</td>
+                <td class="ans-cell">sin30° / sin66° ≈ 0.547</td>
+                <td class="ans-cell">圓胖星形（星尖 60°）</td>
+              </tr>
+              <tr>
+                <td><strong>β = 54°</strong></td>
+                <td class="ans-cell">108°</td>
+                <td class="ans-cell">90°（直角）</td>
+                <td class="ans-cell">sin54° / sin90° ≈ 0.809</td>
+                <td class="ans-cell">正五邊形（凹槽完全拉平！）</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="section">
+          <div class="sec-title teal">
+            <span>任務三｜快速概念檢核</span>
+            <span class="sec-tag">對稱軸數與角度計算</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">Q1.</span>若想用「一刀剪」剪出<strong>正六角星（大衛之星）</strong>，需把一張紙摺成 <span class="blank xs">12</span> 層厚、每層角度為 <span class="blank sm">30°</span> 的窄扇形。</div>
+            <div class="q-item"><span class="q-num">Q2.</span>承上題，正六角星的每一個星尖頂角是 60°，因此剪刀斜切角 β 應設為 <span class="blank sm">30°</span>；若想改成剪出<strong>正六邊形</strong>，β 應設為 <span class="blank sm">60°</span>。</div>
+            <div class="q-item"><span class="q-num">Q3.</span>為什麼「單純直線剪一刀」能同時剪出 10 條不同方向的星形邊線？請用「軸對稱」概念說明：
+              <div class="answer-line">因為經過 10 層交錯軸對稱摺疊後，原本 10 條呈放射對稱的目標邊線全部完全疊合在同一條直線上，故一刀即可同時切齊。</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 11 一刀剪五角星與摺剪定理</span>
+        <span>第 1 頁／共 4 頁（探究實作頁）</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 2 -->
+    <article id="page2" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 11｜數學證明與進階挑戰（任意三角形的一刀剪）</div>
+            <div class="sheet-sub">正弦定理推導黃金比例・三角形內心等距性質・MIT 摺剪定理原理</div>
+          </div>
+          <div class="student-meta">
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>證明一｜為什麼斜切角 β = 18° 時，五角星的 5 條邊會完美共線？</span>
+            <span class="sec-tag">正弦定理與二倍角公式</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">1.</span>在 △O Q₁ P₀ 中（如第 1 頁右圖），已知 ∠Q₁ O P₀ = 36°、∠O P₀ Q₁ = β，則第三內角 ∠O Q₁ P₀ = 180° − (36° + β)。根據<strong>正弦定理</strong>：
+              <div style="margin:3px 0 3px 16px;font-weight:700;">r<sub>in</sub> / sin( <span class="blank xs">β</span> ) ＝ R / sin( 180° − (36° + β) ) ＝ R / sin( <span class="blank sm">36° + β</span> )，故 r<sub>in</sub> / R ＝ sin β / sin(36° + β)。</div>
+            </div>
+            <div class="q-item"><span class="q-num">2.</span>當 <strong>β = 18°</strong> 時，r<sub>in</sub> / R ＝ sin 18° / sin 54°。已知 sin 18° = (√5 − 1) / 4 = 1 / (2φ) 且 sin 54° = cos 36° = (√5 + 1) / 4 = φ / 2，代入得：
+              <div style="margin:3px 0 3px 16px;font-weight:700;">r<sub>in</sub> / R ＝ [ 1 / (2φ) ] ÷ [ φ / 2 ] ＝ <span class="blank sm">1 / φ²</span> ≈ <span class="blank sm">0.382</span>（恰為黃金比例平方的倒數！）。</div>
+            </div>
+            <div class="q-item"><span class="q-num">3.</span>同時，五角星每個凹槽處的內角（對著圓心的一側）為 2 × ∠O Q₁ P₀ = 2 × (180° − 54°) = <span class="blank sm">252°</span>，也就是從內側看恰好是一個 <span class="blank sm">108°</span> 的正五邊形內角！因此兩條相鄰星臂會連成一條筆直的貫穿線，構成標準的<strong>黃金五芒星</strong>。</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title blue">
+            <span>證明二｜沒有對稱軸怎麼辦？任意不等邊三角形的「內心」一刀剪！</span>
+            <span class="sec-tag">配合第 4 頁 13-14-15 三角形操作</span>
+          </div>
+          <div class="proof-grid">
+            <div class="q-list">
+              <div class="q-item"><span class="q-num">1.</span>若目標是<strong>不等邊三角形 △ABC</strong>（三邊長 7.8、8.4、9.0 cm），對折無法直接對稱。我們先摺出三個內角的 <span class="blank md">角平分線</span>，三線必交於唯一一點 <strong>I</strong>，稱為三角形的 <span class="blank sm">內心</span>。</div>
+              <div class="q-item"><span class="q-num">2.</span>根據角平分線性質，點 I 到三邊 AB、BC、CA 的垂直距離全部相等，皆等於內切圓半徑 <strong>r</strong>。</div>
+              <div class="q-item"><span class="q-num">3.</span>先沿角平分線摺疊，使相鄰兩邊（如 AB 與 BC）互相重疊；為了讓整張紙能完全壓平且三邊排在同一條直線上，必須再從點 I 往三邊各摺一條 <span class="blank md">垂線（ID、IE、IF）</span>！</div>
+              <div class="q-item"><span class="q-num">4.</span>壓平後，三條邊線全部貼合在同一條水平線上，且 I 剛好位於距離此直線 <span class="blank sm">r = 2.4</span> cm 的正上方，只需剪一刀，就能完整剪下不等邊三角形！</div>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 180 130" width="100%" height="124">
+                <rect x="4" y="4" width="172" height="122" rx="6" fill="#fff" stroke="#cbd5e1" />
+                <!-- 13-14-15 scaled triangle: B(24,110), C(150,110), A(69,20) -->
+                <polygon points="69,20 24,110 150,110" fill="#fff1f2" stroke="#e11d48" stroke-width="2" />
+                <!-- Incenter I(78,80), r=30 -->
+                <circle cx="78" cy="80" r="30" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" />
+                <!-- Angle bisectors (blue) -->
+                <line x1="69" y1="20" x2="78" y2="80" stroke="#0284c7" stroke-width="1.5" />
+                <line x1="24" y1="110" x2="78" y2="80" stroke="#0284c7" stroke-width="1.5" />
+                <line x1="150" y1="110" x2="78" y2="80" stroke="#0284c7" stroke-width="1.5" />
+                <!-- Perpendiculars (green) -->
+                <line x1="78" y1="80" x2="78" y2="110" stroke="#059669" stroke-width="1.4" stroke-dasharray="3,2" />
+                <line x1="78" y1="80" x2="51.2" y2="66.6" stroke="#059669" stroke-width="1.4" stroke-dasharray="3,2" />
+                <line x1="78" y1="80" x2="104.8" y2="66.6" stroke="#059669" stroke-width="1.4" stroke-dasharray="3,2" />
+                <circle cx="78" cy="80" r="3" fill="#0f172a" />
+                <text x="82" y="84" font-size="9" font-weight="900">I</text>
+                <text x="65" y="16" font-size="9" font-weight="800">A</text>
+                <text x="14" y="114" font-size="9" font-weight="800">B</text>
+                <text x="153" y="114" font-size="9" font-weight="800">C</text>
+                <text x="80" y="101" font-size="8" font-weight="800" fill="#047857">r</text>
+                <text x="90" y="122" font-size="7.5" font-weight="700" fill="#475569" text-anchor="middle">藍線＝角平分線（直骨架）｜綠線＝垂線</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title teal">
+            <span>探究延伸｜計算第 4 頁 13–14–15 三角形的內切圓半徑</span>
+            <span class="sec-tag">海龍公式與 r = 面積 / s</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">1.</span>第 4 頁不等邊三角形三邊長為 <strong>7.8 cm、8.4 cm、9.0 cm</strong>（恰好是 13 : 14 : 15 的 0.6 倍）。半周長 s ＝ (7.8 + 8.4 + 9.0) ÷ 2 ＝ <span class="blank sm">12.6</span> cm。</div>
+            <div class="q-item"><span class="q-num">2.</span>以底邊 BC = 8.4 cm 對應的高為 7.2 cm（因 13-14-15 的底 14 對應高為 12），故面積 Δ ＝ ½ × 8.4 × 7.2 ＝ <span class="blank sm">30.24</span> cm²；因此內切圓半徑 r ＝ Δ ÷ s ＝ <span class="blank sm">2.40</span> cm（請用直尺實測第 4 頁的 ID 長度驗證！）。</div>
+            <div class="q-item"><span class="q-num">3.</span><strong>生活與工程思考：</strong>MIT 摺剪定理的「直骨架（Straight Skeleton）」演算法，除了用來玩摺紙魔術，現實中還常用在建築屋頂排水設計（讓斜坡屋頂各面等斜度交會）。請寫下你今天動手一刀剪最驚奇的發現：
+              <div class="answer-line">（範例）原來不只對稱圖形能一刀剪，靠角平分線交於內心再配垂線，連三邊完全不等長的三角形都能全部排成一直線！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 11 一刀剪五角星與摺剪定理</span>
+        <span>第 2 頁／共 4 頁（數學證明頁）</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 3: Real-scale 5-Pointed Star Fold-and-Cut Template -->
+    <article id="page3" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實作底圖 A｜一刀剪正五角星（10 層 36° 扇形摺線圖）</div>
+            <div class="sheet-sub">100% 原尺寸列印｜154 × 154 mm 正方形・外半徑 R = 6.80 cm・黃金五角星內半徑 r<sub>in</sub> = 2.60 cm</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+        <div class="tpl-note">
+          <strong>操作步驟：</strong>① 沿外框實線剪下 15.4 × 15.4 cm 正方形紙 → ② 先沿黑色<strong>水平中線</strong>對摺成 2 層（中心點 O 位於摺線上） → ③ 依序沿 <strong>36°、72°、108°、144°</strong> 藍／紅虛線交替山谷摺成 10 層 36° 扇形 → ④ 沿<strong>紅色粗實線（β = 18°）</strong>筆直剪下<strong>一刀</strong>，展開即得完美黃金五角星！（改沿綠色虛線 β = 54° 剪則得正五邊形！）
+        </div>
+      </div>
+
+      <div class="tpl-wrap">
+        <svg viewBox="0 0 174 174" width="174mm" height="174mm" xmlns="http://www.w3.org/2000/svg">
+          <!-- Outer 154x154 square: x=10..164, y=10..164, center O=(87,87) -->
+          <rect x="10" y="10" width="154" height="154" fill="#fff" stroke="#0f172a" stroke-width="0.65" />
+
+          <!-- Faint reference circle R=68 -->
+          <circle cx="87" cy="87" r="68" fill="none" stroke="#e2e8f0" stroke-width="0.35" stroke-dasharray="2,2" />
+
+          <!-- Faint preview of full 5-pointed star (R=68, r_in=25.973) -->
+          <!-- Vertices at 0, 36, 72, 108, 144, 180, 216, 252, 288, 324 deg -->
+          <polygon points="155.00,87.00 108.01,71.73 108.01,22.33 78.97,62.30 31.99,47.03 61.03,87.00 31.99,126.97 78.97,111.70 108.01,151.67 108.01,102.27"
+            fill="#fffbeb" fill-opacity="0.7" stroke="#f59e0b" stroke-width="0.35" stroke-dasharray="1.8,1.5" />
+
+          <!-- Lower half faint symmetry rays (mirror of upper rays) -->
+          <line x1="87" y1="87" x2="164" y2="142.94" stroke="#cbd5e1" stroke-width="0.35" stroke-dasharray="2,2" />
+          <line x1="87" y1="87" x2="112.02" y2="164" stroke="#cbd5e1" stroke-width="0.35" stroke-dasharray="2,2" />
+          <line x1="87" y1="87" x2="61.98" y2="164" stroke="#cbd5e1" stroke-width="0.35" stroke-dasharray="2,2" />
+          <line x1="87" y1="87" x2="10" y2="142.94" stroke="#cbd5e1" stroke-width="0.35" stroke-dasharray="2,2" />
+
+          <!-- Step 1: Horizontal midline y=87 -->
+          <line x1="10" y1="87" x2="164" y2="87" stroke="#0f172a" stroke-width="0.7" stroke-dasharray="4,1.8" />
+          <text x="15" y="84.5" font-size="3.1" font-weight="800" fill="#0f172a">① 先沿此水平中線對摺（2 層）</text>
+
+          <!-- Step 2: Upper 36, 72, 108, 144 degree fold rays from O=(87,87) -->
+          <!-- 36 deg: dx=77 -> dy=77*tan36=55.94 -> (164, 31.06) -->
+          <line x1="87" y1="87" x2="164" y2="31.06" stroke="#0284c7" stroke-width="0.65" stroke-dasharray="3.2,1.6" />
+          <!-- 72 deg: dy=77 -> dx=77/tan72=25.02 -> (112.02, 10) -->
+          <line x1="87" y1="87" x2="112.02" y2="10" stroke="#dc2626" stroke-width="0.65" stroke-dasharray="1.4,1.4" />
+          <!-- 108 deg: (61.98, 10) -->
+          <line x1="87" y1="87" x2="61.98" y2="10" stroke="#0284c7" stroke-width="0.65" stroke-dasharray="3.2,1.6" />
+          <!-- 144 deg: (10, 31.06) -->
+          <line x1="87" y1="87" x2="10" y2="31.06" stroke="#dc2626" stroke-width="0.65" stroke-dasharray="1.4,1.4" />
+
+          <!-- Highlight the target 0°–36° wedge -->
+          <path d="M87,87 L155,87 L142.01,47.03 Z" fill="#fef3c7" fill-opacity="0.35" />
+
+          <!-- Angle labels around O -->
+          <path d="M107,87 A20,20 0 0 0 103.18,75.24" fill="none" stroke="#0284c7" stroke-width="0.45" />
+          <text x="108.5" y="82.5" font-size="3.1" font-weight="800" fill="#0284c7">36°</text>
+          <text x="148" y="34" font-size="3.0" font-weight="700" fill="#0284c7">36° 谷線</text>
+          <text x="114" y="16" font-size="3.0" font-weight="700" fill="#dc2626">72° 山線</text>
+          <text x="45" y="16" font-size="3.0" font-weight="700" fill="#0284c7">108° 谷線</text>
+          <text x="13" y="34" font-size="3.0" font-weight="700" fill="#dc2626">144° 山線</text>
+
+          <!-- RED SCISSOR CUT: beta = 18° from P0(155,87) to Q1(108.01,71.73) -->
+          <line x1="155" y1="87" x2="108.01" y2="71.73" stroke="#e11d48" stroke-width="1.15" />
+          <circle cx="155" cy="87" r="1.2" fill="#e11d48" />
+          <circle cx="108.01" cy="71.73" r="1.2" fill="#e11d48" />
+          <text x="129" y="84.5" font-size="3.3" font-weight="900" fill="#be123c" text-anchor="middle">✂ 紅線 β=18°（黃金五角星）</text>
+
+          <!-- GREEN SCISSOR CUT: beta = 54° from P0(155,87) to Q_pent(131.51,54.66) -->
+          <line x1="155" y1="87" x2="131.51" y2="54.66" stroke="#059669" stroke-width="0.8" stroke-dasharray="2.5,1.4" />
+          <circle cx="131.51" cy="54.66" r="1.0" fill="#059669" />
+          <text x="148" y="65" font-size="2.9" font-weight="800" fill="#047857" text-anchor="middle">✂ β=54°</text>
+          <text x="148" y="69" font-size="2.7" font-weight="700" fill="#047857" text-anchor="middle">(正五邊形)</text>
+
+          <!-- Center O -->
+          <circle cx="87" cy="87" r="1.4" fill="#0f172a" />
+          <text x="84.5" y="92.5" font-size="3.8" font-weight="900" fill="#0f172a">O</text>
+          <text x="156" y="91.5" font-size="3.2" font-weight="800" fill="#be123c">P₀</text>
+          <text x="102" y="69.5" font-size="3.2" font-weight="800" fill="#be123c">Q₁</text>
+
+          <!-- Bottom measurement callout -->
+          <text x="87" y="159" font-size="3.2" font-weight="700" fill="#475569" text-anchor="middle">外半徑 OP₀ = 6.80 cm ｜ 內半徑 OQ₁ = 2.60 cm ｜ 實測比值 2.60 ÷ 6.80 ≈ 0.382 (= 1/φ²)</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="tips-grid" style="margin-bottom:5px;">
+          <div class="tips-box">
+            <strong>✂️ 成功秘訣：</strong>① 摺成 10 層時務必讓所有射線精準對齊中心點 O；② 剪刀從 <strong>P₀</strong> 筆直對準 <strong>Q₁</strong> 一口氣剪斷（紙較厚可握緊再剪）；③ 剪完別急著丟掉外圈廢料，展開來竟然也是一個完美鏤空五角星框！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印 100% 校準尺（實長 5.0 cm）</div>
+            <svg viewBox="0 0 56 11" width="56mm" height="11mm">
+              <line x1="3" y1="6.5" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" />
+              <line x1="3" y1="3" x2="3" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="3" y="10" font-size="2.6" text-anchor="middle">0</text>
+              <line x1="13" y1="4" x2="13" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="13" y="10" font-size="2.6" text-anchor="middle">1</text>
+              <line x1="23" y1="4" x2="23" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="23" y="10" font-size="2.6" text-anchor="middle">2</text>
+              <line x1="33" y1="4" x2="33" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="33" y="10" font-size="2.6" text-anchor="middle">3</text>
+              <line x1="43" y1="4" x2="43" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="43" y="10" font-size="2.6" text-anchor="middle">4</text>
+              <line x1="53" y1="3" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="53" y="10" font-size="2.6" text-anchor="middle">5cm</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="sheet-footer">
+          <span>摺紙裡的數學世界｜UNIT 11 實作底圖 A（一刀剪五角星）</span>
+          <span>第 3 頁／共 4 頁（100% 原尺寸列印）</span>
+        </footer>
+      </div>
+    </article>
+
+    <!-- PAGE 4: Real-scale One-Cut Scalene Triangle + Symmetric Cross -->
+    <article id="page4" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實作底圖 B｜一刀剪「不等邊三角形」與「對稱十字架」</div>
+            <div class="sheet-sub">100% 原尺寸列印｜13-14-15 不等邊三角形（內切圓半徑 r = 2.40 cm）＋ 8 層對稱十字</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+        <div class="tpl-note">
+          <strong>進階挑戰操作：</strong>先沿虛線框剪下上半部<strong>不等邊三角形紙片</strong>：① 沿三條<strong>藍色角平分線（IA、IB、IC）</strong>摺山線，使三邊兩兩靠攏；② 再沿三條<strong>綠色垂線（ID、IE、IF 及延長線）</strong>輔助摺平；③ 確認三條紅色邊線完全重疊在一直線上後，<strong>一刀剪下</strong>！下半部<strong>十字架</strong>則依序對摺水平、垂直與 45° 斜線（8 層）即可一刀剪出！
+        </div>
+      </div>
+
+      <div class="tpl-wrap">
+        <svg viewBox="0 0 174 174" width="174mm" height="174mm" xmlns="http://www.w3.org/2000/svg">
+          <!-- TOP PANEL: One-Cut Scalene 13-14-15 Triangle (x: 10..164, y: 4..102) -->
+          <rect x="10" y="4" width="154" height="98" fill="#fff" stroke="#0f172a" stroke-width="0.6" stroke-dasharray="3,1.5" />
+          <text x="14" y="10.5" font-size="3.3" font-weight="900" fill="#0f172a">【挑戰 1】一刀剪不等邊三角形（7.8 × 8.4 × 9.0 cm｜內心 I，r = 2.40 cm）</text>
+
+          <!-- Exact coordinates: B(45,92), C(129,92), A(75,20), I(81,68), r=24 -->
+          <!-- Foot D(81,92), E(100.2,53.6), F(58.85,58.77) -->
+          <!-- Faint incircle -->
+          <circle cx="81" cy="68" r="24" fill="#fef3c7" fill-opacity="0.3" stroke="#d97706" stroke-width="0.35" stroke-dasharray="1.8,1.5" />
+
+          <!-- Extended green perpendiculars from I through D, E, F to box edges -->
+          <!-- ID: vertical x=81, y=68..102 -->
+          <line x1="81" y1="68" x2="81" y2="102" stroke="#059669" stroke-width="0.65" stroke-dasharray="2.4,1.4" />
+          <!-- IE: dir (19.2, -14.4) = (4, -3); from (81,68) to box top/right: t=20.75 -> (164, 5.75) -->
+          <line x1="81" y1="68" x2="164" y2="5.75" stroke="#059669" stroke-width="0.65" stroke-dasharray="2.4,1.4" />
+          <!-- IF: dir (-22.15, -9.23) = (-12, -5); from (81,68) to x=10: dx=-71 -> dy=-29.58 -> (10, 38.42) -->
+          <line x1="81" y1="68" x2="10" y2="38.42" stroke="#059669" stroke-width="0.65" stroke-dasharray="2.4,1.4" />
+
+          <!-- Blue angle bisectors IA, IB, IC (trimmed cleanly below card title!) -->
+          <!-- I(81,68) -> A(75,20): dir (-1, -8); stop at y=14 -> x=74.25 -->
+          <line x1="81" y1="68" x2="74.25" y2="14" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="3.5,1.5" />
+          <!-- I(81,68) -> B(45,92): dir (-36, 24) = (-3, 2); to y=102: x=30 -->
+          <line x1="81" y1="68" x2="30" y2="102" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="3.5,1.5" />
+          <!-- I(81,68) -> C(129,92): dir (48, 24) = (2, 1); to y=102: x=149 -->
+          <line x1="81" y1="68" x2="149" y2="102" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="3.5,1.5" />
+
+          <!-- Red target triangle ABC -->
+          <polygon points="75,20 45,92 129,92" fill="none" stroke="#e11d48" stroke-width="1.15" />
+
+          <!-- Right angle ticks at D, E, F -->
+          <rect x="81" y="89.2" width="2.8" height="2.8" fill="none" stroke="#059669" stroke-width="0.45" />
+          <circle cx="81" cy="68" r="1.4" fill="#0f172a" />
+          <circle cx="81" cy="92" r="0.9" fill="#059669" />
+          <circle cx="100.2" cy="53.6" r="0.9" fill="#059669" />
+          <circle cx="58.85" cy="58.77" r="0.9" fill="#059669" />
+
+          <!-- Labels -->
+          <text x="77.5" y="18.5" font-size="3.6" font-weight="900" fill="#be123c">A</text>
+          <text x="39.5" y="94.5" font-size="3.6" font-weight="900" fill="#be123c">B</text>
+          <text x="131.5" y="94.5" font-size="3.6" font-weight="900" fill="#be123c">C</text>
+          <text x="83" y="66.5" font-size="3.6" font-weight="900" fill="#0f172a">I (內心)</text>
+          <text x="83" y="83" font-size="3.0" font-weight="800" fill="#047857">r = 2.40 cm</text>
+          <text x="82.5" y="96.5" font-size="2.9" font-weight="700" fill="#047857">D</text>
+          <text x="104.5" y="51.5" font-size="2.9" font-weight="700" fill="#047857">E</text>
+          <text x="52.5" y="56.5" font-size="2.9" font-weight="700" fill="#047857">F</text>
+          <text x="14" y="34" font-size="2.9" font-weight="700" fill="#047857">綠虛線＝垂線（谷）</text>
+          <text x="115" y="99" font-size="2.9" font-weight="700" fill="#0284c7">藍虛線＝角平分線（山）</text>
+          <text x="51" y="45" font-size="2.8" font-weight="700" fill="#be123c" transform="rotate(-67, 51, 45)">7.8 cm</text>
+          <text x="108" y="46" font-size="2.8" font-weight="700" fill="#be123c" transform="rotate(53, 108, 46)">9.0 cm</text>
+          <text x="64" y="96.2" font-size="2.8" font-weight="700" fill="#be123c">8.4 cm</text>
+
+          <!-- BOTTOM PANEL: One-Cut Symmetric Cross (x: 10..164, y: 108..170) -->
+          <rect x="10" y="108" width="154" height="62" fill="#fff" stroke="#0f172a" stroke-width="0.6" stroke-dasharray="3,1.5" />
+          <text x="14" y="114.5" font-size="3.3" font-weight="900" fill="#0f172a">【挑戰 2】一刀剪對稱十字架（沿黑線對摺水平→垂直→藍線 45° 斜摺成 8 層，一刀剪紅線！）</text>
+
+          <!-- Cross centered at (87, 141), arm half-length=22, half-width=8 -->
+          <!-- Symmetry axes inside 56x52 square around (87,141): x=59..115, y=115..167 -->
+          <rect x="61" y="116" width="52" height="52" fill="#f8fafc" stroke="#94a3b8" stroke-width="0.4" />
+          <!-- Horizontal & Vertical center folds -->
+          <line x1="61" y1="142" x2="113" y2="142" stroke="#0f172a" stroke-width="0.6" stroke-dasharray="3.5,1.5" />
+          <line x1="87" y1="116" x2="87" y2="168" stroke="#0f172a" stroke-width="0.6" stroke-dasharray="3.5,1.5" />
+          <!-- 45° diagonal folds -->
+          <line x1="61" y1="116" x2="113" y2="168" stroke="#0284c7" stroke-width="0.6" stroke-dasharray="2.5,1.5" />
+          <line x1="113" y1="116" x2="61" y2="168" stroke="#0284c7" stroke-width="0.6" stroke-dasharray="2.5,1.5" />
+          <!-- Extra crease for 90-degree inner corner alignment: vertical/horizontal through (95,134) -->
+          <line x1="95" y1="116" x2="95" y2="168" stroke="#059669" stroke-width="0.45" stroke-dasharray="1.6,1.6" />
+          <line x1="79" y1="116" x2="79" y2="168" stroke="#059669" stroke-width="0.45" stroke-dasharray="1.6,1.6" />
+          <line x1="61" y1="134" x2="113" y2="134" stroke="#059669" stroke-width="0.45" stroke-dasharray="1.6,1.6" />
+          <line x1="61" y1="150" x2="113" y2="150" stroke="#059669" stroke-width="0.45" stroke-dasharray="1.6,1.6" />
+
+          <!-- Red Cross target -->
+          <polygon points="79,120 95,120 95,134 109,134 109,150 95,150 95,164 79,164 79,150 65,150 65,134 79,134"
+            fill="#fff1f2" fill-opacity="0.55" stroke="#e11d48" stroke-width="1.1" />
+
+          <!-- Right-side quick guide text -->
+          <text x="118" y="130" font-size="3.0" font-weight="800" fill="#0f172a">步驟速覽：</text>
+          <text x="118" y="136" font-size="2.8" fill="#334155">1. 沿黑虛線上下左右對摺</text>
+          <text x="118" y="142" font-size="2.8" fill="#0284c7">2. 沿藍斜線 45° 對摺成 8 層</text>
+          <text x="118" y="148" font-size="2.8" fill="#047857">3. 沿綠線把直角翻折對齊</text>
+          <text x="118" y="154" font-size="2.8" font-weight="800" fill="#be123c">4. 沿紅線直剪一刀即完成！</text>
+          <text x="14" y="136" font-size="2.8" fill="#475569">想想看：為何多出</text>
+          <text x="14" y="142" font-size="2.8" fill="#475569">4 條綠色垂線？因</text>
+          <text x="14" y="148" font-size="2.8" fill="#475569">為十字有直角轉折</text>
+          <text x="14" y="154" font-size="2.8" fill="#475569">需將直邊折共線！</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="tips-grid" style="margin-bottom:5px;">
+          <div class="tips-box">
+            <strong>💡 教學提示：</strong>不等邊三角形只需摺 <strong>3 條藍線 + 3 條綠線</strong>（共 6 條摺痕，構成最簡直骨架），就能讓 3 條長度完全不同的紅線完美共線！對照紅線是否疊成一條，再動刀保證一次成功！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印 100% 校準尺（實長 5.0 cm）</div>
+            <svg viewBox="0 0 56 11" width="56mm" height="11mm">
+              <line x1="3" y1="6.5" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" />
+              <line x1="3" y1="3" x2="3" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="3" y="10" font-size="2.6" text-anchor="middle">0</text>
+              <line x1="13" y1="4" x2="13" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="13" y="10" font-size="2.6" text-anchor="middle">1</text>
+              <line x1="23" y1="4" x2="23" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="23" y="10" font-size="2.6" text-anchor="middle">2</text>
+              <line x1="33" y1="4" x2="33" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="33" y="10" font-size="2.6" text-anchor="middle">3</text>
+              <line x1="43" y1="4" x2="43" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="43" y="10" font-size="2.6" text-anchor="middle">4</text>
+              <line x1="53" y1="3" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="53" y="10" font-size="2.6" text-anchor="middle">5cm</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="sheet-footer">
+          <span>摺紙裡的數學世界｜UNIT 11 實作底圖 B（不等邊三角形與對稱十字）</span>
+          <span>第 4 頁／共 4 頁（100% 原尺寸列印）</span>
+        </footer>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    const btnStudent = document.getElementById('btnStudent');
+    const btnTeacher = document.getElementById('btnTeacher');
+    const selScope = document.getElementById('selScope');
+    const pages = { p1: document.getElementById('page1'), p2: document.getElementById('page2'), p3: document.getElementById('page3'), p4: document.getElementById('page4') };
+
+    function setMode(teacher) {
+      document.body.classList.toggle('show-answers', teacher);
+      btnStudent.classList.toggle('active', !teacher);
+      btnTeacher.classList.toggle('active', teacher);
+    }
+    btnStudent.addEventListener('click', () => setMode(false));
+    btnTeacher.addEventListener('click', () => setMode(true));
+
+    function applyScope() {
+      const v = selScope.value;
+      pages.p1.classList.toggle('hidden-page', !(v === 'all' || v === 'ws'));
+      pages.p2.classList.toggle('hidden-page', !(v === 'all' || v === 'ws'));
+      pages.p3.classList.toggle('hidden-page', !(v === 'all' || v === 'tpl' || v === 'p3'));
+      pages.p4.classList.toggle('hidden-page', !(v === 'all' || v === 'tpl' || v === 'p4'));
+    }
+    selScope.addEventListener('change', applyScope);
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+  </script>
+<script>
+(()=>{
+ const wrap=document.querySelector('.pages-wrap'),buttons=document.querySelectorAll('.paper-tools button')
+ let full=false
+ function size(){
+  wrap.style.setProperty('--paper-scale',full?1:Math.min(1,(wrap.clientWidth-6)/(210*96/25.4)))
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(full))))
+  if(!full)wrap.scrollLeft=0
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const pages=[...wrap.querySelectorAll('.sheet')].filter(p=>p.offsetHeight)
+  const current=pages.find(p=>p.getBoundingClientRect().bottom>60)
+  const y=current?.getBoundingClientRect().top
+  full=!!i;size()
+  if(current)window.scrollBy(0,current.getBoundingClientRect().top-y)
+ })
+ window.addEventListener('resize',size);size()
+})()
+</script></body>
+</html>

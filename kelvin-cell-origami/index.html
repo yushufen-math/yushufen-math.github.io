@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 16｜蜂巢與泡沫的極致幾何——開爾文十四面體（截角八面體）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    :root { --bg:#081224; --card:#10203d; --border:rgba(56,189,248,0.24); --text:#f8fafc; --muted:#cbd5e1; --accent:#0284c7; --accent2:#fbbf24; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif; background:radial-gradient(circle at top,#16325c 0%,var(--bg) 62%); color:var(--text); min-height:100vh; padding:28px 18px 44px; line-height:1.65; }
+    .container { max-width:980px; margin:0 auto; }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:22px; }
+    .badge { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:rgba(251,191,36,0.16); border:1px solid rgba(251,191,36,0.45); color:#fde68a; font-weight:800; font-size:13px; }
+    .back-link { color:#e2e8f0; text-decoration:none; font-size:13px; font-weight:700; padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:rgba(15,23,42,0.6); }
+    .back-link:hover { border-color:#fbbf24; color:#fff; }
+    .hero { background:linear-gradient(135deg,rgba(2,132,199,0.28),rgba(8,18,36,0.92)); border:1px solid rgba(251,191,36,0.38); border-radius:20px; padding:28px 26px; margin-bottom:22px; box-shadow:0 20px 50px rgba(0,0,0,0.38); }
+    .hero h1 { font-size:clamp(24px,3.6vw,34px); font-weight:900; margin-bottom:10px; }
+    .hero p { color:#e2e8f0; font-size:15px; max-width:780px; }
+    .meta-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .chip { font-size:12.5px; font-weight:700; padding:4px 11px; border-radius:999px; background:rgba(15,23,42,0.75); border:1px solid var(--border); color:#e0f2fe; }
+    .prep-bar { background:rgba(251,191,36,0.12); border:1px solid rgba(251,191,36,0.36); border-left:4px solid #fbbf24; border-radius:12px; padding:12px 16px; margin-bottom:22px; font-size:13.5px; color:#fef3c7; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:18px; margin-bottom:24px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; transition:transform .2s,border-color .2s; }
+    .card:hover { transform:translateY(-3px); border-color:rgba(251,191,36,0.65); }
+    .card h2 { font-size:19px; font-weight:800; margin-bottom:6px; }
+    .card p { font-size:13.8px; color:var(--muted); }
+    .card ul { margin:8px 0 0 18px; color:#e2e8f0; font-size:13.2px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; border-radius:11px; font-weight:800; font-size:14.5px; text-decoration:none; color:#fff; background:linear-gradient(135deg,#0284c7,#2563eb); }
+    .btn.secondary { background:linear-gradient(135deg,#d97706,#f59e0b); }
+    .highlights { background:rgba(16,32,61,0.78); border:1px solid var(--border); border-radius:16px; padding:18px 20px; }
+    .highlights h3 { font-size:15.5px; font-weight:800; color:#fde68a; margin-bottom:10px; }
+    .hl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+    .hl-item { background:rgba(15,23,42,0.7); border:1px solid var(--border); border-radius:11px; padding:12px; font-size:13px; color:#e2e8f0; }
+    .hl-item strong { display:block; color:#fff; margin-bottom:4px; }
+    footer { margin-top:24px; text-align:center; font-size:12.5px; color:#94a3b8; }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">🫧 UNIT 16｜學期總壓軸・三維空間無縫密鋪與極小表面積</span>
+      <a class="back-link" href="../index.html">← 課程總目錄</a><a href="../student.html#u16" style="margin-left:6px;background:#174997;color:white;padding:10px;border-radius:10px;font-size:14px;text-decoration:none">單元小測驗 →</a>
+    </div>
+
+    <section class="hero">
+      <h1>蜂巢與泡沫的極致幾何——開爾文十四面體（截角八面體）</h1>
+      <p>正六邊形能以最省材料的周長鋪滿二維平面（蜂巢）；那麼在三維空間裡，什麼立體能「完全沒有縫隙」堆滿整個宇宙，同時又像肥皂泡沫一樣省下最多表面積？壓軸單元帶你親手剪摺「單張 14 面花瓣展開圖」，拼出 6 個正方形＋8 個正六邊形的開爾文十四面體，並讓全班的作品無縫卡扣成一座立體分子晶格！</p>
+      <div class="meta-chips">
+        <span class="chip">🎯 建議課時：2 小時（學期總結展演）</span>
+        <span class="chip">📐 核心數學：阿基米德立體・截角法・歐拉公式・BCC 三維空間密鋪</span>
+        <span class="chip">🖨️ 100% 離線可用・免安裝</span>
+      </div>
+    </section>
+
+    <div class="prep-bar">
+      <strong>🎒 課堂準備清單：</strong>每位學生列印 <strong>第 3 頁（海藍金版）與第 4 頁（珊瑚翡翠版）單張 14 面開爾文展開圖</strong>（建議 120–160 gsm 雲彩紙或西卡紙！）、剪刀、白膠或口紅膠、直尺（壓線用）。每人做 2 顆，下課時全班一起拼成巨型 3D 無縫蜂巢泡泡牆！
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div>
+          <h2>🫧 3D 單張展開摺疊與空間密鋪模擬器</h2>
+          <p>承襲 UNIT 05–07 單張展開圖直覺路線，嚴格通過 24 頂點 3D 剛體閉合驗證，並內建 BCC 3D 空間堆疊實驗室！</p>
+          <ul>
+            <li><strong>階段一（單張展開 3 步驟）：</strong>認識 14 面花瓣展開圖 → 沿 13 條摺線立體摺起 → 23 個無干涉邊瓣黏合完工！</li>
+            <li><strong>階段二 Lab 1：</strong>正八面體 1/3 截角變形秀（親眼看 6 個尖角切掉 1/3，瞬間長出 6 個正方形＋8 個正六邊形！）</li>
+            <li><strong>階段二 Lab 2：</strong>3D 空間無縫密鋪（體心立方 BCC 晶格：動態推合 9 顆開爾文十四面體，100% 零縫隙填滿空間！）</li>
+            <li><strong>階段二 Lab 3：</strong>全學期 16 單元數學摺紙知識地圖總覽（歐拉公式與全學期幾何定理大串聯！）</li>
+          </ul>
+        </div>
+        <a class="btn" href="./simulator.html">▶ 開啟 3D 互動模擬器</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>📄 國高中探究學習單與 2 張 1:1 展開底圖</h2>
+          <p>4 頁 A4 原尺寸列印，支援「學生空白版／教師紅字解答版」一鍵切換與分頁列印。</p>
+          <ul>
+            <li><strong>第 1 頁：</strong>開爾文爵士泡沫猜想、單張 14 面展開圖 3 步摺黏檢核與歐拉公式 (V=24, E=36, F=14) 實測</li>
+            <li><strong>第 2 頁：</strong>1/3 截角幾何推導、表面積與體積對比正立方體（等體積省下多少表面積？）、學期總結反思</li>
+            <li><strong>第 3 頁（底圖 A）：</strong>100% 原尺寸 14 面花瓣展開圖（海藍／琥珀版，23 個零干涉黏貼邊瓣，邊長 16.58 mm！）</li>
+            <li><strong>第 4 頁（底圖 B）：</strong>100% 原尺寸 14 面花瓣展開圖（珊瑚紅／翡翠版，與底圖 A 拼成雙色無縫卡扣組！）</li>
+          </ul>
+        </div>
+        <a class="btn secondary" href="./worksheet.html">🖨️ 開啟學習單與 1:1 底圖</a>
+      </div>
+    </div>
+
+    <section class="highlights">
+      <h3>✨ 本單元四大數學與科學亮點</h3>
+      <div class="hl-grid">
+        <div class="hl-item"><strong>1. 阿基米德截角魔法</strong>把 UNIT 06 的正八面體 6 個頂點各切掉 1/3 邊長，原本的 8 個正△變成 8 個正六邊形，6 個切口變成 6 個正方形！</div>
+        <div class="hl-item"><strong>2. 唯一的純平移阿基米德空間密鋪</strong>在 13 種阿基米德立體中，開爾文十四面體是「唯一」能只靠純平移就 100% 零縫隙填滿整個三維空間的立體！</div>
+        <div class="hl-item"><strong>3. 開爾文爵士與肥皂泡沫（極小表面積）</strong>等體積下，它的表面積比正立方體省下超過 <strong>11.4%</strong>！更是北京「水立方」游泳中心鋼架結構的靈感起點！</div>
+        <div class="hl-item"><strong>4. 體心立方（BCC）晶體與歐拉公式</strong>V = 24、E = 36、F = 14 → 24 − 36 + 14 = 2，正好是鐵、鉻、鎢等金屬原子在三維空間的維格納-賽茲晶胞！</div>
+      </div>
+    </section>
+
+    <footer>摺紙裡的數學世界｜UNIT 16 蜂巢與泡沫的極致幾何——開爾文十四面體（學期壓軸單元）</footer>
+  </div>
+</body>
+</html>

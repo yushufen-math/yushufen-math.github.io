@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>正八面體與對偶魔法 3D 摺紙互動學習器（先學會摺紙・再理解證明）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    :root[data-theme="light"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+      --primary-fg: #ffffff;
+      --accent: #0284c7;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --success: #059669;
+      --canvas-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #e2e8f0 100%);
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-fg: #ffffff;
+      --accent: #38bdf8;
+      --blue: #3b82f6;
+      --purple: #a78bfa;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --success: #34d399;
+      --canvas-grad: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    button { font-family: inherit; cursor: pointer; }
+    input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--primary); }
+    input[type="checkbox"] { cursor: pointer; accent-color: var(--primary); width: 15px; height: 15px; flex-shrink: 0; }
+
+    .app { max-width: 1420px; margin: 0 auto; padding: 10px 14px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+
+    /* Header */
+    .header { padding: 10px 15px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 16px; flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(13, 148, 136, 0.28);
+    }
+    .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title-row h1 { font-size: 17.5px; font-weight: 900; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+      background: var(--primary); color: #fff;
+    }
+    .subtitle { font-size: 12px; color: var(--muted); }
+
+    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .phase-switch {
+      display: inline-flex; padding: 3px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--content); gap: 3px;
+    }
+    .phase-btn {
+      padding: 6px 12px; border-radius: 7px; border: none;
+      font-size: 13px; font-weight: 800; background: transparent; color: var(--fg);
+      transition: all 0.15s;
+    }
+    .phase-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25); }
+    .phase-btn.theory.active { background: var(--purple); box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25); }
+
+    .tool-btn {
+      padding: 6px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Stage Bar */
+    .stage-bar {
+      padding: 8px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .bar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .net-tabs {
+      display: inline-flex; padding: 3px; border-radius: 9px;
+      background: var(--content); border: 1px solid var(--border); gap: 3px;
+    }
+    .net-btn {
+      padding: 5px 10px; border-radius: 6px; border: none;
+      font-size: 12px; font-weight: 800; background: transparent; color: var(--muted);
+      transition: all 0.15s;
+    }
+    .net-btn.active { background: #0284c7; color: #fff; }
+    .stage-steps-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .stage-btn {
+      padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+      transition: all 0.15s; white-space: nowrap;
+    }
+    .stage-btn:hover { border-color: var(--primary); }
+    .stage-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .stage-btn.theory-btn.active { background: var(--purple); border-color: var(--purple); }
+
+    .movie-btn {
+      padding: 6px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 800;
+      border: none; background: linear-gradient(135deg, #059669, #0284c7); color: #fff;
+      box-shadow: 0 2px 7px rgba(5, 150, 105, 0.25); flex-shrink: 0;
+    }
+    .movie-btn.playing { background: linear-gradient(135deg, #d97706, #ea580c); }
+
+    /* Main Grid */
+    .main-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+    @media (min-width: 1024px) { .main-grid { grid-template-columns: minmax(0, 1fr) 410px; } }
+
+    .canvas-card { overflow: hidden; display: flex; flex-direction: column; }
+    .stage-banner {
+      padding: 9px 14px; background: var(--content); border-bottom: 1px solid var(--border);
+      font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .stage-banner .hint { font-weight: 800; }
+    .stage-banner .meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); font-size: 12px; }
+
+    .canvas-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 11;
+      min-height: 390px; max-height: 74vh;
+      background: var(--canvas-grad);
+    }
+
+    .canvas-hud-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; gap: 8px; flex-wrap: wrap;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: color-mix(in srgb, var(--card) 86%, transparent);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12px; font-weight: 700; color: var(--fg);
+      display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+    .cam-btns { display: inline-flex; gap: 4px; pointer-events: auto; }
+    .cam-btn {
+      padding: 4px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 88%, transparent);
+      backdrop-filter: blur(6px); color: var(--fg);
+    }
+    .cam-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .canvas-hud-bottom {
+      position: absolute; bottom: 10px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; gap: 8px; flex-wrap: wrap;
+    }
+    .legend {
+      pointer-events: auto;
+      background: color-mix(in srgb, var(--card) 86%, transparent);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 9px; padding: 4px 10px;
+      font-size: 11.5px; color: var(--muted);
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+    .leg-line { width: 18px; height: 0; border-top: 2.5px dashed #2563eb; display: inline-block; }
+    .leg-line.mtn { border-top-style: dotted; border-top-color: #dc2626; }
+    .leg-line.ref { border-top-style: solid; border-top-color: #059669; }
+
+    /* Playbar */
+    .playbar {
+      padding: 10px 14px; border-top: 1px solid var(--border);
+      background: var(--content);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .play-ctrl { display: flex; align-items: center; gap: 6px; }
+    .pbtn {
+      padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+    }
+    .pbtn:hover { border-color: var(--primary); color: var(--primary); }
+    .pbtn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .slider-wrap { flex: 1; min-width: 170px; display: flex; align-items: center; gap: 9px; }
+    .slider-label { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .slider-val { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800; min-width: 38px; text-align: right; }
+
+    /* Sidebar Panel */
+    .side-card { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .step-kicker {
+      display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px;
+      border-radius: 999px; background: rgba(13, 148, 136, 0.14); color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .step-kicker.purple { background: rgba(124, 58, 237, 0.14); color: var(--purple); }
+    .step-title { font-size: 17px; font-weight: 900; line-height: 1.3; }
+    .mantra-pill {
+      background: linear-gradient(135deg, rgba(13, 148, 136, 0.12), rgba(2, 132, 199, 0.1));
+      border: 1px solid rgba(13, 148, 136, 0.32);
+      border-radius: 10px; padding: 8px 11px;
+      font-size: 13.5px; font-weight: 900; color: var(--primary);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .step-desc { font-size: 13.5px; color: var(--fg); line-height: 1.65; }
+
+    .tip-box {
+      background: var(--content); border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 10px 12px; font-size: 12.8px; line-height: 1.6;
+    }
+    .tip-box.purple { border-left-color: var(--purple); }
+    .tip-box.warn { border-left-color: var(--warn); }
+    .tip-box strong { display: block; margin-bottom: 2px; font-size: 13px; }
+
+    .swatch-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .swatch {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+    }
+    .swatch.active { border-color: var(--fg); transform: scale(1.12); }
+
+    .ctrl-section {
+      background: var(--content); border: 1px solid var(--border);
+      border-radius: 11px; padding: 11px 12px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .ctrl-title { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .choice-btn {
+      padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      transition: all 0.15s;
+    }
+    .choice-btn:hover { border-color: var(--purple); }
+    .choice-btn.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+      padding: 7px 6px; text-align: center;
+    }
+    .stat-box .num { font-size: 18px; font-weight: 900; line-height: 1.15; }
+    .stat-box .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .formula-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; font-size: 13px; line-height: 1.65;
+    }
+    .formula-box .eq {
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 14.5px; font-weight: 800; color: var(--purple);
+      text-align: center; margin: 4px 0;
+    }
+    .chk-row { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; font-weight: 700; }
+    .chk-row label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+
+    .step-nav { display: flex; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .nav-btn {
+      flex: 1; padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+    }
+    .nav-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .nav-btn.next { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .nav-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="card header">
+      <div class="brand">
+        <div class="brand-icon">八</div>
+        <div>
+          <div class="title-row">
+            <h1>正八面體與對偶魔法 3D 摺紙互動學習器</h1>
+            <span class="badge">UNIT 06・經典混搭純平面版</span>
+          </div>
+          <div class="subtitle">單張展開圖 3 步立體摺起（附兩款 4.33 cm 展開圖）× 對偶變形 × 二面角互補 × 空間密鋪</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="phase-switch" role="tablist">
+          <button id="btnPhaseFold" class="phase-btn active">✋ 第一篇：純操作摺紙</button>
+          <button id="btnPhaseTheory" class="phase-btn theory">📐 第二篇：數學探究</button>
+        </div>
+        <button id="btnSound" class="tool-btn">🔊 音效：開</button>
+        <button id="btnTheme" class="tool-btn">🌙 暗色投影</button>
+        <a class="tool-btn" href="./worksheet.html">🖨️ 學習單</a>
+        <a class="tool-btn" href="./index.html">🏠 首頁</a>
+      <a class="tool-btn" href="../index.html">📚 總目錄</a>
+      </div>
+    </header>
+
+    <!-- Stage Selector Bar -->
+    <section class="card stage-bar">
+      <div class="bar-left" id="stageBarLeft"></div>
+      <div id="stageBarRight">
+        <button id="btnMovie" class="movie-btn">▶ 一鏡到底播放</button>
+      </div>
+    </section>
+
+    <!-- Main Content Grid -->
+    <main class="main-grid">
+      <section class="card canvas-card">
+        <div class="stage-banner">
+          <span class="hint" id="bannerHint">拖曳畫布可 360° 自由旋轉 3D 模型・滾輪縮放視角</span>
+          <span class="meta" id="bannerMeta">3D 互動視角</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="stageCanvas"></canvas>
+
+          <div class="canvas-hud-top">
+            <div class="hud-pill" id="hudStatus">正八面體｜步驟 1 / 3</div>
+            <div class="cam-btns">
+              <button class="cam-btn" id="camTop">俯視</button>
+              <button class="cam-btn" id="camIso">立體</button>
+              <button class="cam-btn" id="camReset">重置</button>
+            </div>
+          </div>
+
+          <div class="canvas-hud-bottom">
+            <div class="legend" id="canvasLegend">
+              <span class="leg-item"><span class="leg-line"></span>谷摺（向內折）</span>
+              <span class="leg-item"><span class="leg-line mtn"></span>山摺（向外折）</span>
+              <span class="leg-item"><span class="leg-line ref"></span>對齊基準線</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="playbar">
+          <div class="play-ctrl">
+            <button id="btnPlayStep" class="pbtn primary">▶ 播放動畫</button>
+            <button id="btnReplayStep" class="pbtn">↺ 重播</button>
+          </div>
+          <div class="slider-wrap">
+            <span class="slider-label" id="sliderLabel">翻摺進度</span>
+            <input type="range" id="foldSlider" min="0" max="100" value="100" />
+            <span class="slider-val" id="sliderVal">100%</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card side-card" id="sidePanel"></aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      /* =======================================================================
+         1. Offline Web Audio Origami Sound Synthesizer
+      ======================================================================= */
+      let audioCtx = null;
+      let soundOn = true;
+
+      function ensureAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playPaperRustle(duration = 0.22, pitch = 1450) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const len = Math.floor(ctx.sampleRate * duration);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI) * 0.28;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(pitch * 0.7, now);
+        bp.frequency.exponentialRampToValueAtTime(pitch * 1.4, now + duration);
+        bp.Q.value = 1.6;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + duration * 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        src.connect(bp); bp.connect(gain); gain.connect(ctx.destination);
+        src.start(now);
+      }
+
+      function playCreaseSnap() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(540, now);
+        osc.frequency.exponentialRampToValueAtTime(170, now + 0.07);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.09);
+      }
+
+      /* =======================================================================
+         2. 3D Math Helpers
+      ======================================================================= */
+      const V3 = {
+        add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+        sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+        scale: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+        dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+        cross: (a, b) => [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0]
+        ],
+        len: (a) => Math.hypot(a[0], a[1], a[2]),
+        norm: (a) => {
+          const l = Math.hypot(a[0], a[1], a[2]) || 1;
+          return [a[0] / l, a[1] / l, a[2] / l];
+        }
+      };
+
+      function rotateAroundAxis(P, A, U, rad) {
+        const v = V3.sub(P, A);
+        const c = Math.cos(rad), s = Math.sin(rad);
+        const uDotV = V3.dot(U, v);
+        const uCrossV = V3.cross(U, v);
+        return [
+          A[0] + v[0] * c + uCrossV[0] * s + U[0] * uDotV * (1 - c),
+          A[1] + v[1] * c + uCrossV[1] * s + U[1] * uDotV * (1 - c),
+          A[2] + v[2] * c + uCrossV[2] * s + U[2] * uDotV * (1 - c)
+        ];
+      }
+
+      function easeInOut(t) {
+        t = Math.max(0, Math.min(1, t));
+        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      }
+
+      function shadeHex(color, factor) {
+        let r = 128, g = 128, b = 128;
+        if (color.startsWith('#')) {
+          const n = parseInt(color.slice(1), 16);
+          r = (n >> 16) & 255; g = (n >> 8) & 255; b = n & 255;
+        } else {
+          const m = color.match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+          if (m) { r = +m[1]; g = +m[2]; b = +m[3]; }
+        }
+        r = Math.min(255, Math.max(0, Math.round(r * factor)));
+        g = Math.min(255, Math.max(0, Math.round(g * factor)));
+        b = Math.min(255, Math.max(0, Math.round(b * factor)));
+        return `rgb(${r},${g},${b})`;
+      }
+
+      /* =======================================================================
+         3. State & Content Definitions
+      ======================================================================= */
+      const WASHI_PALETTES = [
+        { name: '碧海青', front: '#fffdf7', back: '#0d9488', accent: '#115e59' },
+        { name: '晴空藍', front: '#fffdf7', back: '#3b82f6', accent: '#1d4ed8' },
+        { name: '珊瑚紅', front: '#fffdf7', back: '#ef4444', accent: '#b91c1c' },
+        { name: '山吹黃', front: '#fffdf7', back: '#eab308', accent: '#a16207' },
+        { name: '紫藤紫', front: '#fffdf7', back: '#8b5cf6', accent: '#6d28d9' }
+      ];
+
+      const OCT_PIECE_COLORS = [
+        { main: '#ef4444', light: '#fecaca', name: '紅片 1' },
+        { main: '#3b82f6', light: '#bfdbfe', name: '藍片 2' },
+        { main: '#eab308', light: '#fef08a', name: '黃片 3' },
+        { main: '#10b981', light: '#a7f3d0', name: '綠片 4' }
+      ];
+
+      const state = {
+        phase: 'fold',
+        netType: 'belt',     // 'belt' (Net A) | 'butterfly' (Net B)
+        stepIdx: 1,          // Default directly on Step 2 (3D net folding!) or Step 1 -> let's start at Step 1 (0) or Step 2 (1)? Let's start at Step 0 so student sees flat net, or Step 1 at 100%! Wait: starting at stepIdx: 0 with t: 1 is cleanest!
+        theoryTab: 0,
+        t: 1,
+        playing: false,
+        moviePlaying: false,
+        paletteIdx: 0,
+        yaw: -0.42,
+        pitch: 0.48,
+        zoom: 1.0,
+        targetYaw: -0.42,
+        targetPitch: 0.48,
+        // Lab 1 Dual mode
+        dualMode: 'morph',
+        showDualLines: true,
+        // Lab 2 Dihedral mode
+        dihedralView: 'pair',
+        showCrossSec: true,
+        // Lab 3 Octet Truss
+        showOuterWire: true,
+        showFourTets: true,
+        showCenterOct: true
+      };
+      state.stepIdx = 0;
+
+      const OCT_STEPS = [
+        {
+          short: '1. 認識展開圖',
+          mantra: '一張紙 ＝ 8 個正三角形 ＋ 7 條內部摺線 ＋ 5 片黏貼瓣',
+          title: '步驟 1｜認識正八面體展開圖（可切換兩種造型！）',
+          desc: '沿學習單第 3 頁（斜帶型）或第 4 頁（蝶翼型）的外框剪下一整張展開圖。先用直尺輔助，將 7 條藍色虛線與 5 片黃色邊瓣全部壓出清晰摺痕！',
+          tip: '對偶小彩蛋：正六面體共有 11 種不同展開圖，它的對偶「正八面體」竟然也恰好有 11 種！上方可切換欣賞兩種最經典的造型。',
+          cam: { yaw: 0.0, pitch: 0.22 }
+        },
+        {
+          short: '2. 沿 7 條線立體摺起',
+          mantra: '全部 7 條藍色摺線「同方向向上谷摺」就自動合體！',
+          title: '步驟 2｜沿 7 條摺線同向谷摺（3D 即時立起！）',
+          desc: '拖曳下方進度滑桿，親眼看著平面的 8 個正三角形同步向上立體摺起（相鄰兩面二面角恰為 109.5°），原本分開的 5 組外緣邊會自然精準靠攏！',
+          tip: '完全不會摺錯方向：正八面體是凸多面體，展開圖上所有 7 條內部摺線通通「朝同一側向內折」即可！',
+          cam: { yaw: -0.48, pitch: 0.56 }
+        },
+        {
+          short: '3. 邊瓣黏合完工',
+          mantra: '5 片黃色邊瓣逐一收進內側黏牢 → 純平面正八面體完工！',
+          title: '步驟 3｜收合 5 片邊瓣封口 → 4.33 cm 正八面體完工！',
+          desc: '在 5 片黃色小瓣上塗抹少量口紅膠或貼上雙面膠，順勢塞入對應內側貼緊，一顆超挺、零誤差的純平面正八面體就誕生了！',
+          tip: '雙單元聯動實測：成品邊長精準為 4.33 cm，現在就能拿出 UNIT 05 的單張正四面體面貼面拼合，現場見證 70.5° + 109.5° = 180° 共面！',
+          cam: { yaw: -0.58, pitch: 0.48 }
+        }
+      ];
+
+      /* =======================================================================
+         4. 3D Canvas Engine
+      ======================================================================= */
+      const canvas = document.getElementById('stageCanvas');
+      const ctx = canvas.getContext('2d');
+      let W = 800, H = 560, DPR = 1;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(320, rect.width);
+        H = Math.max(320, rect.height);
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+      }
+
+      function worldToCam(p) {
+        const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+        const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+        const x1 = p[0] * cy - p[1] * sy;
+        const y1 = p[0] * sy + p[1] * cy;
+        const z1 = p[2];
+        const y2 = y1 * cp - z1 * sp;
+        const z2 = y1 * sp + z1 * cp;
+        return [x1, y2, z2];
+      }
+
+      function project(p) {
+        const c = worldToCam(p);
+        const camDist = 6.4;
+        const persp = camDist / Math.max(0.8, camDist - c[2]);
+        const scale = Math.min(W, H) * 0.25 * state.zoom * persp;
+        return { x: W * 0.5 + c[0] * scale, y: H * 0.5 - c[1] * scale, z: c[2], scale };
+      }
+
+      class Scene3D {
+        constructor() { this.items = []; }
+        addPoly(pts, opts = {}) {
+          if (pts.length < 3) return;
+          const proj = pts.map(project);
+          const camPts = pts.map(worldToCam);
+          const e1 = V3.sub(camPts[1], camPts[0]);
+          const e2 = V3.sub(camPts[2], camPts[0]);
+          const n = V3.norm(V3.cross(e1, e2));
+          const facingFront = n[2] >= 0;
+          const nn = facingFront ? n : V3.scale(n, -1);
+          const lightDir = V3.norm([0.35, 0.55, 0.85]);
+          const shade = 0.72 + 0.34 * Math.max(0, V3.dot(nn, lightDir));
+
+          let zSum = 0;
+          for (const cp of camPts) zSum += cp[2];
+          const zAvg = zSum / camPts.length + (opts.zBias || 0);
+
+          const baseColor = opts.doubleSided
+            ? (facingFront ? (opts.frontColor || '#fffdf7') : (opts.backColor || '#0d9488'))
+            : (opts.color || opts.frontColor || '#3b82f6');
+
+          this.items.push({
+            kind: 'poly', z: zAvg, proj,
+            fill: opts.noShade ? baseColor : shadeHex(baseColor, shade),
+            alpha: opts.alpha !== undefined ? opts.alpha : 1,
+            stroke: opts.stroke || 'rgba(15,23,42,0.48)',
+            lineWidth: opts.lineWidth !== undefined ? opts.lineWidth : 1.3
+          });
+        }
+        addLine(a, b, opts = {}) {
+          const pa = project(a), pb = project(b);
+          this.items.push({
+            kind: 'line', z: (pa.z + pb.z) * 0.5 + (opts.zBias || 0.03),
+            pa, pb, color: opts.color || '#2563eb', width: opts.width || 2.2,
+            dash: opts.dash || null, arrow: !!opts.arrow
+          });
+        }
+        addPoint(p, opts = {}) {
+          const pp = project(p);
+          this.items.push({
+            kind: 'point', z: pp.z + (opts.zBias || 0.06), pp,
+            r: opts.r || 5, color: opts.color || '#0d9488', stroke: opts.stroke || '#ffffff',
+            label: opts.label || ''
+          });
+        }
+        addLabel(p, text, opts = {}) {
+          const pp = project(p);
+          this.items.push({
+            kind: 'label', z: pp.z + (opts.zBias || 0.08), pp, text,
+            color: opts.color || '#0f172a', bg: opts.bg || 'rgba(255,255,255,0.88)',
+            size: opts.size || 12
+          });
+        }
+        render() {
+          this.items.sort((a, b) => a.z - b.z);
+          for (const it of this.items) {
+            if (it.kind === 'poly') {
+              ctx.save();
+              ctx.globalAlpha = it.alpha;
+              ctx.beginPath();
+              ctx.moveTo(it.proj[0].x, it.proj[0].y);
+              for (let i = 1; i < it.proj.length; i++) ctx.lineTo(it.proj[i].x, it.proj[i].y);
+              ctx.closePath();
+              ctx.fillStyle = it.fill;
+              ctx.fill();
+              if (it.stroke && it.lineWidth > 0) {
+                ctx.strokeStyle = it.stroke;
+                ctx.lineWidth = it.lineWidth;
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+              }
+              ctx.restore();
+            } else if (it.kind === 'line') {
+              ctx.save();
+              ctx.beginPath();
+              if (it.dash) ctx.setLineDash(it.dash);
+              ctx.moveTo(it.pa.x, it.pa.y);
+              ctx.lineTo(it.pb.x, it.pb.y);
+              ctx.strokeStyle = it.color;
+              ctx.lineWidth = it.width;
+              ctx.lineCap = 'round';
+              ctx.stroke();
+              if (it.arrow) {
+                const ang = Math.atan2(it.pb.y - it.pa.y, it.pb.x - it.pa.x);
+                const hl = 9;
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.moveTo(it.pb.x, it.pb.y);
+                ctx.lineTo(it.pb.x - hl * Math.cos(ang - 0.45), it.pb.y - hl * Math.sin(ang - 0.45));
+                ctx.lineTo(it.pb.x - hl * Math.cos(ang + 0.45), it.pb.y - hl * Math.sin(ang + 0.45));
+                ctx.closePath();
+                ctx.fillStyle = it.color;
+                ctx.fill();
+              }
+              ctx.restore();
+            } else if (it.kind === 'point') {
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(it.pp.x, it.pp.y, it.r, 0, Math.PI * 2);
+              ctx.fillStyle = it.color;
+              ctx.fill();
+              ctx.lineWidth = 1.8;
+              ctx.strokeStyle = it.stroke;
+              ctx.stroke();
+              if (it.label) {
+                ctx.font = '800 12px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillStyle = it.color;
+                ctx.fillText(it.label, it.pp.x, it.pp.y - it.r - 3);
+              }
+              ctx.restore();
+            } else if (it.kind === 'label') {
+              ctx.save();
+              ctx.font = `800 ${it.size}px "Noto Sans TC", sans-serif`;
+              const m = ctx.measureText(it.text);
+              const padX = 6, padY = 3;
+              const bw = m.width + padX * 2, bh = it.size + padY * 2;
+              if (it.bg) {
+                ctx.fillStyle = it.bg;
+                ctx.beginPath();
+                ctx.roundRect(it.pp.x - bw / 2, it.pp.y - bh / 2, bw, bh, 5);
+                ctx.fill();
+              }
+              ctx.fillStyle = it.color;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(it.text, it.pp.x, it.pp.y + 0.5);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      /* =======================================================================
+         5. Phase 1: Single-Sheet Octahedron Net 3D Folding (Net A Belt & Net B Butterfly)
+      ======================================================================= */
+      function buildOctNetTree(type) {
+        // Build exact equilateral triangle lattice (side a = 1.05, height h = a*sqrt(3)/2)
+        const a = 1.05;
+        const h = a * Math.sqrt(3) / 2;
+        const G = (gx, gy) => [gx * a, gy * h, 0];
+
+        // Exact lattice vertices
+        const B0 = G(0, 0), B1 = G(1, 0), B2 = G(2, 0), B3 = G(3, 0);
+        const A0 = G(0.5, 1), A1 = G(1.5, 1), A2 = G(2.5, 1), A3 = G(3.5, 1);
+        const Cbot = G(1.5, -1), CbotL = G(0.5, -1);
+        const Ctop = G(2.0, 2), CtopR = G(3.0, 2);
+
+        // Helper to create an outer trapezoidal glue flap on edge [P, Q] pointing outward from triangle's third vertex R
+        function makeFlap(P, Q, R) {
+          const e = V3.sub(Q, P);
+          const eU = V3.norm(e);
+          const mid = V3.scale(V3.add(P, Q), 0.5);
+          // Outward perpendicular in XY plane (away from R)
+          let out = V3.sub(mid, R);
+          out = V3.sub(out, V3.scale(eU, V3.dot(out, eU)));
+          out = V3.norm(out);
+          const w = a * 0.17;
+          const inset = a * 0.14;
+          return {
+            hinge: [P, Q],
+            pts: [
+              P, Q,
+              V3.add(V3.sub(Q, V3.scale(eU, inset)), V3.scale(out, w)),
+              V3.add(V3.add(P, V3.scale(eU, inset)), V3.scale(out, w))
+            ]
+          };
+        }
+
+        // Tree rooted at T3 (center-bottom-left triangle B1, B2, A1) so folding stays balanced around center!
+        if (type === 'belt') {
+          return [
+            { id: 'T3', parent: null, hinge: null, pts: [B1, B2, A1], label: 'F₃', flaps: [] },
+            { id: 'T2', parent: 'T3', hinge: [B1, A1], pts: [A0, B1, A1], label: 'F₂', flaps: [] },
+            { id: 'T1', parent: 'T2', hinge: [A0, B1], pts: [B0, B1, A0], label: 'F₁', flaps: [makeFlap(B0, A0, B1)] },
+            { id: 'T7', parent: 'T3', hinge: [B1, B2], pts: [B1, Cbot, B2], label: 'F₇', flaps: [makeFlap(B1, Cbot, B2), makeFlap(Cbot, B2, B1)] },
+            { id: 'T4', parent: 'T3', hinge: [B2, A1], pts: [A1, B2, A2], label: 'F₄', flaps: [] },
+            { id: 'T8', parent: 'T4', hinge: [A1, A2], pts: [A1, A2, Ctop], label: 'F₈', flaps: [makeFlap(A1, Ctop, A2), makeFlap(Ctop, A2, A1)] },
+            { id: 'T5', parent: 'T4', hinge: [B2, A2], pts: [B2, B3, A2], label: 'F₅', flaps: [] },
+            { id: 'T6', parent: 'T5', hinge: [B3, A2], pts: [A2, B3, A3], label: 'F₆', flaps: [] }
+          ];
+        } else {
+          // Symmetric Butterfly Net B
+          return [
+            { id: 'T3', parent: null, hinge: null, pts: [B1, B2, A1], label: 'F₃', flaps: [] },
+            { id: 'T2', parent: 'T3', hinge: [B1, A1], pts: [A0, B1, A1], label: 'F₂', flaps: [] },
+            { id: 'T7', parent: 'T3', hinge: [B1, B2], pts: [B1, Cbot, B2], label: 'F₇', flaps: [makeFlap(Cbot, B2, B1)] },
+            { id: 'T1', parent: 'T7', hinge: [B1, Cbot], pts: [CbotL, Cbot, B1], label: 'F₁', flaps: [makeFlap(CbotL, Cbot, B1), makeFlap(CbotL, B1, Cbot)] },
+            { id: 'T4', parent: 'T3', hinge: [B2, A1], pts: [A1, B2, A2], label: 'F₄', flaps: [] },
+            { id: 'T8', parent: 'T4', hinge: [A1, A2], pts: [A1, A2, Ctop], label: 'F₈', flaps: [makeFlap(A1, Ctop, A2)] },
+            { id: 'T6', parent: 'T8', hinge: [A2, Ctop], pts: [Ctop, A2, CtopR], label: 'F₆', flaps: [makeFlap(A2, CtopR, Ctop)] },
+            { id: 'T5', parent: 'T4', hinge: [B2, A2], pts: [B2, B3, A2], label: 'F₅', flaps: [] }
+          ];
+        }
+      }
+
+      function buildOctFoldScene(sc) {
+        const pal = WASHI_PALETTES[state.paletteIdx];
+        const t = easeInOut(state.t);
+        const step = state.stepIdx;
+
+        const nodes = buildOctNetTree(state.netType);
+        const byId = {};
+        nodes.forEach(n => {
+          byId[n.id] = {
+            id: n.id,
+            parent: n.parent,
+            hinge: n.hinge ? n.hinge.map(p => p.slice()) : null,
+            pts: n.pts.map(p => p.slice()),
+            label: n.label,
+            flaps: n.flaps.map(f => ({ hinge: f.hinge.map(p => p.slice()), pts: f.pts.map(p => p.slice()) })),
+            normal: [0, 0, 1],
+            children: []
+          };
+        });
+        nodes.forEach(n => { if (n.parent) byId[n.parent].children.push(n.id); });
+
+        // Fold angle: Step 0 (flat net = 0°); Step 1 (0 -> 70.53° = acos(1/3)); Step 2 (100% closed + flaps tucked!)
+        const targetFold = Math.acos(1 / 3); // 70.5288° -> exact interior dihedral 109.4712°
+        const foldRad = step === 0 ? 0 : (step === 1 ? t * targetFold : targetFold);
+        const flapFoldRad = step === 0
+          ? t * 0.35 // gentle crease preview on Step 1
+          : (step === 1 ? 0.35 + t * (targetFold - 0.35) : targetFold * (1 + 0.15 * t));
+
+        // Recursively transform a subtree around hinge (A -> B) by angle rad
+        function rotateSubtree(nodeId, A, U, rad) {
+          const nd = byId[nodeId];
+          const R = p => rotateAroundAxis(p, A, U, rad);
+          nd.pts = nd.pts.map(R);
+          if (nd.hinge) nd.hinge = nd.hinge.map(R);
+          nd.flaps.forEach(f => {
+            f.hinge = f.hinge.map(R);
+            f.pts = f.pts.map(R);
+          });
+          // Update face inward normal by rotating around origin
+          nd.normal = V3.norm(rotateAroundAxis(nd.normal, [0, 0, 0], U, rad));
+          nd.children.forEach(cid => rotateSubtree(cid, A, U, rad));
+        }
+
+        // Fold in pre-order (parent before children -> exact rigid-body kinematics!)
+        function foldPreOrder(nodeId) {
+          const nd = byId[nodeId];
+          nd.children.forEach(cid => {
+            const ch = byId[cid];
+            if (foldRad > 0.0001) {
+              const A = ch.hinge[0], B = ch.hinge[1];
+              let U = V3.norm(V3.sub(B, A));
+              // Find centroid of child to test orientation against parent's inward normal
+              const chCen = V3.scale(V3.add(V3.add(ch.pts[0], ch.pts[1]), ch.pts[2]), 1 / 3);
+              if (V3.dot(V3.cross(U, V3.sub(chCen, A)), nd.normal) < 0) U = V3.scale(U, -1);
+              rotateSubtree(cid, A, U, foldRad);
+            }
+            foldPreOrder(cid);
+          });
+        }
+        foldPreOrder('T3');
+
+        // Also fold each face's own yellow glue flaps inward toward nd.normal
+        Object.values(byId).forEach(nd => {
+          nd.flaps.forEach(f => {
+            const A = f.hinge[0], B = f.hinge[1];
+            let U = V3.norm(V3.sub(B, A));
+            const fCen = V3.scale(V3.add(f.pts[2], f.pts[3]), 0.5);
+            if (V3.dot(V3.cross(U, V3.sub(fCen, A)), nd.normal) < 0) U = V3.scale(U, -1);
+            f.pts = f.pts.map(p => rotateAroundAxis(p, A, U, flapFoldRad));
+          });
+        });
+
+        // Compute bounding centroid of all 8 faces so the folding net stays smoothly centered in canvas!
+        let sum = [0, 0, 0], cnt = 0;
+        Object.values(byId).forEach(nd => {
+          nd.pts.forEach(p => { sum = V3.add(sum, p); cnt++; });
+        });
+        const cen = V3.scale(sum, 1 / cnt);
+        const C = p => V3.sub(p, cen);
+
+        // Distinct subtle tonal variation across the 8 faces for crystal-clear 3D depth
+        const faceShadeFactors = [1.0, 0.93, 1.05, 0.96, 1.02, 0.90, 0.98, 1.06];
+        const allNodes = Object.values(byId);
+
+        allNodes.forEach((nd, idx) => {
+          const baseCol = shadeHex(pal.back, faceShadeFactors[idx % faceShadeFactors.length]);
+          sc.addPoly(nd.pts.map(C), {
+            doubleSided: true,
+            frontColor: pal.front,
+            backColor: baseCol,
+            stroke: 'rgba(15,23,42,0.72)',
+            lineWidth: 1.75
+          });
+
+          // Draw internal valley fold crease line along parent hinge
+          if (nd.hinge) {
+            const hA = C(nd.hinge[0]), hB = C(nd.hinge[1]);
+            sc.addLine(hA, hB, {
+              color: '#2563eb',
+              dash: step === 2 ? null : [6, 4],
+              width: step === 2 ? 1.8 : 2.5,
+              zBias: 0.025
+            });
+          }
+
+          // Draw glue flaps (fade cleanly inside on Step 3 once sealed!)
+          const flapAlpha = step === 2 ? Math.max(0, 1 - t * 1.15) : 0.92;
+          if (flapAlpha > 0.04) {
+            nd.flaps.forEach(f => {
+              sc.addPoly(f.pts.map(C), {
+                doubleSided: true,
+                frontColor: '#fef3c7',
+                backColor: '#f59e0b',
+                alpha: flapAlpha,
+                stroke: '#b45309',
+                lineWidth: 1.3,
+                zBias: step === 2 ? -0.02 : 0.005
+              });
+            });
+          }
+
+          // Face labels (only on flat Step 1 so Step 2 & 3 stay clean & uncluttered!)
+          if (step === 0) {
+            const fc = C(V3.scale(V3.add(V3.add(nd.pts[0], nd.pts[1]), nd.pts[2]), 1 / 3));
+            sc.addLabel([fc[0], fc[1], fc[2] + 0.04], nd.label, {
+              color: '#0f766e', bg: 'rgba(255,255,255,0.86)', size: 11.5
+            });
+          }
+        });
+
+        // Step 1 caption / Step 2 dihedral badge / Step 3 6-vertex highlights!
+        if (step === 0) {
+          sc.addLabel([0, -1.65, 0.05], state.netType === 'belt' ? '展開圖 A：經典斜帶型（8 面・7 摺線・5 黏貼瓣）' : '展開圖 B：對稱蝶翼型（8 面・7 摺線・5 黏貼瓣）', { color: '#0f766e' });
+        } else if (step === 1) {
+          sc.addLabel([0, -1.45, 0], `相鄰兩面二面角：${(180 - foldRad * 180 / Math.PI).toFixed(1)}°（合體目標 109.5°）`, { color: '#0f766e', zBias: 1.5 });
+        } else if (step === 2 && t > 0.8) {
+          // Deduplicate the 6 vertices of the closed octahedron and display V1..V6!
+          const uniq = [];
+          allNodes.forEach(nd => nd.pts.forEach(p => {
+            const cp = C(p);
+            if (!uniq.some(u => V3.len(V3.sub(u, cp)) < 0.12)) uniq.push(cp);
+          }));
+          uniq.forEach((v, i) => sc.addPoint(v, { color: '#0f172a', r: 5.2, label: `V${i + 1}` }));
+        }
+      }
+
+      /* =======================================================================
+         6. Phase 2: Three Interactive 3D Inquiry Labs
+      ======================================================================= */
+      // Lab 1: Cube <-> Octahedron Dual Morphing & 1:6 Inscribed View
+      function buildDualScene(sc) {
+        const t = easeInOut(state.t);
+
+        if (state.dualMode === 'inscribed') {
+          // Cube [-s, s]^3 + Inscribed Octahedron connecting 6 face centers!
+          const s = 1.05;
+          const openOut = t * 0.55; // gently expands cube faces outward so students inspect inside!
+          const octV = [[s,0,0],[-s,0,0],[0,s,0],[0,-s,0],[0,0,s],[0,0,-s]];
+          const octF = [
+            [4,0,2],[4,2,1],[4,1,3],[4,3,0],
+            [5,2,0],[5,1,2],[5,3,1],[5,0,3]
+          ];
+
+          // Inner Regular Octahedron
+          octF.forEach(f => {
+            sc.addPoly(f.map(i => octV[i]), {
+              doubleSided: true, frontColor: '#0d9488', backColor: '#115e59', alpha: 0.94,
+              stroke: '#042f2e', lineWidth: 2.0
+            });
+          });
+          octV.forEach((v, i) => sc.addPoint(v, { color: '#ea580c', r: 5.5, label: `面心${i + 1}` }));
+
+          // Outer Cube Wireframe & Semi-transparent Faces
+          const cv = [
+            [-s,-s,-s],[s,-s,-s],[s,s,-s],[-s,s,-s],
+            [-s,-s,s],[s,-s,s],[s,s,s],[-s,s,s]
+          ];
+          const cEdges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+          cEdges.forEach(([i, j]) => sc.addLine(cv[i], cv[j], { color: '#1d4ed8', width: 2.0, dash: [5, 4] }));
+
+          const cFaces = [
+            { n:[0,0,-1], pts:[cv[0],cv[3],cv[2],cv[1]] },
+            { n:[0,0,1],  pts:[cv[4],cv[5],cv[6],cv[7]] },
+            { n:[0,-1,0], pts:[cv[0],cv[1],cv[5],cv[4]] },
+            { n:[0,1,0],  pts:[cv[2],cv[3],cv[7],cv[6]] },
+            { n:[1,0,0],  pts:[cv[1],cv[2],cv[6],cv[5]] },
+            { n:[-1,0,0], pts:[cv[3],cv[0],cv[4],cv[7]] }
+          ];
+          cFaces.forEach(f => {
+            const shifted = f.pts.map(p => V3.add(p, V3.scale(f.n, openOut)));
+            sc.addPoly(shifted, {
+              doubleSided: true, frontColor: '#3b82f6', backColor: '#93c5fd',
+              alpha: Math.max(0.12, 0.28 - t * 0.14), stroke: '#2563eb', lineWidth: 1.2
+            });
+          });
+
+          if (state.showDualLines) {
+            // 3 orthogonal axes connecting opposite face centers
+            sc.addLine([-s,0,0], [s,0,0], { color: '#ef4444', width: 2.0, dash: [3,3] });
+            sc.addLine([0,-s,0], [0,s,0], { color: '#22c55e', width: 2.0, dash: [3,3] });
+            sc.addLine([0,0,-s], [0,0,s], { color: '#3b82f6', width: 2.0, dash: [3,3] });
+          }
+          return;
+        }
+
+        // Mode B: Exact Analytic Dual Morphing (t=0 Cube -> t=0.5 Cuboctahedron -> t=1 Regular Octahedron)
+        const scale = 1.12;
+        if (t <= 0.5) {
+          const u = t * 2; // 0..1: Cube -> Cuboctahedron
+          const c = 1 - u; // clipped edge offset: 1 (full square) -> 0 (diamond midpoint)
+          const S = p => V3.scale(p, scale);
+
+          // 6 Octagonal / Square Cube Faces (blue)
+          const cubeNormals = [
+            { ax: 0, s: 1 }, { ax: 0, s: -1 },
+            { ax: 1, s: 1 }, { ax: 1, s: -1 },
+            { ax: 2, s: 1 }, { ax: 2, s: -1 }
+          ];
+          cubeNormals.forEach(({ ax, s }) => {
+            const ring2D = c > 0.02
+              ? [[1, c], [c, 1], [-c, 1], [-1, c], [-1, -c], [-c, -1], [c, -1], [1, -c]]
+              : [[1, 0], [0, 1], [-1, 0], [0, -1]];
+            const pts = ring2D.map(([a, b]) => {
+              const v = [0, 0, 0];
+              v[ax] = s;
+              v[(ax + 1) % 3] = s > 0 ? a : b;
+              v[(ax + 2) % 3] = s > 0 ? b : a;
+              return S(v);
+            });
+            sc.addPoly(pts, { doubleSided: true, frontColor: '#3b82f6', backColor: '#1d4ed8', alpha: 0.94, stroke: '#0f172a', lineWidth: 1.7 });
+          });
+
+          // 8 Growing Octahedral Corner Triangles (teal)
+          if (u > 0.01) {
+            for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+              const p1 = S([sx * c, sy, sz]);
+              const p2 = S([sx, sy * c, sz]);
+              const p3 = S([sx, sy, sz * c]);
+              const tri = (sx * sy * sz > 0) ? [p1, p2, p3] : [p1, p3, p2];
+              sc.addPoly(tri, { doubleSided: true, frontColor: '#0d9488', backColor: '#115e59', alpha: 0.95, stroke: '#0f172a', lineWidth: 1.7 });
+            }
+          }
+        } else {
+          const u = (t - 0.5) * 2; // 0..1: Cuboctahedron -> Regular Octahedron
+          const a = 1 + u; // 1 -> 2
+          const b = 1 - u; // 1 -> 0
+          // Normalize so bounding radius stays smooth (at u=0 max coord is sqrt(2); at u=1 max coord is 2)
+          const normS = scale * (1.414 / Math.hypot(a, b));
+          const S = p => V3.scale(p, normS);
+
+          // 6 Shrinking Square Cube Faces (blue)
+          if (b > 0.01) {
+            const cubeNormals = [
+              { ax: 0, s: 1 }, { ax: 0, s: -1 },
+              { ax: 1, s: 1 }, { ax: 1, s: -1 },
+              { ax: 2, s: 1 }, { ax: 2, s: -1 }
+            ];
+            cubeNormals.forEach(({ ax, s }) => {
+              const ring2D = [[b, 0], [0, b], [-b, 0], [0, -b]];
+              const pts = ring2D.map(([x, y]) => {
+                const v = [0, 0, 0];
+                v[ax] = s * a;
+                v[(ax + 1) % 3] = s > 0 ? x : y;
+                v[(ax + 2) % 3] = s > 0 ? y : x;
+                return S(v);
+              });
+              sc.addPoly(pts, { doubleSided: true, frontColor: '#3b82f6', backColor: '#1d4ed8', alpha: 0.94, stroke: '#0f172a', lineWidth: 1.6 });
+            });
+          }
+
+          // 8 Expanding Hexagonal -> Triangular Octahedron Faces (teal)
+          for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+            const raw = b > 0.015
+              ? [[sx*a, sy*b, 0], [sx*b, sy*a, 0], [0, sy*a, sz*b], [0, sy*b, sz*a], [sx*b, 0, sz*a], [sx*a, 0, sz*b]]
+              : [[sx*a, 0, 0], [0, sy*a, 0], [0, 0, sz*a]];
+            const pts = raw.map(S);
+            sc.addPoly(sx * sy * sz > 0 ? pts : pts.reverse(), {
+              doubleSided: true, frontColor: '#0d9488', backColor: '#115e59', alpha: 0.95,
+              stroke: '#0f172a', lineWidth: 1.7
+            });
+          }
+        }
+      }
+
+      // Lab 2: Dihedral Angle Cross-Section & 70.53° + 109.47° = 180° Face-to-Face Proof!
+      function buildDihedralScene(sc) {
+        const t = easeInOut(state.t);
+        const R = 1.05;
+        // Exact Regular Octahedron (edge length L = R*sqrt(2))
+        const N = [0, 0, R], S = [0, 0, -R];
+        const E0 = [R, 0, 0], E1 = [0, R, 0], E2 = [-R, 0, 0], E3 = [0, -R, 0];
+
+        // Regular Tetrahedron sharing exact face (N, E0, E1)!
+        // Notice in our Octet Truss: point A = (R, R, R) makes (A, N, E0, E1) an EXACT regular tetrahedron of edge length R*sqrt(2)!!
+        const A = [R, R, R];
+        // Pull tetrahedron outward along normal of face (N, E0, E1) = (1,1,1)/sqrt(3) when t < 1!
+        const faceN = V3.norm([1, 1, 1]);
+        const gap = state.dihedralView === 'pair' ? (1 - t) * 1.15 : 0;
+        const off = V3.scale(faceN, gap);
+        const shift = p => V3.add(p, off);
+
+        // Draw Octahedron (in 'pair' or 'oct' mode)
+        if (state.dihedralView !== 'tet') {
+          const octF = [
+            [N,E0,E1],[N,E1,E2],[N,E2,E3],[N,E3,E0],
+            [S,E1,E0],[S,E2,E1],[S,E3,E2],[S,E0,E3]
+          ];
+          octF.forEach((f, idx) => {
+            sc.addPoly(f, {
+              doubleSided: true,
+              frontColor: idx === 0 ? '#14b8a6' : '#0d9488',
+              backColor: '#115e59',
+              alpha: state.showCrossSec ? 0.52 : 0.92,
+              stroke: 'rgba(15,23,42,0.65)', lineWidth: 1.6
+            });
+          });
+        }
+
+        // Draw Matching-Edge Tetrahedron (in 'pair' or 'tet' mode)
+        if (state.dihedralView !== 'oct') {
+          const tA = shift(A), tN = shift(N), t0 = shift(E0), t1 = shift(E1);
+          const tetF = [[tA,tN,t0],[tA,t0,t1],[tA,t1,tN],[tN,t1,t0]];
+          tetF.forEach((f, idx) => {
+            sc.addPoly(f, {
+              doubleSided: true,
+              frontColor: '#f59e0b',
+              backColor: '#b45309',
+              alpha: state.showCrossSec ? 0.56 : 0.92,
+              stroke: '#78350f', lineWidth: 1.8
+            });
+          });
+        }
+
+        // Cross-section showing the EXACT dihedral angles around edge N-E0!
+        if (state.showCrossSec) {
+          // Midpoint M of edge N-E0 = (R/2, 0, R/2)
+          const M = [R * 0.5, 0, R * 0.5];
+          // Octahedron dihedral angle across edge N-E0: formed by M->E1 and M->E3!
+          // Check: |M-E1| = sqrt(3)/2 * L, |M-E3| = sqrt(3)/2 * L, |E1-E3| = 2R = sqrt(2) * L
+          // cos(theta8) = ((3/4)+(3/4)-2) / (2 * 3/4) = (-1/2) / (3/2) = -1/3  (109.47°)!!
+          if (state.dihedralView !== 'tet') {
+            sc.addPoly([M, E1, E3], {
+              doubleSided: true, frontColor: '#ef4444', backColor: '#dc2626', alpha: 0.45,
+              stroke: '#dc2626', lineWidth: 2.5, zBias: 0.04
+            });
+            sc.addLine(M, E1, { color: '#dc2626', width: 3.0, zBias: 0.05 });
+            sc.addLine(M, E3, { color: '#dc2626', width: 3.0, zBias: 0.05 });
+            sc.addLine(E1, E3, { color: '#991b1b', width: 2.2, dash: [4,3], zBias: 0.05 });
+            sc.addLabel([0, -0.35, 0.25], 'θ₈ ≈ 109.5° (cos = −1/3)', { color: '#b91c1c', bg: 'rgba(254,226,226,0.95)', size: 11.5 });
+          }
+
+          // Tetrahedron dihedral angle across edge N-E0: formed by M->E1 and M->A!
+          // Check: M->A = (R/2, R, R/2), M->E1 = (-R/2, R, -R/2), M->E3 = (-R/2, -R, -R/2)!
+          // WAIT A SECOND!! LOOK AT M->A AND M->E3!!
+          // M->A = +(R/2, R, R/2)  AND  M->E3 = -(R/2, R, R/2) = -(M->A)!!
+          // THEY ARE EXACTLY ANTIPARALLEL (180° STRAIGHT LINE!!) — A, M, E3 ARE COLLINEAR!!
+          if (state.dihedralView !== 'oct') {
+            const sM = shift(M), sA = shift(A), sE1 = shift(E1);
+            sc.addPoly([sM, sA, sE1], {
+              doubleSided: true, frontColor: '#2563eb', backColor: '#1d4ed8', alpha: 0.45,
+              stroke: '#2563eb', lineWidth: 2.5, zBias: 0.04
+            });
+            sc.addLine(sM, sA, { color: '#2563eb', width: 3.0, zBias: 0.05 });
+            sc.addLine(sM, sE1, { color: '#2563eb', width: 3.0, zBias: 0.05 });
+            sc.addLabel(V3.scale(V3.add(sM, sA), 0.55), 'θ₄ ≈ 70.5° (cos = +1/3)', { color: '#1d4ed8', bg: 'rgba(219,234,254,0.95)', size: 11.5 });
+          }
+
+          if (state.dihedralView === 'pair' && t > 0.92) {
+            sc.addLabel([-0.25, 0.3, 1.52], 'A–M–E₃ 成一直線：70.53° + 109.47° = 180° 共面！', {
+              color: '#047857', bg: 'rgba(209,250,229,0.96)', size: 12
+            });
+          }
+        }
+      }
+
+      // Lab 3: Octet Truss — 1 Octahedron + 4 Regular Tetrahedra = 2× Big Regular Tetrahedron (V8 = 4 V4)!
+      function buildOctetTrussScene(sc) {
+        const s = 0.78;
+        const explode = easeInOut(state.t) * 0.54;
+
+        // 4 vertices of the 2x Big Regular Tetrahedron
+        const A = [s, s, s], B = [s, -s, -s], C = [-s, s, -s], D = [-s, -s, s];
+        // 6 edge midpoints = EXACT Regular Octahedron!
+        const M = {
+          AB: [s, 0, 0], CD: [-s, 0, 0],
+          AC: [0, s, 0], BD: [0, -s, 0],
+          AD: [0, 0, s], BC: [0, 0, -s]
+        };
+
+        // Outer 2x Big Tetrahedron wireframe
+        if (state.showOuterWire) {
+          [[A,B],[A,C],[A,D],[B,C],[B,D],[C,D]].forEach(([p, q]) => {
+            sc.addLine(p, q, { color: '#64748b', width: 1.8, dash: [5, 4], zBias: -0.02 });
+          });
+        }
+
+        // Center Regular Octahedron (Teal!)
+        if (state.showCenterOct) {
+          const ov = [M.AB, M.CD, M.AC, M.BD, M.AD, M.BC];
+          const of = [
+            [4,0,2],[4,2,1],[4,1,3],[4,3,0],
+            [5,2,0],[5,1,2],[5,3,1],[5,0,3]
+          ];
+          of.forEach(f => {
+            sc.addPoly(f.map(i => ov[i]), {
+              doubleSided: true, frontColor: '#0d9488', backColor: '#115e59', alpha: 0.94,
+              stroke: '#042f2e', lineWidth: 2.0
+            });
+          });
+          if (explode > 0.25) {
+            sc.addLabel([0, 0, 0.15], '中央正八面體 (體積 = 4V₄)', { color: '#0f766e', bg: 'rgba(204,251,241,0.95)', size: 11.5, zBias: 2.0 });
+          }
+        }
+
+        // 4 Corner Regular Tetrahedra (each edge length = L, volume = V4!)
+        if (state.showFourTets) {
+          const tets = [
+            { apex: A, base: [M.AB, M.AC, M.AD], col: '#f59e0b', lbl: '正四面體 1' },
+            { apex: B, base: [M.AB, M.BD, M.BC], col: '#ef4444', lbl: '正四面體 2' },
+            { apex: C, base: [M.AC, M.CD, M.BC], col: '#3b82f6', lbl: '正四面體 3' },
+            { apex: D, base: [M.AD, M.BD, M.CD], col: '#8b5cf6', lbl: '正四面體 4' }
+          ];
+          tets.forEach(tt => {
+            const dir = V3.norm(tt.apex);
+            const off = V3.scale(dir, explode);
+            const P = V3.add(tt.apex, off);
+            const Q = tt.base.map(v => V3.add(v, off));
+            [[P,Q[0],Q[1]],[P,Q[1],Q[2]],[P,Q[2],Q[0]],[Q[0],Q[2],Q[1]]].forEach(f => {
+              sc.addPoly(f, {
+                doubleSided: true, frontColor: tt.col, backColor: shadeHex(tt.col, 0.82),
+                alpha: explode > 0.06 ? 0.78 : 0.65,
+                stroke: 'rgba(15,23,42,0.65)', lineWidth: 1.5
+              });
+            });
+            if (explode > 0.3) {
+              sc.addLabel(P, tt.lbl, { color: tt.col, bg: 'rgba(255,255,255,0.92)', size: 11 });
+            }
+          });
+        }
+      }
+
+      /* =======================================================================
+         7. Render Loop & UI Chrome
+      ======================================================================= */
+      function drawFrame() {
+        ctx.save();
+        ctx.scale(DPR, DPR);
+        ctx.clearRect(0, 0, W, H);
+        const sc = new Scene3D();
+        if (state.phase === 'fold') buildOctFoldScene(sc);
+        else if (state.theoryTab === 0) buildDualScene(sc);
+        else if (state.theoryTab === 1) buildDihedralScene(sc);
+        else buildOctetTrussScene(sc);
+        sc.render();
+        ctx.restore();
+      }
+
+      let lastTs = 0;
+      function tick(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        state.yaw += (state.targetYaw - state.yaw) * Math.min(1, dt * 8);
+        state.pitch += (state.targetPitch - state.pitch) * Math.min(1, dt * 8);
+
+        if (state.playing) {
+          const speed = (state.phase === 'fold' && (state.stepIdx === 1 || state.stepIdx === 3)) ? 0.34 : 0.48;
+          state.t = Math.min(1, state.t + dt * speed);
+          syncSliderUI();
+          if (state.t >= 1) {
+            playCreaseSnap();
+            if (state.moviePlaying && state.phase === 'fold') {
+              if (state.stepIdx < OCT_STEPS.length - 1) {
+                state.stepIdx++;
+                state.t = 0;
+                applyStepCamera();
+                renderChrome();
+                playPaperRustle(0.22, 1500);
+              } else {
+                state.playing = false;
+                state.moviePlaying = false;
+                renderChrome();
+              }
+            } else {
+              state.playing = false;
+              renderChrome();
+            }
+          }
+        }
+
+        drawFrame();
+        requestAnimationFrame(tick);
+      }
+
+      function applyStepCamera() {
+        if (state.phase === 'fold') {
+          const cam = OCT_STEPS[state.stepIdx].cam;
+          state.targetYaw = cam.yaw;
+          state.targetPitch = cam.pitch;
+        } else {
+          if (state.theoryTab === 0) { state.targetYaw = -0.58; state.targetPitch = 0.48; }
+          else if (state.theoryTab === 1) { state.targetYaw = -0.78; state.targetPitch = 0.38; }
+          else { state.targetYaw = -0.55; state.targetPitch = 0.52; }
+        }
+      }
+
+      function syncSliderUI() {
+        const pct = Math.round(state.t * 100);
+        document.getElementById('foldSlider').value = pct;
+        document.getElementById('sliderVal').textContent = `${pct}%`;
+      }
+
+      function renderChrome() {
+        document.getElementById('btnPhaseFold').classList.toggle('active', state.phase === 'fold');
+        document.getElementById('btnPhaseTheory').classList.toggle('active', state.phase === 'theory');
+
+        const btnMovie = document.getElementById('btnMovie');
+        btnMovie.style.display = state.phase === 'fold' ? '' : 'none';
+        btnMovie.classList.toggle('playing', state.moviePlaying);
+        btnMovie.textContent = state.moviePlaying ? '⏸ 停止一鏡到底' : '▶ 一鏡到底播放';
+
+        document.getElementById('btnPlayStep').textContent = state.playing ? '⏸ 暫停' : '▶ 播放動畫';
+
+        const sLbl = document.getElementById('sliderLabel');
+        if (state.phase === 'fold') {
+          sLbl.textContent = state.stepIdx === 1 ? '展開圖摺合進度' : (state.stepIdx === 2 ? '邊瓣封口進度' : '摺痕預覽');
+        } else if (state.theoryTab === 0) {
+          sLbl.textContent = state.dualMode === 'morph' ? '正六→正八變形' : '立方體外展透視';
+        } else if (state.theoryTab === 1) {
+          sLbl.textContent = '雙體面貼面合體';
+        } else {
+          sLbl.textContent = '拆開 4 顆正四面體';
+        }
+
+        const left = document.getElementById('stageBarLeft');
+        if (state.phase === 'fold') {
+          left.innerHTML = `
+            <div class="net-tabs">
+              <button class="net-btn ${state.netType === 'belt' ? 'active' : ''}" data-net="belt">📐 展開圖 A：斜帶型</button>
+              <button class="net-btn ${state.netType === 'butterfly' ? 'active' : ''}" data-net="butterfly">🦋 展開圖 B：蝶翼型</button>
+            </div>
+            <div class="stage-steps-row">${OCT_STEPS.map((s, i) =>
+              `<button class="stage-btn ${i === state.stepIdx ? 'active' : ''}" data-step="${i}">${s.short}</button>`
+            ).join('')}</div>`;
+          left.querySelectorAll('[data-net]').forEach(b => b.addEventListener('click', () => {
+            state.netType = b.dataset.net;
+            if (state.stepIdx === 1) { state.t = 0; state.playing = true; }
+            playPaperRustle(); renderChrome();
+          }));
+          left.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+            state.stepIdx = Number(b.dataset.step);
+            state.t = 0; state.playing = true; state.moviePlaying = false;
+            applyStepCamera(); playPaperRustle(); renderChrome();
+          }));
+          document.getElementById('hudStatus').textContent = `正八面體展開圖｜步驟 ${state.stepIdx + 1} / ${OCT_STEPS.length}`;
+          document.getElementById('bannerHint').textContent = OCT_STEPS[state.stepIdx].title;
+          document.getElementById('bannerMeta').textContent = '滑鼠拖曳旋轉 3D・滾輪縮放';
+          document.getElementById('canvasLegend').style.display = 'flex';
+        } else {
+          const tabs = ['1. 對偶魔法：正六↔正八', '2. 二面角 180° 互補實證', '3. 空間密鋪：1 正八 + 4 正四'];
+          left.innerHTML = `<div class="stage-steps-row">${tabs.map((lbl, i) =>
+            `<button class="stage-btn theory-btn ${i === state.theoryTab ? 'active' : ''}" data-ttab="${i}">${lbl}</button>`
+          ).join('')}</div>`;
+          left.querySelectorAll('[data-ttab]').forEach(b => b.addEventListener('click', () => {
+            state.theoryTab = Number(b.dataset.ttab);
+            state.playing = false;
+            state.t = state.theoryTab === 0 ? 0.5 : (state.theoryTab === 1 ? 1.0 : 0.6);
+            applyStepCamera(); renderChrome();
+          }));
+          const titles = [
+            '對偶多面體｜正六面體 ↔ 正八面體連續截角變形與 1:6 內接',
+            '空間幾何實戰｜正四面體 (70.5°) + 正八面體 (109.5°) = 180° 共面！',
+            '八面體桁架奇蹟｜1 顆正八面體 + 4 顆正四面體 = 2 倍大正四面體！'
+          ];
+          document.getElementById('hudStatus').textContent = `數學探究實驗 ${state.theoryTab + 1} / 3`;
+          document.getElementById('bannerHint').textContent = titles[state.theoryTab];
+          document.getElementById('bannerMeta').textContent = '互動實驗・自由拖曳 3D 觀察';
+          document.getElementById('canvasLegend').style.display = 'none';
+        }
+
+        syncSliderUI();
+        renderSidePanel();
+      }
+
+      function renderSidePanel() {
+        const panel = document.getElementById('sidePanel');
+        if (state.phase === 'fold') {
+          const cur = OCT_STEPS[state.stepIdx];
+          panel.innerHTML = `
+            <div>
+              <span class="step-kicker">單張展開圖・極簡 3 步立體摺起</span>
+              <h2 class="step-title">${cur.title}</h2>
+            </div>
+            <div class="mantra-pill">✨ 口訣：${cur.mantra}</div>
+            <p class="step-desc">${cur.desc}</p>
+            <div class="tip-box">
+              <strong>💡 教學亮點</strong>
+              ${cur.tip}
+            </div>
+            <div class="ctrl-section">
+              <div class="ctrl-title">🎨 展開圖紙面配色（和紙護眼色）</div>
+              <div class="swatch-row">
+                ${WASHI_PALETTES.map((p, idx) =>
+                  `<button class="swatch ${idx === state.paletteIdx ? 'active' : ''}" style="background:${p.back}" title="${p.name}" data-pal="${idx}"></button>`
+                ).join('')}
+              </div>
+            </div>
+            <div class="ctrl-section">
+              <div class="ctrl-title">📦 本單元成品規格（與 UNIT 05 同邊長！）</div>
+              <div class="stat-grid">
+                <div class="stat-box"><div class="num">1 張</div><div class="lbl">A4 展開底圖</div></div>
+                <div class="stat-box"><div class="num">4.33 cm</div><div class="lbl">同正四邊長</div></div>
+                <div class="stat-box"><div class="num">11 種</div><div class="lbl">正八展開圖</div></div>
+              </div>
+            </div>
+            <div class="step-nav">
+              <button class="nav-btn" id="btnPrev" ${state.stepIdx === 0 ? 'disabled' : ''}>← 上一步</button>
+              <button class="nav-btn next" id="btnNext">${state.stepIdx < OCT_STEPS.length - 1 ? '下一步 →' : '進入第二篇：數學探究 →'}</button>
+            </div>
+          `;
+          panel.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('click', () => {
+            state.paletteIdx = Number(b.dataset.pal); renderSidePanel();
+          }));
+          document.getElementById('btnPrev').addEventListener('click', () => {
+            if (state.stepIdx > 0) {
+              state.stepIdx--; state.t = 0; state.playing = true;
+              applyStepCamera(); playPaperRustle(); renderChrome();
+            }
+          });
+          document.getElementById('btnNext').addEventListener('click', () => {
+            if (state.stepIdx < OCT_STEPS.length - 1) {
+              state.stepIdx++; state.t = 0; state.playing = true;
+              applyStepCamera(); playPaperRustle(); renderChrome();
+            } else {
+              state.phase = 'theory'; state.theoryTab = 0; state.playing = false; state.t = 0.5;
+              applyStepCamera(); renderChrome();
+            }
+          });
+          return;
+        }
+
+        if (state.theoryTab === 0) {
+          panel.innerHTML = `
+            <div>
+              <span class="step-kicker purple">探究實驗 1｜對偶多面體 (Dual Polyhedra)</span>
+              <h2 class="step-title">正六面體 ↔ 正八面體的對偶魔法</h2>
+            </div>
+            <div class="ctrl-section">
+              <div class="ctrl-title">切換觀察模式</div>
+              <div class="pill-group">
+                <button class="choice-btn ${state.dualMode === 'morph' ? 'active' : ''}" data-dm="morph">🔄 連續截角變形（Morph）</button>
+                <button class="choice-btn ${state.dualMode === 'inscribed' ? 'active' : ''}" data-dm="inscribed">🧊 面心內接透視（1:6）</button>
+              </div>
+              ${state.dualMode === 'inscribed' ? `
+                <div class="chk-row">
+                  <label><input type="checkbox" id="chkDualAxes" ${state.showDualLines ? 'checked' : ''} /> 顯示三條對角軸線（X, Y, Z）</label>
+                </div>
+              ` : `
+                <div class="pill-group">
+                  <button class="choice-btn" data-snap="0">0% 正六面體</button>
+                  <button class="choice-btn" data-snap="0.5">50% 截半立方體</button>
+                  <button class="choice-btn" data-snap="1">100% 正八面體</button>
+                </div>
+              `}
+            </div>
+            <div class="stat-grid">
+              <div class="stat-box"><div class="num" style="color:#2563eb">8 ↔ 6</div><div class="lbl">頂點 V ↔ 面 F</div></div>
+              <div class="stat-box"><div class="num" style="color:#0f172a">12</div><div class="lbl">稜邊 E 恆不變</div></div>
+              <div class="stat-box"><div class="num" style="color:#0d9488">1 : 6</div><div class="lbl">內接體積比</div></div>
+            </div>
+            <div class="formula-box">
+              <strong>📐 面心內接體積比 1 : 6 一行證明</strong>
+              <div>設正立方體邊長 a（體積 a³）。連接 6 個面心所得正八面體，可視為上下兩個正四角錐：</div>
+              <div>• 中央正方形截面積 = <strong>(1/2) a²</strong>，上下總高 = <strong>a</strong></div>
+              <div class="eq">V正八 = (1/3) × (1/2 a²) × a = (1/6) a³</div>
+            </div>
+            <div class="tip-box purple">
+              <strong>✨ 變形觀察重點</strong>
+              拖曳滑桿從 0% → 50% → 100%：原本立方體的 <strong>8 個頂點</strong>慢慢長大成正八面體的 <strong>8 個正三角形面</strong>；原本的 <strong>6 個正方形面</strong>則縮成正八面體的 <strong>6 個頂點</strong>！
+            </div>
+          `;
+          panel.querySelectorAll('[data-dm]').forEach(b => b.addEventListener('click', () => {
+            state.dualMode = b.dataset.dm;
+            state.t = state.dualMode === 'morph' ? 0.5 : 0.35;
+            state.playing = false;
+            renderChrome();
+          }));
+          panel.querySelectorAll('[data-snap]').forEach(b => b.addEventListener('click', () => {
+            state.t = Number(b.dataset.snap);
+            state.playing = false;
+            syncSliderUI();
+          }));
+          const chk = document.getElementById('chkDualAxes');
+          if (chk) chk.addEventListener('change', e => { state.showDualLines = e.target.checked; });
+          return;
+        }
+
+        if (state.theoryTab === 1) {
+          panel.innerHTML = `
+            <div>
+              <span class="step-kicker purple">探究實驗 2｜餘弦定理求二面角</span>
+              <h2 class="step-title">正四面體與正八面體二面角「180° 互補」</h2>
+            </div>
+            <div class="ctrl-section">
+              <div class="ctrl-title">選擇視圖</div>
+              <div class="pill-group">
+                <button class="choice-btn ${state.dihedralView === 'pair' ? 'active' : ''}" data-dv="pair">🤝 雙體貼面互補</button>
+                <button class="choice-btn ${state.dihedralView === 'oct' ? 'active' : ''}" data-dv="oct">💎 單看正八面體</button>
+                <button class="choice-btn ${state.dihedralView === 'tet' ? 'active' : ''}" data-dv="tet">🔺 單看正四面體</button>
+              </div>
+              <div class="chk-row">
+                <label><input type="checkbox" id="chkXSec" ${state.showCrossSec ? 'checked' : ''} /> 顯示二面角剖面三角形</label>
+              </div>
+            </div>
+            <div class="formula-box">
+              <strong>📐 高中空間幾何餘弦定理秒殺</strong>
+              <div>設邊長為 L，相鄰兩正三角形的高皆為 h = (√3/2)L：</div>
+              <div>• <strong>正四面體（藍剖面）</strong>：對邊長 = L</div>
+              <div class="eq">cos θ₄ = (3/4 + 3/4 − 1) / (3/2) = +1/3 ⇒ 70.53°</div>
+              <div>• <strong>正八面體（紅剖面）</strong>：對角線長 = √2 L</div>
+              <div class="eq">cos θ₈ = (3/4 + 3/4 − 2) / (3/2) = −1/3 ⇒ 109.47°</div>
+            </div>
+            <div class="tip-box purple">
+              <strong>🤯 令人起雞皮疙瘩的巧合！</strong>
+              因為 cos θ₄ + cos θ₈ = (+1/3) + (−1/3) = 0，故 <strong>θ₄ + θ₈ = 180°</strong>！把你手上的 UNIT 05 正四面體與 UNIT 06 正八面體面貼面靠緊，兩側斜面會完美融成一個平面！
+            </div>
+          `;
+          panel.querySelectorAll('[data-dv]').forEach(b => b.addEventListener('click', () => {
+            state.dihedralView = b.dataset.dv;
+            renderSidePanel();
+          }));
+          document.getElementById('chkXSec').addEventListener('change', e => { state.showCrossSec = e.target.checked; });
+          return;
+        }
+
+        // Lab 3: Octet Truss (1 Oct + 4 Tet = 2x Big Tet)
+        panel.innerHTML = `
+          <div>
+            <span class="step-kicker purple">探究實驗 3｜八面體桁架與空間密鋪</span>
+            <h2 class="step-title">1 顆正八 ＋ 4 顆正四 ＝ 2 倍大正四！</h2>
+          </div>
+          <p class="step-desc">
+            把一顆邊長 <strong>2L</strong> 的大正四面體，沿 6 條稜的中點切下四個角落（4 顆邊長 L 的正四面體），正中央竟完美藏著一顆同邊長 L 的<strong>正八面體</strong>！
+          </p>
+          <div class="ctrl-section">
+            <div class="ctrl-title">顯示圖層切換</div>
+            <div class="chk-row">
+              <label><input type="checkbox" id="chkOW" ${state.showOuterWire ? 'checked' : ''} /> 2 倍大正四外框</label>
+              <label><input type="checkbox" id="chkFT" ${state.showFourTets ? 'checked' : ''} /> 4 顆角落正四面體</label>
+              <label><input type="checkbox" id="chkCO" ${state.showCenterOct ? 'checked' : ''} /> 中央正八面體</label>
+            </div>
+          </div>
+          <div class="formula-box">
+            <strong>⚡ 體積 4 倍定理與建築空間密鋪</strong>
+            <div>1. 相似立體體積比 ＝ 邊長立方比 ⇒ V大 = 2³ V₄ = <strong>8 V₄</strong></div>
+            <div>2. 扣掉 4 顆角落正四面體，中央正八面體體積：</div>
+            <div class="eq">V₈ = 8V₄ − 4V₄ = 4V₄ = (√2 / 3) L³</div>
+            <div>3. 空間密鋪條件：繞一條共用稜排 2 正四 + 2 正八：</div>
+            <div class="eq">2θ₄ + 2θ₈ = 2(180°) = 360°（無縫填滿 3D！）</div>
+          </div>
+          <div class="tip-box warn">
+            <strong>🏗️ 為什麼建築師愛死這個結構？</strong>
+            單獨正四面體因 360° ÷ 70.53° ≈ 5.10 無法填滿空間；但「正四面體＋正八面體」以 2:1 數量交替拼接成的<strong>八面體桁架（Octet Truss）</strong>，抗壓性極高，廣泛用於機場航廈屋頂與太空站骨架！
+          </div>
+        `;
+        document.getElementById('chkOW').addEventListener('change', e => { state.showOuterWire = e.target.checked; });
+        document.getElementById('chkFT').addEventListener('change', e => { state.showFourTets = e.target.checked; });
+        document.getElementById('chkCO').addEventListener('change', e => { state.showCenterOct = e.target.checked; });
+      }
+
+      /* =======================================================================
+         8. Global Event Listeners
+      ======================================================================= */
+      document.getElementById('btnPhaseFold').addEventListener('click', () => {
+        state.phase = 'fold'; state.playing = false; state.moviePlaying = false; state.t = 1;
+        applyStepCamera(); renderChrome();
+      });
+      document.getElementById('btnPhaseTheory').addEventListener('click', () => {
+        state.phase = 'theory'; state.playing = false; state.moviePlaying = false;
+        state.t = state.theoryTab === 0 ? 0.5 : (state.theoryTab === 1 ? 1.0 : 0.6);
+        applyStepCamera(); renderChrome();
+      });
+      document.getElementById('btnSound').addEventListener('click', (e) => {
+        soundOn = !soundOn;
+        e.currentTarget.textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關';
+        if (soundOn) playCreaseSnap();
+      });
+      document.getElementById('btnTheme').addEventListener('click', (e) => {
+        const root = document.documentElement;
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        e.currentTarget.textContent = next === 'dark' ? '☀️ 亮色白板' : '🌙 暗色投影';
+      });
+      document.getElementById('btnPlayStep').addEventListener('click', () => {
+        if (state.playing) { state.playing = false; state.moviePlaying = false; }
+        else { if (state.t >= 0.99) state.t = 0; state.playing = true; playPaperRustle(); }
+        renderChrome();
+      });
+      document.getElementById('btnReplayStep').addEventListener('click', () => {
+        state.t = 0; state.playing = true; state.moviePlaying = false;
+        playPaperRustle(); renderChrome();
+      });
+      document.getElementById('btnMovie').addEventListener('click', () => {
+        if (state.moviePlaying) { state.moviePlaying = false; state.playing = false; }
+        else { state.stepIdx = 0; state.t = 0; state.playing = true; state.moviePlaying = true; applyStepCamera(); playPaperRustle(); }
+        renderChrome();
+      });
+      document.getElementById('foldSlider').addEventListener('input', (e) => {
+        state.playing = false; state.moviePlaying = false;
+        state.t = Number(e.target.value) / 100;
+        syncSliderUI();
+        document.getElementById('btnPlayStep').textContent = '▶ 播放動畫';
+      });
+
+      document.getElementById('camTop').addEventListener('click', () => { state.targetYaw = 0; state.targetPitch = 0.05; });
+      document.getElementById('camIso').addEventListener('click', () => { state.targetYaw = -0.58; state.targetPitch = 0.52; });
+      document.getElementById('camReset').addEventListener('click', () => { state.zoom = 1.0; applyStepCamera(); });
+
+      let dragging = false, lastX = 0, lastY = 0;
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true; lastX = e.clientX; lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        state.targetYaw += dx * 0.01;
+        state.targetPitch = Math.max(-1.45, Math.min(1.45, state.targetPitch + dy * 0.01));
+        state.yaw = state.targetYaw; state.pitch = state.targetPitch;
+      });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointercancel', () => { dragging = false; });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.zoom = Math.max(0.55, Math.min(1.85, state.zoom * (e.deltaY > 0 ? 0.93 : 1.07)));
+      }, { passive: false });
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas(); applyStepCamera(); renderChrome();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高一數學探究學習單——UNIT 09：摺紙破解倍立方難題 ∛2</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; background: #e2e8f0; color: #0f172a; line-height: 1.44; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid #cbd5e1; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
+    .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tlabel { font-size: 12px; font-weight: 700; color: #475569; }
+    .tbtn { padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; }
+    .tbtn.active { background: #db2777; color: #fff; border-color: #db2777; }
+    .tbtn.print-btn { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    select.tselect { padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 13px; font-weight: 700; font-family: inherit; }
+
+    .pages-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 12px 40px; overflow-x: auto; }
+    .sheet { width: 210mm; height: 297mm; background: #fff; padding: 11mm 13mm 10mm; box-shadow: 0 10px 30px rgba(15,23,42,0.16); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; flex-shrink: 0; }
+    .sheet.hidden-page { display: none; }
+    .sheet-header { border-bottom: 2px solid #0f172a; padding-bottom: 4.5px; margin-bottom: 6.5px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .sheet-title { font-size: 15pt; font-weight: 900; }
+    .sheet-sub { font-size: 8.4pt; color: #475569; margin-top: 1.5px; }
+    .student-meta { display: flex; gap: 9px; font-size: 9pt; font-weight: 700; white-space: nowrap; }
+    .meta-line { display: inline-block; border-bottom: 1px solid #334155; min-width: 36px; text-align: center; }
+    .meta-line.name { min-width: 56px; }
+
+    .intro-banner { background: #fdf2f8; border: 1px solid #fbcfe8; border-left: 4px solid #db2777; border-radius: 6px; padding: 5.5px 9px; font-size: 8.6pt; margin-bottom: 7px; line-height: 1.46; }
+    .section { margin-bottom: 6.5px; }
+    .sec-title { font-size: 10.2pt; font-weight: 800; background: #f1f5f9; border-left: 4px solid #db2777; padding: 2.5px 8px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+    .sec-title.indigo { border-left-color: #4f46e5; }
+    .sec-title.teal { border-left-color: #0d9488; }
+    .sec-tag { font-size: 8pt; font-weight: 600; color: #475569; }
+    .proof-grid { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 9px; align-items: start; }
+    .step-card { border: 1px solid #cbd5e1; border-radius: 7px; padding: 6.5px 9px; background: #fafafa; }
+    .step-list { list-style: none; font-size: 8.45pt; display: flex; flex-direction: column; gap: 3.8px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 5px; line-height: 1.42; }
+    .chk-box { display: inline-block; width: 10.5px; height: 10.5px; border: 1.3px solid #334155; border-radius: 2px; margin-top: 2.5px; flex-shrink: 0; }
+    .step-pill { display: inline-block; padding: 0 4.5px; border-radius: 4px; font-weight: 800; font-size: 7.7pt; background: #fce7f3; color: #be185d; margin-right: 2px; }
+    .diagram-box { border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 6px 4px; background: #fafafa; text-align: center; }
+
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 8.2pt; margin: 4px 0 5px; }
+    table.data-tbl th, table.data-tbl td { border: 1px solid #475569; padding: 3px 4px; text-align: center; }
+    table.data-tbl th { background: #f1f5f9; font-weight: 800; }
+    table.data-tbl td { height: 21px; }
+
+    .blank { display: inline-block; border-bottom: 1.1px solid #334155; min-width: 36px; text-align: center; padding: 0 3px; font-weight: 800; color: transparent; }
+    .blank.xs { min-width: 24px; } .blank.sm { min-width: 38px; } .blank.md { min-width: 58px; } .blank.lg { min-width: 84px; }
+    .ans-cell { color: transparent; font-weight: 800; }
+    .answer-line { border-bottom: 1px dashed #64748b; min-height: 18px; margin-top: 2px; padding: 1px 4px; font-size: 8.3pt; font-weight: 700; color: transparent; }
+    body.show-answers .blank, body.show-answers .ans-cell, body.show-answers .answer-line { color: #dc2626 !important; }
+    body.show-answers .blank { border-bottom-color: #dc2626; }
+    .q-list { font-size: 8.55pt; display: flex; flex-direction: column; gap: 4.5px; }
+    .q-item { line-height: 1.48; }
+    .q-num { font-weight: 900; color: #be185d; margin-right: 3px; }
+
+    .tpl-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 6px; }
+    .tpl-note { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 9px; font-size: 8.35pt; color: #334155; line-height: 1.45; }
+    .tips-grid { width: 100%; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; align-items: center; }
+    .tips-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; font-size: 8.1pt; color: #334155; line-height: 1.44; }
+    .ruler-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; text-align: center; background: #fff; }
+    .ruler-caption { font-size: 7.4pt; font-weight: 700; color: #475569; margin-bottom: 1px; }
+    .sheet-footer { border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.8pt; color: #64748b; font-weight: 600; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; } .toolbar { display: none !important; } .pages-wrap { padding: 0; gap: 0; }
+      .sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="toolbar">
+    <div class="tgroup">
+      <span class="tlabel">版本切換：</span>
+      <button id="btnStudent" class="tbtn active">📝 學生空白版</button>
+      <button id="btnTeacher" class="tbtn">🔴 教師紅字解答版</button>
+    </div>
+    <div class="tgroup">
+      <span class="tlabel">列印範圍：</span>
+      <select id="selScope" class="tselect">
+        <option value="all">全部 4 頁（學習單 + ∛2 底圖 + 1:2 雙立方體展開圖）</option>
+        <option value="ws">僅印第 1–2 頁（A4 雙面學習單）</option>
+        <option value="tpl">僅印第 3–4 頁（兩張原比例底圖）</option>
+        <option value="p3">僅印第 3 頁（底圖 A：15cm ∛2 摺線底圖）</option>
+        <option value="p4">僅印第 4 頁（底圖 B：體積 1:2 雙立方體單張展開圖）</option>
+      </select>
+    </div>
+    <div class="tgroup">
+      <button id="btnPrint" class="tbtn print-btn">🖨️ 列印 / 存成 PDF</button>
+      <a class="tbtn" href="./simulator.html">🧊 3D 模擬器</a>
+      <a class="tbtn" href="./index.html">🏠 首頁</a>
+      <a class="tbtn" href="../index.html">📚 總目錄</a>
+    </div>
+  </div>
+
+  <div class="paper-tools" role="group" aria-label="學習單預覽比例"><button aria-pressed="true">整頁預覽</button><button aria-pressed="false">原尺寸</button></div><div class="pages-wrap">
+    <!-- PAGE 1 -->
+    <article id="page1" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 09｜摺紙破解古希臘「倍立方難題」∛2</div>
+            <div class="sheet-sub">高中數學探究與實作｜摺紙公理六・相似三角形・三次方程式與雙拋物線公切線</div>
+          </div>
+          <div class="student-meta">
+            <span>班級：<span class="meta-line"></span></span>
+            <span>座號：<span class="meta-line"></span></span>
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <div class="intro-banner">
+          <strong>🏛️ 阿波羅神諭謎題（提洛難題）：</strong>古希臘提洛島爆發瘟疫，神諭說必須把神殿的正立方體祭壇「體積變為兩倍」。人們試著把邊長加倍，體積卻變成 <strong>8 倍</strong>！後來數學家證明<strong>尺規作圖絕對畫不出 ∛2</strong>；今天我們只用一張正方形色紙，3 步就能精準摺出 <strong>∛2 ≈ 1.2599</strong>！
+        </div>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>任務一｜貝洛赫／梅瑟公理六摺法實作與實測驗證</span>
+            <span class="sec-tag">1 張 15×15 cm 色紙・完成請打勾 ☑</span>
+          </div>
+          <div class="step-card">
+            <ul class="step-list">
+              <li><span class="chk-box"></span><span><span class="step-pill">步驟 1</span>運用 UNIT 02 學過的三等分法，將 15 cm 正方形水平三等分，壓出下線 L₁（距底 5 cm）與上線 L₂（距底 10 cm）。</span></li>
+              <li><span class="chk-box"></span><span><span class="step-pill">步驟 2</span>在右側邊標出右下角點 <strong>B</strong> 與下三等分點 <strong>P</strong>（BP = 5.0 cm）。</span></li>
+              <li><span class="chk-box"></span><span><span class="step-pill">步驟 3</span><strong>公理六神摺：</strong>提起右下角向左上翻摺，使 <strong>B 精準落在左側邊（成 B'）</strong>，同時讓 <strong>P 精準落在上線 L₂（成 P'）</strong>，壓實摺線！</span></li>
+              <li><span class="chk-box"></span><span><span class="step-pill">步驟 4</span>拿直尺量測左側邊被點 B' 分成的下段 <strong>AB'</strong> 與上段 <strong>B'D</strong>，填入下表驗算立方值！</span></li>
+            </ul>
+          </div>
+
+          <table class="data-tbl" style="margin-top:6px;">
+            <thead>
+              <tr><th>項目</th><th>下段 AB'（cm）</th><th>上段 B'D（cm）</th><th>比值 r = B'D / AB'</th><th>驗算體積倍率 r³</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>我的實測值</strong></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td><strong>數學理論值（15 cm）</strong></td><td class="ans-cell">6.64 cm</td><td class="ans-cell">8.36 cm</td><td class="ans-cell">1.2599 (∛2)</td><td class="ans-cell">2.000</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="section">
+          <div class="sec-title teal">
+            <span>任務二｜尺規作圖 vs. 摺紙公理六：誰的代數能力更強？</span>
+            <span class="sec-tag">配合 3D 模擬器實驗 2 與實驗 3 思考</span>
+          </div>
+          <table class="data-tbl">
+            <thead>
+              <tr><th>作圖工具</th><th>基本幾何交點</th><th>可解方程式最高次數</th><th>能解「銳角三等分」？</th><th>能解「倍立方 ∛2」？</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>直尺＋圓規</strong></td><td class="ans-cell">直線與圓交點</td><td class="ans-cell">2 次（開 √ ）</td><td class="ans-cell">❌ 不可能</td><td class="ans-cell">❌ 不可能</td></tr>
+              <tr><td><strong>摺紙公理六</strong></td><td class="ans-cell">雙拋物線公切線</td><td class="ans-cell">3 次（開 ∛ ）</td><td class="ans-cell">✅ 可以（UNIT 03）</td><td class="ans-cell">✅ 可以（本單元）</td></tr>
+            </tbody>
+          </table>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">Q1.</span>為什麼將祭壇邊長加倍（變成 2 倍）無法完成阿波羅神諭？若要使體積精準為 2 倍，邊長只需增加約百分之多少？
+              <div class="answer-line">邊長 2 倍時體積為 2³ = 8 倍！要使體積為 2 倍，邊長須為 ∛2 ≈ 1.2599 倍，即僅需增加約 26.0%！</div>
+            </div>
+            <div class="q-item"><span class="q-num">Q2.</span>承 UNIT 04 圓錐曲線摺紙：為什麼「同時讓點 B 落於左邊、點 P 落於 L₂」這一道摺線，等價於求兩條拋物線的公切線？
+              <div class="answer-line">單點落單線的摺線必切於該點為焦點、該線為準線的拋物線；兩對點線同時成立，故摺線同時切於兩條拋物線！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 09：倍立方難題 ∛2（學習單正面）</span>
+        <span>第 1 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 2 -->
+    <article id="page2" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">數學證明篇：五步推導 (1 − y)³ = 2y³ ⇒ B'D / AB' = ∛2</div>
+            <div class="sheet-sub">僅用國中畢氏定理、相似三角形與高中多項式配方，就能嚴謹攻克兩千年難題！</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+
+        <section class="section">
+          <div class="sec-title indigo">
+            <span>任務三｜嚴謹證明：點 B' 真的把左邊精準分成 ∛2 : 1！</span>
+            <span class="sec-tag">設正方形邊長為 1、下段 AB' = y</span>
+          </div>
+          <div class="proof-grid">
+            <div class="q-list">
+              <div class="q-item"><span class="q-num">Step 1.</span>如右圖，設 <strong>AB' = y</strong>、底邊折點為 E 且 <strong>AE = x</strong>。因紙角 B 折到 B'，故斜邊 EB' = EB = <span class="blank sm">1 − x</span>。</div>
+              <div class="q-item"><span class="q-num">Step 2.</span>在直角 △AEB' 中由畢氏定理得 <strong>x² + y² = (1 − x)²</strong>，展開消去 x² 解出 x 與斜邊 EB'：
+                <div style="margin-left:14px; font-weight:800;">x = <span class="blank md">(1 − y²)/2</span> ，故 EB' = 1 − x = <span class="blank md">(1 + y²)/2</span></div>
+              </div>
+              <div class="q-item"><span class="q-num">Step 3.</span><strong>神奇相似直角三角形：</strong>因原紙角 ∠B = 90°，折起後 ∠EB'P' = 90°！從 P' 向左邊作垂足 H，易證 <strong>△AEB' ∼ △B'HP'</strong>（AA 相似）！已知斜邊 B'P' = BP = <span class="blank xs">1/3</span>，由對應邊成比例求鉛直高度 B'H：
+                <div style="margin-left:14px; font-weight:800;">B'H / B'P' = AE / EB' ⇒ B'H = (1/3) × <span class="blank lg">(1 − y²) / (1 + y²)</span></div>
+              </div>
+              <div class="q-item"><span class="q-num">Step 4.</span>因點 P' 精準落在上三等分線 <strong>y = 2/3</strong> 上，故 <strong>AB' + B'H = 2/3</strong>：
+                <div style="text-align:center; font-weight:800; margin:2px 0;">y + (1/3) · (1 − y²)/(1 + y²) = 2/3</div>
+                兩邊同乘 3(1 + y²) 展開化簡，得到三次方程式：
+                <div class="answer-line">3y(1 + y²) + (1 − y²) = 2(1 + y²) ⇒ 3y³ − 3y² + 3y − 1 = 0</div>
+              </div>
+              <div class="q-item"><span class="q-num">Step 5.</span><strong>神之一手配方！</strong>將上式改寫為 <strong>2y³ = 1 − 3y + 3y² − y³ = <span class="blank sm">(1 − y)³</span></strong>，兩邊同除以 y³ 並開立方根，大功告成！
+                <div class="answer-line">[(1 − y) / y]³ = 2 ⇒ B'D / AB' = (1 − y) / y = ∛2 ≈ 1.25992！Q.E.D.</div>
+              </div>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 165 175" width="100%" xmlns="http://www.w3.org/2000/svg">
+                <!-- Unit square [18..148] x [18..148] (side=130) -->
+                <rect x="18" y="18" width="130" height="130" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+                <line x1="18" y1="61.3" x2="148" y2="61.3" stroke="#059669" stroke-width="1.4"/>
+                <line x1="18" y1="104.7" x2="148" y2="104.7" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+                <!-- Folded triangles: A(18,148), E(70.3,148), B'(18,90.5), P'(50.1,61.3), H(18,61.3) -->
+                <polygon points="18,148 70.3,148 18,90.5" fill="rgba(59,130,246,0.16)" stroke="#2563eb" stroke-width="1.5"/>
+                <polygon points="18,90.5 18,61.3 50.1,61.3" fill="rgba(219,39,119,0.16)" stroke="#db2777" stroke-width="1.5"/>
+                <!-- Crease line -->
+                <line x1="70.3" y1="148" x2="127.8" y2="18" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="4,2"/>
+                <circle cx="18" cy="90.5" r="3" fill="#dc2626"/>
+                <circle cx="50.1" cy="61.3" r="3" fill="#059669"/>
+                <g font-size="8.2" font-weight="800">
+                  <text x="10" y="152">A</text><text x="150" y="152">B</text>
+                  <text x="10" y="18">D</text><text x="68" y="159" fill="#2563eb">E</text>
+                  <text x="5" y="93" fill="#dc2626">B'</text><text x="54" y="58" fill="#059669">P'</text>
+                  <text x="8" y="64" fill="#059669">H</text>
+                  <text x="22" y="124" fill="#2563eb">y</text><text x="41" y="144" fill="#2563eb">x</text>
+                  <text x="82" y="170" fill="#be185d" text-anchor="middle">△AEB' ∼ △B'HP' ⇒ (1−y)³ = 2y³</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>任務四｜延伸應用：製作「體積精準 1 : 2」雙立方體比較</span>
+            <span class="sec-tag">配合第 4 頁雙立方體展開圖</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">1.</span>第 4 頁附有兩張單張立方體展開圖：左邊原祭壇邊長 <strong>2.20 cm</strong>，右邊新祭壇邊長 <strong>2.77 cm</strong>。請計算兩者體積（cm³）並驗證比值：
+              <div class="answer-line">V₁ = 2.20³ = 10.65 cm³；V₂ = 2.772³ = 21.30 cm³；V₂ / V₁ = 2.000（體積精準加倍！）</div>
+            </div>
+            <div class="q-item"><span class="q-num">2.</span><strong>生活中的倍立方：</strong>若珍珠奶茶「大杯」與「中杯」形狀完全相似、容量恰好是 2 倍，請問大杯的高度與口徑應該是中杯的幾倍？
+              <div class="answer-line">高度與口徑皆為中杯的 ∛2 ≈ 1.26 倍（只要高 26%、寬 26%，就能裝進整整兩倍的飲料！）。</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 09：倍立方難題 ∛2（學習單背面）</span>
+        <span>第 2 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 3: Template A (Exact 150 x 150 mm Messer-Beloch Cube-Doubling Guide) -->
+    <article id="page3" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實體底圖 A｜貝洛赫／梅瑟「倍立方 ∛2」精準摺線底圖（15 × 15 cm）</div>
+            <div class="sheet-sub">列印請選「實際大小（100%）」・沿黑框剪下 15×15 cm 正方形，1 道藍線即精準分出 ∛2 : 1！</div>
+          </div>
+        </header>
+      </div>
+      <div class="tpl-wrap">
+        <div class="tpl-note">
+          <strong>✂️ 3 步超精準體驗：</strong>① 沿外框剪下 15×15 cm 正方形，依兩條綠線水平三等分；② 提起右下角 <strong>B</strong> 與三分點 <strong>P</strong>，沿<strong>藍色虛線 EF</strong> 向左上翻摺，親眼確認 B 精準踩中紅點 <strong>B'</strong>、P 同時踩中綠點 <strong>P'</strong>！③ 拿尺量測左邊上段 B'D = <strong>8.36 cm</strong>、下段 AB' = <strong>6.64 cm</strong>（比值 = ∛2）！
+        </div>
+        <!-- 150x150 mm box: x=12..162, y=12..162 (note SVG y increases downward: y_svg = 162 - 150*y_math) -->
+        <!-- y_math = 1/3 -> y_svg = 112; y_math = 2/3 -> y_svg = 62 -->
+        <!-- xE = 12 + 150*0.40210 = 72.31; xTop = 12 + 150*0.84459 = 138.69 -->
+        <!-- B' = (12, 162 - 150*0.44249 = 95.63); P' = (12 + 150*0.24669 = 49.00, 62) -->
+        <svg width="174mm" height="174mm" viewBox="0 0 174 174" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="12" width="150" height="150" fill="#ffffff" stroke="#0f172a" stroke-width="0.65"/>
+          <!-- Shaded right flap to be folded -->
+          <polygon points="72.31,162 162,162 162,12 138.69,12" fill="#fdf2f8"/>
+          <!-- Trisection lines L1 (y=112) and L2 (y=62) -->
+          <line x1="12" y1="112" x2="162" y2="112" stroke="#94a3b8" stroke-width="0.5" stroke-dasharray="3,2"/>
+          <line x1="12" y1="62" x2="162" y2="62" stroke="#059669" stroke-width="0.7"/>
+          <!-- Left edge highlighted split B'D vs AB' -->
+          <line x1="12" y1="12" x2="12" y2="95.63" stroke="#d97706" stroke-width="1.3"/>
+          <line x1="12" y1="95.63" x2="12" y2="162" stroke="#2563eb" stroke-width="1.3"/>
+          <!-- Exact Axiom 6 Crease Line E(72.31, 162) -> F(138.69, 12) -->
+          <line x1="72.31" y1="162" x2="138.69" y2="12" stroke="#2563eb" stroke-width="0.75" stroke-dasharray="3.5,2"/>
+          <!-- Key Points -->
+          <circle cx="162" cy="162" r="1.5" fill="#dc2626"/>
+          <circle cx="162" cy="112" r="1.5" fill="#059669"/>
+          <circle cx="12" cy="95.63" r="1.6" fill="#dc2626"/>
+          <circle cx="49.00" cy="62" r="1.6" fill="#059669"/>
+          <circle cx="72.31" cy="162" r="1.3" fill="#2563eb"/>
+          <circle cx="138.69" cy="12" r="1.3" fill="#2563eb"/>
+          <g font-size="3.4" font-weight="800">
+            <text x="165" y="164" fill="#dc2626">B</text>
+            <text x="165" y="113" fill="#059669">P</text>
+            <text x="15" y="96.5" fill="#dc2626">B' (落點)</text>
+            <text x="49.00" y="58" fill="#059669" text-anchor="middle">P' (落點)</text>
+            <text x="72.31" y="168" fill="#2563eb" text-anchor="middle">E (6.03 cm)</text>
+            <text x="138.69" y="9.5" fill="#2563eb" text-anchor="middle">F (12.67 cm)</text>
+            <text x="15" y="45" fill="#b45309">B'D = 8.36 cm</text>
+            <text x="15" y="135" fill="#1d4ed8">AB' = 6.64 cm</text>
+            <text x="115" y="58.5" font-size="3.1" fill="#059669" text-anchor="middle">上三等分線 L₂ (距底 10 cm)</text>
+            <text x="128" y="96" fill="#be185d" text-anchor="middle">沿藍虛線翻摺此區</text>
+            <text x="128" y="102" font-size="3.0" fill="#be185d" text-anchor="middle">B→B' 且 P→P'</text>
+            <text x="87" y="8.5" font-size="3.2" fill="#334155" text-anchor="middle">15.0 cm（150 mm 精準正方形外框）</text>
+          </g>
+        </svg>
+        <div class="tips-grid">
+          <div class="tips-box"><strong>💡 無底圖盲摺挑戰：</strong>把底圖翻到背面空白處（或另拿素色色紙），只壓出水平三等分線，試著憑雙眼同時對齊 B→左邊 與 P→L₂，看看誤差是否小於 1 mm！</div>
+          <div class="ruler-box">
+            <div class="ruler-caption">比例校正尺（實測應精準為 5.0 cm）：</div>
+            <svg width="56mm" height="11mm" viewBox="0 0 56 11" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="6" x2="53" y2="6" stroke="#0f172a" stroke-width="0.5"/>
+              <g stroke="#0f172a" stroke-width="0.45"><line x1="3" y1="2.5" x2="3" y2="6"/><line x1="13" y1="3.5" x2="13" y2="6"/><line x1="23" y1="3.5" x2="23" y2="6"/><line x1="33" y1="3.5" x2="33" y2="6"/><line x1="43" y1="3.5" x2="43" y2="6"/><line x1="53" y1="2.5" x2="53" y2="6"/></g>
+              <g font-size="2.9" fill="#334155" text-anchor="middle"><text x="3" y="10">0</text><text x="13" y="10">1</text><text x="23" y="10">2</text><text x="33" y="10">3</text><text x="43" y="10">4</text><text x="53" y="10">5 cm</text></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜底圖 A：倍立方 ∛2 貝洛赫摺線底圖（15 × 15 cm）</span>
+        <span>第 3 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 4: Template B (Dual 1:2 Volume Single-Sheet Cube Nets: a1=22.0mm & a2=27.72mm!) -->
+    <article id="page4" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實體底圖 B｜阿波羅祭壇「體積 1 : 2」雙立方體單張展開圖</div>
+            <div class="sheet-sub">左邊邊長 2.20 cm（體積 1 倍）× 右邊邊長 2.77 cm（體積精準 2 倍！）— 一頁剪摺兩顆親手比對！</div>
+          </div>
+        </header>
+      </div>
+      <div class="tpl-wrap">
+        <div class="tpl-note" style="background:#eef2ff; border-color:#c7d2fe;">
+          <strong>🧊 空間體積震撼實作：</strong>把這兩顆立方體都沿藍虛線折起 90°、黃瓣收內側黏合後擺在桌上——右邊那顆看似只比左邊高了一點點（邊長只多 26%），裝滿綠豆或米粒倒進來卻<strong>剛好是左邊整整 2 倍體積</strong>！
+        </div>
+        <!-- Left Cube a1=22.00mm (x=7,29,51,73; y=43,65,87,109,131) | Right Cube a2=27.72mm (x=84,111.72,139.44,167.16; y=31.5,59.22,86.94,114.66,142.38) -->
+        <svg width="174mm" height="174mm" viewBox="0 0 174 174" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="4" width="168" height="166" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.4" stroke-dasharray="2,2"/>
+
+          <!-- LEFT CUBE: a1 = 22.00 mm (V = 10.65 cm^3) -->
+          <g fill="rgba(251,191,36,0.34)" stroke="#b45309" stroke-width="0.48" stroke-linejoin="round">
+            <polygon points="29,43 29,65 24.8,61.5 24.8,46.5"/>
+            <polygon points="51,43 51,65 55.2,61.5 55.2,46.5"/>
+            <polygon points="7,87 29,87 25.5,91.2 10.5,91.2"/>
+            <polygon points="51,87 73,87 69.5,91.2 54.5,91.2"/>
+            <polygon points="29,109 29,131 24.8,127.5 24.8,112.5"/>
+            <polygon points="51,109 51,131 55.2,127.5 55.2,112.5"/>
+            <polygon points="29,131 51,131 47.5,135.2 32.5,135.2"/>
+          </g>
+          <g fill="#eff6ff" stroke="none">
+            <rect x="29" y="43" width="22" height="22"/>
+            <rect x="7" y="65" width="22" height="22"/>
+            <rect x="29" y="65" width="22" height="22" fill="#dbeafe"/>
+            <rect x="51" y="65" width="22" height="22"/>
+            <rect x="29" y="87" width="22" height="22"/>
+            <rect x="29" y="109" width="22" height="22"/>
+          </g>
+          <g stroke="#2563eb" stroke-width="0.52" stroke-dasharray="2.5,1.8">
+            <line x1="29" y1="65" x2="51" y2="65"/><line x1="29" y1="65" x2="29" y2="87"/>
+            <line x1="51" y1="65" x2="51" y2="87"/><line x1="29" y1="87" x2="51" y2="87"/>
+            <line x1="29" y1="109" x2="51" y2="109"/>
+          </g>
+          <g stroke="#d97706" stroke-width="0.45" stroke-dasharray="2,1.5">
+            <line x1="29" y1="43" x2="29" y2="65"/><line x1="51" y1="43" x2="51" y2="65"/>
+            <line x1="7" y1="87" x2="29" y2="87"/><line x1="51" y1="87" x2="73" y2="87"/>
+            <line x1="29" y1="109" x2="29" y2="131"/><line x1="51" y1="109" x2="51" y2="131"/>
+            <line x1="29" y1="131" x2="51" y2="131"/>
+          </g>
+          <g stroke="#0f172a" stroke-width="0.6">
+            <line x1="29" y1="43" x2="51" y2="43"/><line x1="7" y1="65" x2="29" y2="65"/>
+            <line x1="7" y1="65" x2="7" y2="87"/><line x1="51" y1="65" x2="73" y2="65"/>
+            <line x1="73" y1="65" x2="73" y2="87"/><line x1="29" y1="87" x2="29" y2="109"/>
+            <line x1="51" y1="87" x2="51" y2="109"/>
+          </g>
+
+          <!-- RIGHT CUBE: a2 = 27.72 mm (22 * cbrt(2) -> V = 21.30 cm^3 = EXACT 2x!) -->
+          <g fill="rgba(251,191,36,0.34)" stroke="#b45309" stroke-width="0.48" stroke-linejoin="round">
+            <polygon points="111.72,31.50 111.72,59.22 107.22,55.22 107.22,35.50"/>
+            <polygon points="139.44,31.50 139.44,59.22 143.94,55.22 143.94,35.50"/>
+            <polygon points="84.00,86.94 111.72,86.94 107.72,91.44 88.00,91.44"/>
+            <polygon points="139.44,86.94 167.16,86.94 163.16,91.44 143.44,91.44"/>
+            <polygon points="111.72,114.66 111.72,142.38 107.22,138.38 107.22,118.66"/>
+            <polygon points="139.44,114.66 139.44,142.38 143.94,138.38 143.94,118.66"/>
+            <polygon points="111.72,142.38 139.44,142.38 135.44,146.88 115.72,146.88"/>
+          </g>
+          <g fill="#fdf2f8" stroke="none">
+            <rect x="111.72" y="31.50" width="27.72" height="27.72"/>
+            <rect x="84.00" y="59.22" width="27.72" height="27.72"/>
+            <rect x="111.72" y="59.22" width="27.72" height="27.72" fill="#fce7f3"/>
+            <rect x="139.44" y="59.22" width="27.72" height="27.72"/>
+            <rect x="111.72" y="86.94" width="27.72" height="27.72"/>
+            <rect x="111.72" y="114.66" width="27.72" height="27.72"/>
+          </g>
+          <g stroke="#2563eb" stroke-width="0.55" stroke-dasharray="2.8,1.8">
+            <line x1="111.72" y1="59.22" x2="139.44" y2="59.22"/><line x1="111.72" y1="59.22" x2="111.72" y2="86.94"/>
+            <line x1="139.44" y1="59.22" x2="139.44" y2="86.94"/><line x1="111.72" y1="86.94" x2="139.44" y2="86.94"/>
+            <line x1="111.72" y1="114.66" x2="139.44" y2="114.66"/>
+          </g>
+          <g stroke="#d97706" stroke-width="0.48" stroke-dasharray="2.2,1.6">
+            <line x1="111.72" y1="31.50" x2="111.72" y2="59.22"/><line x1="139.44" y1="31.50" x2="139.44" y2="59.22"/>
+            <line x1="84.00" y1="86.94" x2="111.72" y2="86.94"/><line x1="139.44" y1="86.94" x2="167.16" y2="86.94"/>
+            <line x1="111.72" y1="114.66" x2="111.72" y2="142.38"/><line x1="139.44" y1="114.66" x2="139.44" y2="142.38"/>
+            <line x1="111.72" y1="142.38" x2="139.44" y2="142.38"/>
+          </g>
+          <g stroke="#0f172a" stroke-width="0.62">
+            <line x1="111.72" y1="31.50" x2="139.44" y2="31.50"/><line x1="84.00" y1="59.22" x2="111.72" y2="59.22"/>
+            <line x1="84.00" y1="59.22" x2="84.00" y2="86.94"/><line x1="139.44" y1="59.22" x2="167.16" y2="59.22"/>
+            <line x1="167.16" y1="59.22" x2="167.16" y2="86.94"/><line x1="111.72" y1="86.94" x2="111.72" y2="114.66"/>
+            <line x1="139.44" y1="86.94" x2="139.44" y2="114.66"/>
+          </g>
+
+          <!-- Divider & Labels -->
+          <line x1="78.5" y1="12" x2="78.5" y2="162" stroke="#94a3b8" stroke-width="0.4" stroke-dasharray="2,2"/>
+          <g font-size="3.4" font-weight="800" text-anchor="middle">
+            <text x="40" y="21" fill="#1d4ed8">原祭壇（體積 1 倍）</text>
+            <text x="40" y="27" font-size="3.0" fill="#475569">邊長 a₁ = 2.20 cm</text>
+            <text x="40" y="77" fill="#1d4ed8">V = 1</text>
+            <text x="125.6" y="19" fill="#be185d">倍立方新祭壇（體積 2 倍！）</text>
+            <text x="125.6" y="25" font-size="3.0" fill="#475569">邊長 a₂ = 2.20 × ∛2 = 2.77 cm</text>
+            <text x="125.6" y="74.5" fill="#be185d">V = 2</text>
+            <text x="87" y="162" font-size="3.1" fill="#0f172a">左、右兩顆展開圖皆為 5 條藍虛線 ＋ 7 片黃色黏貼瓣，折 90° 黏合即可比較！</text>
+          </g>
+        </svg>
+        <div class="tips-grid">
+          <div class="tips-box"><strong>🔬 課堂實測小實驗：</strong>把兩顆正方體留著最後一面盒蓋先不黏死，把小顆裝滿米或小豆子倒入大顆中，剛好倒滿 <strong>2 次</strong>！</div>
+          <div class="ruler-box">
+            <div class="ruler-caption">比例校正尺（實測應精準為 5.0 cm）：</div>
+            <svg width="56mm" height="11mm" viewBox="0 0 56 11" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="6" x2="53" y2="6" stroke="#0f172a" stroke-width="0.5"/>
+              <g stroke="#0f172a" stroke-width="0.45"><line x1="3" y1="2.5" x2="3" y2="6"/><line x1="13" y1="3.5" x2="13" y2="6"/><line x1="23" y1="3.5" x2="23" y2="6"/><line x1="33" y1="3.5" x2="33" y2="6"/><line x1="43" y1="3.5" x2="43" y2="6"/><line x1="53" y1="2.5" x2="53" y2="6"/></g>
+              <g font-size="2.9" fill="#334155" text-anchor="middle"><text x="3" y="10">0</text><text x="13" y="10">1</text><text x="23" y="10">2</text><text x="33" y="10">3</text><text x="43" y="10">4</text><text x="53" y="10">5 cm</text></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜底圖 B：體積 1 : 2 雙立方體單張展開圖（原比例）</span>
+        <span>第 4 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      const btnPrint = document.getElementById('btnPrint'), btnStudent = document.getElementById('btnStudent'), btnTeacher = document.getElementById('btnTeacher'), selScope = document.getElementById('selScope');
+      const pages = { p1: document.getElementById('page1'), p2: document.getElementById('page2'), p3: document.getElementById('page3'), p4: document.getElementById('page4') };
+      btnPrint.addEventListener('click', () => window.print());
+      btnStudent.addEventListener('click', () => { document.body.classList.remove('show-answers'); btnStudent.classList.add('active'); btnTeacher.classList.remove('active'); });
+      btnTeacher.addEventListener('click', () => { document.body.classList.add('show-answers'); btnTeacher.classList.add('active'); btnStudent.classList.remove('active'); });
+      selScope.addEventListener('change', () => {
+        const map = { all: ['p1','p2','p3','p4'], ws: ['p1','p2'], tpl: ['p3','p4'], p3: ['p3'], p4: ['p4'] };
+        const vis = new Set(map[selScope.value] || map.all);
+        Object.keys(pages).forEach(k => pages[k].classList.toggle('hidden-page', !vis.has(k)));
+      });
+    })();
+  </script>
+<script>
+(()=>{
+ const wrap=document.querySelector('.pages-wrap'),buttons=document.querySelectorAll('.paper-tools button')
+ let full=false
+ function size(){
+  wrap.style.setProperty('--paper-scale',full?1:Math.min(1,(wrap.clientWidth-6)/(210*96/25.4)))
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(full))))
+  if(!full)wrap.scrollLeft=0
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const pages=[...wrap.querySelectorAll('.sheet')].filter(p=>p.offsetHeight)
+  const current=pages.find(p=>p.getBoundingClientRect().bottom>60)
+  const y=current?.getBoundingClientRect().top
+  full=!!i;size()
+  if(current)window.scrollBy(0,current.getBoundingClientRect().top-y)
+ })
+ window.addEventListener('resize',size);size()
+})()
+</script></body>
+</html>

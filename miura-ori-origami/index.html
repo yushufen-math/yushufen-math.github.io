@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 12｜太空太陽能板的秘密——三浦摺疊（Miura-ori）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    :root { --bg:#070d1a; --card:#101b33; --border:rgba(148,163,184,0.22); --text:#f8fafc; --muted:#94a3b8; --accent:#0284c7; --accent2:#38bdf8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif; background:radial-gradient(circle at top,#112445 0%,var(--bg) 62%); color:var(--text); min-height:100vh; padding:28px 18px 44px; line-height:1.65; }
+    .container { max-width:980px; margin:0 auto; }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:22px; }
+    .badge { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.4); color:#7dd3fc; font-weight:800; font-size:13px; }
+    .back-link { color:#cbd5e1; text-decoration:none; font-size:13px; font-weight:700; padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:rgba(15,23,42,0.6); }
+    .back-link:hover { border-color:#38bdf8; color:#fff; }
+    .hero { background:linear-gradient(135deg,rgba(2,132,199,0.22),rgba(15,23,42,0.88)); border:1px solid rgba(56,189,248,0.34); border-radius:20px; padding:28px 26px; margin-bottom:22px; box-shadow:0 20px 50px rgba(0,0,0,0.35); }
+    .hero h1 { font-size:clamp(24px,3.6vw,34px); font-weight:900; margin-bottom:10px; letter-spacing:0.4px; }
+    .hero p { color:#cbd5e1; font-size:15px; max-width:780px; }
+    .meta-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .chip { font-size:12.5px; font-weight:700; padding:4px 11px; border-radius:999px; background:rgba(15,23,42,0.75); border:1px solid var(--border); color:#e2e8f0; }
+    .prep-bar { background:rgba(14,165,233,0.12); border:1px solid rgba(56,189,248,0.35); border-left:4px solid #38bdf8; border-radius:12px; padding:12px 16px; margin-bottom:22px; font-size:13.5px; color:#e0f2fe; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:18px; margin-bottom:24px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; transition:transform .2s,border-color .2s; }
+    .card:hover { transform:translateY(-3px); border-color:rgba(56,189,248,0.6); }
+    .card h2 { font-size:19px; font-weight:800; margin-bottom:6px; }
+    .card p { font-size:13.8px; color:var(--muted); }
+    .card ul { margin:8px 0 0 18px; color:#cbd5e1; font-size:13.2px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; border-radius:11px; font-weight:800; font-size:14.5px; text-decoration:none; color:#fff; background:linear-gradient(135deg,#0284c7,#0ea5e9); border:none; cursor:pointer; }
+    .btn.secondary { background:linear-gradient(135deg,#0d9488,#14b8a6); }
+    .highlights { background:rgba(16,27,51,0.75); border:1px solid var(--border); border-radius:16px; padding:18px 20px; }
+    .highlights h3 { font-size:15.5px; font-weight:800; color:#7dd3fc; margin-bottom:10px; }
+    .hl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+    .hl-item { background:rgba(15,23,42,0.7); border:1px solid var(--border); border-radius:11px; padding:12px; font-size:13px; color:#cbd5e1; }
+    .hl-item strong { display:block; color:#f8fafc; margin-bottom:4px; }
+    footer { margin-top:24px; text-align:center; font-size:12.5px; color:#64748b; }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">🛰️ UNIT 12｜摺紙裡的數學世界・航太剛體摺紙篇</span>
+      <a class="back-link" href="../index.html">← 課程總目錄</a><a href="../student.html#u12" style="margin-left:6px;background:#174997;color:white;padding:10px;border-radius:10px;font-size:14px;text-decoration:none">單元小測驗 →</a>
+    </div>
+
+    <section class="hero">
+      <h1>太空太陽能板的秘密——三浦摺疊（Miura-ori）</h1>
+      <p>如何把一張巨大的太空衛星太陽能板塞進狹窄的火箭整流罩，抵達太空軌道後又只需「拉住一個角落」就能在數秒內零卡紙、完全自動攤開？走進日本航太學者三浦公亮發明的經典剛體摺紙，動手驗證川崎定理、前川定理與神奇的「負蒲松比」拉脹效應！</p>
+      <div class="meta-chips">
+        <span class="chip">🎯 建議課時：2 小時</span>
+        <span class="chip">📐 核心數學：川崎定理・前川定理・負蒲松比・單自由度剛體運動</span>
+        <span class="chip">🖨️ 100% 離線可用・免安裝</span>
+      </div>
+    </section>
+
+    <div class="prep-bar">
+      <strong>🎒 課堂準備清單：</strong>每位學生 1 張列印好的 <strong>第 3 頁 4×4 三浦摺疊山谷摺線圖</strong>（建議 100–120 gsm 紙張，摺痕更挺拔！）、直尺（壓線用）、紅藍筆（標記山線 M 與谷線 V），以及第 4 頁「平坦摺疊定理檢測表」。
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div>
+          <h2>🛰️ 3D 剛體互動模擬器</h2>
+          <p>內建精確剛體運動學引擎，所有 16 片平行四邊形在整個收合與展開過程中邊長與角度 100% 恆定不變形！</p>
+          <ul>
+            <li><strong>階段一（4 步驟手作導引）：</strong>風琴平行摺 → 75° 斜向鋸齒 → 山谷交錯推合 → 單手拉開秒展！</li>
+            <li><strong>階段二 Lab 1：</strong>單自由度收合與「負蒲松比（拉脹效應）」即時寬度／面積壓縮儀表板</li>
+            <li><strong>階段二 Lab 2：</strong>川崎定理（θ₁+θ₃=180°）與前川定理（|M−V|=2）頂點互動檢測站</li>
+            <li><strong>階段二 Lab 3：</strong>JAXA / NASA 衛星太空太陽能陣列 3D 軌道展開實景秀！</li>
+          </ul>
+        </div>
+        <a class="btn" href="./simulator.html">▶ 開啟 3D 互動模擬器</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>📄 國高中探究學習單與 1:1 底圖</h2>
+          <p>4 頁 A4 原尺寸列印，支援「學生空白版／教師紅字解答版」一鍵切換與分頁列印。</p>
+          <ul>
+            <li><strong>第 1 頁：</strong>航太任務開箱、4 步驟動手摺疊檢核、單手開合實測與收合壓縮比量測</li>
+            <li><strong>第 2 頁：</strong>川崎定理與前川定理嚴格數學證明、負蒲松比現象分析與太空工程思考</li>
+            <li><strong>第 3 頁（底圖 A）：</strong>100% 原尺寸 4×4 三浦摺疊（75°／105°）紅山藍谷摺線圖</li>
+            <li><strong>第 4 頁（底圖 B）：</strong>4 頂點平坦摺疊檢測實作卡（合法 vs. 違規頂點對照實驗）</li>
+          </ul>
+        </div>
+        <a class="btn secondary" href="./worksheet.html">🖨️ 開啟學習單與 1:1 底圖</a>
+      </div>
+    </div>
+
+    <section class="highlights">
+      <h3>✨ 本單元四大數學與工程亮點</h3>
+      <div class="hl-grid">
+        <div class="hl-item"><strong>1. 單自由度（1-DOF）剛體連動</strong>整張陣列有 16 片硬質太陽能板，卻只要推動 1 個角落，全部折線同步連動展開！</div>
+        <div class="hl-item"><strong>2. 負蒲松比（Auxetic 拉脹效應）</strong>普通橡皮筋拉長會變細；三浦摺疊左右一拉，上下竟然也同時向外擴張！</div>
+        <div class="hl-item"><strong>3. 川崎定理（Kawasaki's Theorem）</strong>交錯內角和 θ₁+θ₃ = θ₂+θ₄ = 180°，是每一個內部頂點能「完全壓平」的充要條件。</div>
+        <div class="hl-item"><strong>4. 前川定理（Maekawa's Theorem）</strong>平坦摺疊頂點的山線數 M 與谷線數 V 永遠滿足 |M − V| = 2（3 山 1 谷或 3 谷 1 山）。</div>
+      </div>
+    </section>
+
+    <footer>摺紙裡的數學世界｜UNIT 12 太空太陽能板的秘密——三浦摺疊（Miura-ori）</footer>
+  </div>
+</body>
+</html>

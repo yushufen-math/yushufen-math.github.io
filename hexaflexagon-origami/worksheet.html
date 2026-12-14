@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國高中數學探究學習單——UNIT 13：魔術六邊形翻花與拓撲狀態圖</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; background: #e2e8f0; color: #0f172a; line-height: 1.44; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid #cbd5e1; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
+    .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tlabel { font-size: 12px; font-weight: 700; color: #475569; }
+    .tbtn { padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; }
+    .tbtn.active { background: #9333ea; color: #fff; border-color: #9333ea; }
+    .tbtn.print-btn { background: #d97706; color: #fff; border-color: #d97706; }
+    select.tselect { padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 13px; font-weight: 700; font-family: inherit; }
+
+    .pages-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 12px 40px; overflow-x: auto; }
+    .sheet { width: 210mm; height: 297mm; background: #fff; padding: 11mm 13mm 10mm; box-shadow: 0 10px 30px rgba(15,23,42,0.16); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; flex-shrink: 0; }
+    .sheet.hidden-page { display: none; }
+    .sheet-header { border-bottom: 2px solid #0f172a; padding-bottom: 4.5px; margin-bottom: 6.5px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .sheet-title { font-size: 15pt; font-weight: 900; }
+    .sheet-sub { font-size: 8.4pt; color: #475569; margin-top: 1.5px; }
+    .student-meta { display: flex; gap: 9px; font-size: 9pt; font-weight: 700; white-space: nowrap; }
+    .meta-line { display: inline-block; border-bottom: 1px solid #334155; min-width: 36px; text-align: center; }
+    .meta-line.name { min-width: 56px; }
+
+    .intro-banner { background: #faf5ff; border: 1px solid #e9d5ff; border-left: 4px solid #9333ea; border-radius: 6px; padding: 5.5px 9px; font-size: 8.6pt; margin-bottom: 7px; line-height: 1.46; }
+    .section { margin-bottom: 6.5px; }
+    .sec-title { font-size: 10.2pt; font-weight: 800; background: #f1f5f9; border-left: 4px solid #9333ea; padding: 2.5px 8px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+    .sec-title.amber { border-left-color: #d97706; }
+    .sec-title.teal { border-left-color: #0d9488; }
+    .sec-tag { font-size: 8pt; font-weight: 600; color: #475569; }
+    .proof-grid { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 9px; align-items: start; }
+    .step-card { border: 1px solid #cbd5e1; border-radius: 7px; padding: 6.5px 9px; background: #fafafa; }
+    .step-list { list-style: none; font-size: 8.45pt; display: flex; flex-direction: column; gap: 3.8px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 5px; line-height: 1.42; }
+    .chk-box { display: inline-block; width: 10.5px; height: 10.5px; border: 1.3px solid #334155; border-radius: 2px; margin-top: 2.5px; flex-shrink: 0; }
+    .step-pill { display: inline-block; padding: 0 4.5px; border-radius: 4px; font-weight: 800; font-size: 7.7pt; background: #f3e8ff; color: #7e22ce; margin-right: 2px; }
+    .diagram-box { border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 6px 4px; background: #fafafa; text-align: center; }
+
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 8.2pt; margin: 4px 0 5px; }
+    table.data-tbl th, table.data-tbl td { border: 1px solid #475569; padding: 3px 4px; text-align: center; }
+    table.data-tbl th { background: #f1f5f9; font-weight: 800; }
+    table.data-tbl td { height: 21px; }
+
+    .blank { display: inline-block; border-bottom: 1.1px solid #334155; min-width: 36px; text-align: center; padding: 0 3px; font-weight: 800; color: transparent; }
+    .blank.xs { min-width: 24px; } .blank.sm { min-width: 38px; } .blank.md { min-width: 58px; } .blank.lg { min-width: 84px; }
+    .ans-cell { color: transparent; font-weight: 800; }
+    .answer-line { border-bottom: 1px dashed #64748b; min-height: 18px; margin-top: 2px; padding: 1px 4px; font-size: 8.3pt; font-weight: 700; color: transparent; }
+    body.show-answers .blank, body.show-answers .ans-cell, body.show-answers .answer-line { color: #dc2626 !important; }
+    body.show-answers .blank { border-bottom-color: #dc2626; }
+    .q-list { font-size: 8.55pt; display: flex; flex-direction: column; gap: 4.5px; }
+    .q-item { line-height: 1.48; }
+    .q-num { font-weight: 900; color: #7e22ce; margin-right: 3px; }
+
+    .tpl-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 6px; }
+    .tpl-note { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 9px; font-size: 8.35pt; color: #334155; line-height: 1.45; }
+    .tips-grid { width: 100%; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; align-items: center; }
+    .tips-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; font-size: 8.1pt; color: #334155; line-height: 1.44; }
+    .ruler-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; text-align: center; background: #fff; }
+    .ruler-caption { font-size: 7.4pt; font-weight: 700; color: #475569; margin-bottom: 1px; }
+    .sheet-footer { border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.8pt; color: #64748b; font-weight: 600; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; } .toolbar { display: none !important; } .pages-wrap { padding: 0; gap: 0; }
+      .sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="toolbar">
+    <div class="tgroup">
+      <span class="tlabel">版本切換：</span>
+      <button id="btnStudent" class="tbtn active">📝 學生空白版</button>
+      <button id="btnTeacher" class="tbtn">🔴 教師紅字解答版</button>
+    </div>
+    <div class="tgroup">
+      <span class="tlabel">列印範圍：</span>
+      <select id="selScope" class="tselect">
+        <option value="all">全部 4 頁（學習單 + 2 條三面翻花紙帶 + 空白自創帶與狀態圖）</option>
+        <option value="ws">僅印第 1–2 頁（A4 雙面學習單）</option>
+        <option value="tpl">僅印第 3–4 頁（實作紙帶 A＋B）</option>
+        <option value="p3">僅印第 3 頁（底圖 A：2 條 10 連正△三面翻花紙帶）</option>
+        <option value="p4">僅印第 4 頁（底圖 B：空白自創紙帶＋塔克曼狀態圖）</option>
+      </select>
+    </div>
+    <div class="tgroup">
+      <button id="btnPrint" class="tbtn print-btn">🖨️ 列印 / 存成 PDF</button>
+      <a class="tbtn" href="./simulator.html">🔮 3D 模擬器</a>
+      <a class="tbtn" href="./index.html">🏠 首頁</a>
+      <a class="tbtn" href="../index.html">📚 總目錄</a>
+    </div>
+  </div>
+
+  <div class="paper-tools" role="group" aria-label="學習單預覽比例"><button aria-pressed="true">整頁預覽</button><button aria-pressed="false">原尺寸</button></div><div class="pages-wrap">
+    <!-- PAGE 1 -->
+    <article id="page1" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 13｜魔術六邊形翻花（Hexaflexagon）與拓撲狀態圖</div>
+            <div class="sheet-sub">國高中數學探究與實作｜面積守恆・3 半扭轉莫比烏斯帶・圖論狀態轉移</div>
+          </div>
+          <div class="student-meta">
+            <span>班級：<span class="meta-line"></span></span>
+            <span>座號：<span class="meta-line"></span></span>
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <div class="intro-banner">
+          <strong>🔮 普林斯頓數學傳奇：</strong>1939 年，英國研究生亞瑟・史東把美式活頁紙裁下的紙條隨手摺成六邊形，卻發現它能像花朵一樣翻出<strong>原本藏在裡面的第 3 個面</strong>！他和費曼（後來獲諾貝爾物理獎）、杜基、塔克曼還成立了「翻花調查委員會」，用拓撲學與圖論解開了整個翻花宇宙的秘密！
+        </div>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>任務一｜親手製作「三面六邊形翻花（Trihexaflexagon）」</span>
+            <span class="sec-tag">使用第 3 頁「10 連正△紙帶」操作 ☑</span>
+          </div>
+          <div class="proof-grid">
+            <div class="step-card">
+              <ul class="step-list">
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 1</span>剪下第 3 頁 10 連正△紙帶，先將 9 條斜摺線正反來回壓摺鬆軟（越軟越好翻！）。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 2</span>翻到紙帶背面，照正面小字「背：…」用紅(A)／藍(B)／金(C)筆標記背面顏色，並留白兩端「黏」片。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 3</span>正面朝上：① 沿 <strong>T3|T4</strong> 向後反折；② 沿 <strong>T6|T7</strong> 向後反折；③ 把 <strong>T9 蓋在 T1 上面</strong>，再將 <strong>T10 向後折到 T1 背面</strong>，把兩個「黏」面塗膠黏牢！</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 4</span>（捏星翻花！）檢查頂面全是 <strong>A 紅</strong>、底面全是 <strong>B 藍</strong>。將相鄰兩邊往內捏成「三星賓士形」，再從中心向外拉開——變出隱藏的 <strong>C 金面</strong>了嗎？</span></li>
+              </ul>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 180 124" width="100%" height="120">
+                <rect x="4" y="4" width="172" height="116" rx="6" fill="#fff" stroke="#cbd5e1" />
+                <!-- Hexagon with 2,1,2,1,2,1 layer counts -->
+                <polygon points="90,14 132,38 132,86 90,110 48,86 48,38" fill="#ffe4e6" stroke="#be123c" stroke-width="1.6" />
+                <line x1="90" y1="14" x2="90" y2="110" stroke="#be123c" stroke-width="1" />
+                <line x1="48" y1="38" x2="132" y2="86" stroke="#be123c" stroke-width="1" />
+                <line x1="132" y1="38" x2="48" y2="86" stroke="#be123c" stroke-width="1" />
+                <!-- Layer counts -->
+                <text x="106" y="42" font-size="8.5" font-weight="900" fill="#be123c">2層</text>
+                <text x="74" y="42" font-size="8.5" font-weight="900" fill="#0369a1">1層</text>
+                <text x="58" y="64" font-size="8.5" font-weight="900" fill="#be123c">2層</text>
+                <text x="74" y="88" font-size="8.5" font-weight="900" fill="#0369a1">1層</text>
+                <text x="106" y="88" font-size="8.5" font-weight="900" fill="#be123c">2層</text>
+                <text x="120" y="64" font-size="8.5" font-weight="900" fill="#0369a1">1層</text>
+                <text x="90" y="117" font-size="7.4" font-weight="700" fill="#475569" text-anchor="middle">六個扇區紙張厚度週期：2, 1, 2, 1, 2, 1（共 9 片）</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title amber">
+            <span>任務二｜翻花實測紀錄與「紙張面積守恆」算算看</span>
+            <span class="sec-tag">搭配 3D 模擬器 Lab 1 實測</span>
+          </div>
+          <p style="font-size:8.45pt;margin-bottom:4px;">從「頂面 A 紅、底面 B 藍、隱藏 C 金」出發，連續朝同一方向捏星翻花 3 次，記錄每次露出的三面位置：</p>
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:22%;">翻花進度</th>
+                <th style="width:26%;">頂面（朝上看見）</th>
+                <th style="width:26%;">底面（翻過來才見）</th>
+                <th style="width:26%;">隱藏面（藏在夾層裡）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>初始狀態（第 0 次）</strong></td>
+                <td>A 紅面</td>
+                <td>B 藍面</td>
+                <td>C 金面</td>
+              </tr>
+              <tr>
+                <td><strong>第 1 次捏星翻花</strong></td>
+                <td class="ans-cell">C 金面</td>
+                <td class="ans-cell">A 紅面</td>
+                <td class="ans-cell">B 藍面</td>
+              </tr>
+              <tr>
+                <td><strong>第 2 次捏星翻花</strong></td>
+                <td class="ans-cell">B 藍面</td>
+                <td class="ans-cell">C 金面</td>
+                <td class="ans-cell">A 紅面</td>
+              </tr>
+              <tr>
+                <td><strong>第 3 次捏星翻花</strong></td>
+                <td class="ans-cell">A 紅面（回到原點！）</td>
+                <td class="ans-cell">B 藍面</td>
+                <td class="ans-cell">C 金面</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="q-list" style="margin-top:4px;">
+            <div class="q-item"><span class="q-num">Q1.</span>紙帶原剪下 10 個正三角形，其中第 10 片黏在第 1 片背面，故剩下 <span class="blank xs">9</span> 個有效正三角形。每片有正反 2 面，共 <span class="blank xs">18</span> 個三角小面。因為每個完整六邊形由 <strong>6</strong> 個正三角形組成，所以總共能變出 18 ÷ 6 ＝ <span class="blank xs">3</span> 個不同的完整六邊形面！</div>
+            <div class="q-item"><span class="q-num">Q2.</span>為什麼有時捏起來「硬邦邦完全掰不開」，但只要把六邊形水平旋轉 <strong>60°</strong> 再捏一次，就能輕鬆綻放？
+              <div class="answer-line">因為六個扇區紙層厚度是「2, 1, 2, 1, 2, 1」交錯排列，只有沿「兩層夾層可分開的那 3 條接縫」往內捏時，中心夾層才能像花苞一樣打開！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 13 魔術六邊形翻花（Hexaflexagon）</span>
+        <span>第 1 頁／共 4 頁（探究實作頁）</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 2 -->
+    <article id="page2" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 13｜拓撲學（莫比烏斯帶）與圖論（塔克曼狀態圖）</div>
+            <div class="sheet-sub">奇偶半扭轉拓撲分類・六面翻花面積算式・狀態轉移圖最短路徑</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>探究一｜把三面翻花拉成一個環——竟然是「3 半扭轉莫比烏斯帶」！</span>
+            <span class="sec-tag">搭配 3D 模擬器 Lab 2 實測</span>
+          </div>
+          <p style="font-size:8.45pt;margin-bottom:4px;">假想把黏好的三面翻花不要壓扁，而是拉成一條在空間中彎曲的紙環，數一數它總共轉了幾次 180°（半扭轉 k）：</p>
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:20%;">紙環類型</th>
+                <th style="width:16%;">半扭轉次數 k</th>
+                <th style="width:18%;">總扭轉角度</th>
+                <th style="width:22%;">曲面有幾側？</th>
+                <th style="width:24%;">邊界有幾條封閉線？</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>普通圓環</strong></td>
+                <td>k = 0</td>
+                <td>0°</td>
+                <td class="ans-cell">2 側（內外分明）</td>
+                <td class="ans-cell">2 條獨立邊界</td>
+              </tr>
+              <tr>
+                <td><strong>經典莫比烏斯帶</strong></td>
+                <td>k = 1</td>
+                <td>180°</td>
+                <td class="ans-cell">1 側（單側曲面）</td>
+                <td class="ans-cell">1 條連續邊界</td>
+              </tr>
+              <tr>
+                <td><strong>雙半扭轉環</strong></td>
+                <td>k = 2</td>
+                <td>360°</td>
+                <td class="ans-cell">2 側</td>
+                <td class="ans-cell">2 條邊界</td>
+              </tr>
+              <tr>
+                <td><strong>三面翻花環</strong></td>
+                <td><strong>k = 3</strong></td>
+                <td class="ans-cell">540°</td>
+                <td class="ans-cell">1 側（單側莫比烏斯！）</td>
+                <td class="ans-cell">1 條連續邊界（長 9 邊）</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="q-item" style="font-size:8.45pt;margin-top:3px;"><span class="q-num">💡 拓撲結論：</span>只要半扭轉次數 k 是 <span class="blank xs">奇</span> 數，該紙帶就屬於「不可定向的單側曲面」——一隻小螞蟻沿中線爬行一圈後會跑到背對面，必須繞 <span class="blank xs">2</span> 圈（720°）才會真正回到出發側！</div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title amber">
+            <span>探究二｜挑戰 6 面翻花（Hexahexaflexagon）與塔克曼狀態圖！</span>
+            <span class="sec-tag">搭配 3D 模擬器 Lab 3 與第 4 頁地圖</span>
+          </div>
+          <div class="proof-grid">
+            <div class="q-list">
+              <div class="q-item"><span class="q-num">1.</span>若想做出藏有 <strong>6 個完整六邊形面</strong>的「六面翻花」，至少需要多少個三角小面？6 × 6 ＝ <span class="blank xs">36</span> 個三角小面。</div>
+              <div class="q-item"><span class="q-num">2.</span>每片正三角形有正反 2 面，故需要 36 ÷ 2 ＝ <span class="blank xs">18</span> 片有效正三角形；再加上 1 片黏貼片，整條紙帶總共要裁出 <span class="blank xs">19</span> 個正三角形！</div>
+              <div class="q-item"><span class="q-num">3.</span>觀察右方 6 面翻花的<strong>塔克曼狀態圖</strong>：中央 1–2–3 組成主循環，而 4、5、6 是只能分別從 1、2、3 進出一次的「葉節點（死胡同）」。</div>
+              <div class="q-item"><span class="q-num">4.</span><strong>圖論任務：</strong>從<strong>面 1</strong>出發，要走遍全部 6 個面並回到面 1，最少需要翻花幾次？請寫出一條最短路徑：
+                <div class="answer-line">最少 9 次！範例路徑：1 → 4 → 1 → 2 → 5 → 2 → 3 → 6 → 3 → 1（即塔克曼遍歷法）</div>
+              </div>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 180 124" width="100%" height="120">
+                <rect x="4" y="4" width="172" height="116" rx="6" fill="#fff" stroke="#cbd5e1" />
+                <!-- Tuckerman diagram for Hexahexaflexagon -->
+                <line x1="90" y1="48" x2="64" y2="86" stroke="#64748b" stroke-width="1.8" />
+                <line x1="64" y1="86" x2="116" y2="86" stroke="#64748b" stroke-width="1.8" />
+                <line x1="116" y1="86" x2="90" y2="48" stroke="#64748b" stroke-width="1.8" />
+                <!-- Leaf branches -->
+                <line x1="90" y1="48" x2="90" y2="20" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="3,2" />
+                <line x1="64" y1="86" x2="30" y2="104" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="3,2" />
+                <line x1="116" y1="86" x2="150" y2="104" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="3,2" />
+                <!-- Nodes -->
+                <circle cx="90" cy="48" r="10.5" fill="#e11d48" /><text x="90" y="51.5" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">1</text>
+                <circle cx="64" cy="86" r="10.5" fill="#2563eb" /><text x="64" y="89.5" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">2</text>
+                <circle cx="116" cy="86" r="10.5" fill="#d97706" /><text x="116" y="89.5" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">3</text>
+                <circle cx="90" cy="20" r="9.5" fill="#059669" /><text x="90" y="23.5" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">4</text>
+                <circle cx="30" cy="104" r="9.5" fill="#7c3aed" /><text x="30" y="107.5" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">5</text>
+                <circle cx="150" cy="104" r="9.5" fill="#db2777" /><text x="150" y="107.5" font-size="8.5" font-weight="900" fill="#fff" text-anchor="middle">6</text>
+                <text x="90" y="116" font-size="7.3" font-weight="700" fill="#475569" text-anchor="middle">6 面翻花塔克曼狀態圖（主環 1-2-3＋三支葉）</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title teal">
+            <span>探究三｜電腦科學連結：有限狀態機（Finite State Machine）</span>
+            <span class="sec-tag">跨領域素養思考</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">Q.</span>在資訊工程中，「紅綠燈控制、自動販賣機、遊戲角色動作切換」全都使用<strong>狀態轉移圖</strong>來設計。請問：六邊形翻花的「每個面」對應程式中的 <span class="blank md">狀態（State）</span>，而「捏星翻花動作」對應程式中的 <span class="blank md">轉移（Transition）</span>！</div>
+            <div class="q-item"><span class="q-num">✨ 創意設計：</span>你打算在第 4 頁的「空白自創翻花紙帶」的三個面上畫上什麼三段式故事或數學小魔術？寫下你的構想：
+              <div class="answer-line">（範例）面 A 畫毛毛蟲 → 翻出面 B 變成蛹 → 再翻出面 C 羽化成蝴蝶（三階段生命循環無限翻轉！）</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 13 魔術六邊形翻花（Hexaflexagon）</span>
+        <span>第 2 頁／共 4 頁（拓撲與圖論頁）</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 3: Two 100% Real-Scale 10-Triangle Trihexaflexagon Strips -->
+    <article id="page3" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實作底圖 A｜2 條 100% 原尺寸「10 連正△三面翻花紙帶」</div>
+            <div class="sheet-sub">正三角形邊長 3.00 cm（紙帶寬 2.60 cm × 長 16.5 cm）｜已嚴格校驗正反 A/B/C 配色</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+        <div class="tpl-note">
+          <strong>一次成功口訣：</strong>① 沿黑實線剪下整條 10 連正△紙帶 → ② 先把 9 條內斜線正反折軟 → ③ 翻到背面照每格下方「背：…」字樣寫上 A/B/C 或塗色 → ④ 正面朝上，沿 <strong>① (T3|T4)</strong> 與 <strong>② (T6|T7)</strong> 兩處<strong>紅粗線向後折 180°</strong> → ⑤ 把 <strong>T9 蓋在 T1 上方</strong>，再把 <strong>T10 向後包到 T1 背面黏牢</strong>，大功告成！
+        </div>
+      </div>
+
+      <div class="tpl-wrap">
+        <svg viewBox="0 0 174 174" width="174mm" height="174mm" xmlns="http://www.w3.org/2000/svg">
+          <!-- ===== STRIP 1 (yTop=14, yBot=39.98) ===== -->
+          <text x="5" y="10" font-size="3.4" font-weight="900" fill="#0f172a">【標準紙帶 1】正面已預填 A(紅) / B(藍) / C(金) 淺色底，翻面請照「背：…」字樣標色！</text>
+          <!-- Filled triangles for Strip 1 (s=30, h=25.98, x0=4.5) -->
+          <!-- T1 (C) -->
+          <polygon points="4.5,39.98 34.5,39.98 19.5,14" fill="#fef3c7" stroke="#475569" stroke-width="0.45" />
+          <!-- T2 (A) -->
+          <polygon points="19.5,14 34.5,39.98 49.5,14" fill="#ffe4e6" stroke="#475569" stroke-width="0.45" />
+          <!-- T3 (A) -->
+          <polygon points="34.5,39.98 64.5,39.98 49.5,14" fill="#ffe4e6" stroke="#475569" stroke-width="0.45" />
+          <!-- T4 (B) -->
+          <polygon points="49.5,14 64.5,39.98 79.5,14" fill="#dbeafe" stroke="#475569" stroke-width="0.45" />
+          <!-- T5 (B) -->
+          <polygon points="64.5,39.98 94.5,39.98 79.5,14" fill="#dbeafe" stroke="#475569" stroke-width="0.45" />
+          <!-- T6 (C) -->
+          <polygon points="79.5,14 94.5,39.98 109.5,14" fill="#fef3c7" stroke="#475569" stroke-width="0.45" />
+          <!-- T7 (C) -->
+          <polygon points="94.5,39.98 124.5,39.98 109.5,14" fill="#fef3c7" stroke="#475569" stroke-width="0.45" />
+          <!-- T8 (A) -->
+          <polygon points="109.5,14 124.5,39.98 139.5,14" fill="#ffe4e6" stroke="#475569" stroke-width="0.45" />
+          <!-- T9 (A) -->
+          <polygon points="124.5,39.98 154.5,39.98 139.5,14" fill="#ffe4e6" stroke="#475569" stroke-width="0.45" />
+          <!-- T10 (B) -->
+          <polygon points="139.5,14 154.5,39.98 169.5,14" fill="#dbeafe" stroke="#475569" stroke-width="0.45" />
+
+          <!-- Outer bold cutting outline for Strip 1 -->
+          <polygon points="4.5,39.98 19.5,14 169.5,14 154.5,39.98" fill="none" stroke="#0f172a" stroke-width="0.85" />
+          <!-- Key fold highlights: ① T3|T4 (49.5,14)-(64.5,39.98), ② T6|T7 (94.5,39.98)-(109.5,14), ③ T9|T10 (139.5,14)-(154.5,39.98) -->
+          <line x1="49.5" y1="14" x2="64.5" y2="39.98" stroke="#dc2626" stroke-width="1.15" stroke-dasharray="2.4,1.2" />
+          <line x1="94.5" y1="39.98" x2="109.5" y2="14" stroke="#dc2626" stroke-width="1.15" stroke-dasharray="2.4,1.2" />
+          <line x1="139.5" y1="14" x2="154.5" y2="39.98" stroke="#7c3aed" stroke-width="1.05" stroke-dasharray="2.4,1.2" />
+
+          <!-- Labels inside Strip 1 -->
+          <g font-size="3.1" font-weight="900" text-anchor="middle">
+            <text x="19.5" y="31" fill="#b45309">T1 正:C</text><text x="19.5" y="36" font-size="2.4" fill="#475569">背:黏膠</text>
+            <text x="34.5" y="21" fill="#be123c">T2 正:A</text><text x="34.5" y="26" font-size="2.4" fill="#1d4ed8">背:B藍</text>
+            <text x="49.5" y="31" fill="#be123c">T3 正:A</text><text x="49.5" y="36" font-size="2.4" fill="#b45309">背:C金</text>
+            <text x="64.5" y="21" fill="#1d4ed8">T4 正:B</text><text x="64.5" y="26" font-size="2.4" fill="#b45309">背:C金</text>
+            <text x="79.5" y="31" fill="#1d4ed8">T5 正:B</text><text x="79.5" y="36" font-size="2.4" fill="#be123c">背:A紅</text>
+            <text x="94.5" y="21" fill="#b45309">T6 正:C</text><text x="94.5" y="26" font-size="2.4" fill="#be123c">背:A紅</text>
+            <text x="109.5" y="31" fill="#b45309">T7 正:C</text><text x="109.5" y="36" font-size="2.4" fill="#1d4ed8">背:B藍</text>
+            <text x="124.5" y="21" fill="#be123c">T8 正:A</text><text x="124.5" y="26" font-size="2.4" fill="#1d4ed8">背:B藍</text>
+            <text x="139.5" y="31" fill="#be123c">T9 正:A</text><text x="139.5" y="36" font-size="2.4" fill="#b45309">背:C金</text>
+            <text x="154.5" y="21" fill="#1d4ed8">T10 正:B</text><text x="154.5" y="26" font-size="2.4" fill="#475569">背:黏膠</text>
+          </g>
+          <text x="58" y="45" font-size="2.9" font-weight="800" fill="#dc2626" text-anchor="middle">↑ ① 向後折</text>
+          <text x="102" y="45" font-size="2.9" font-weight="800" fill="#dc2626" text-anchor="middle">↑ ② 向後折</text>
+          <text x="150" y="45" font-size="2.9" font-weight="800" fill="#7c3aed" text-anchor="middle">↑ ③ 包黏 T1 背</text>
+
+          <!-- ===== STRIP 2 (yTop=62, yBot=87.98) ===== -->
+          <text x="5" y="58" font-size="3.4" font-weight="900" fill="#0f172a">【標準紙帶 2】備用／雙人互助紙帶（完全同規格，可與同學交換實測）</text>
+          <polygon points="4.5,87.98 34.5,87.98 19.5,62" fill="#fef3c7" stroke="#475569" stroke-width="0.45" />
+          <polygon points="19.5,62 34.5,87.98 49.5,62" fill="#ffe4e6" stroke="#475569" stroke-width="0.45" />
+          <polygon points="34.5,87.98 64.5,87.98 49.5,62" fill="#ffe4e6" stroke="#475569" stroke-width="0.45" />
+          <polygon points="49.5,62 64.5,87.98 79.5,62" fill="#dbeafe" stroke="#475569" stroke-width="0.45" />
+          <polygon points="64.5,87.98 94.5,87.98 79.5,62" fill="#dbeafe" stroke="#475569" stroke-width="0.45" />
+          <polygon points="79.5,62 94.5,87.98 109.5,62" fill="#fef3c7" stroke="#475569" stroke-width="0.45" />
+          <polygon points="94.5,87.98 124.5,87.98 109.5,62" fill="#fef3c7" stroke="#475569" stroke-width="0.45" />
+          <polygon points="109.5,62 124.5,87.98 139.5,62" fill="#ffe4e6" stroke="#475569" stroke-width="0.45" />
+          <polygon points="124.5,87.98 154.5,87.98 139.5,62" fill="#ffe4e6" stroke="#475569" stroke-width="0.45" />
+          <polygon points="139.5,62 154.5,87.98 169.5,62" fill="#dbeafe" stroke="#475569" stroke-width="0.45" />
+          <polygon points="4.5,87.98 19.5,62 169.5,62 154.5,87.98" fill="none" stroke="#0f172a" stroke-width="0.85" />
+          <line x1="49.5" y1="62" x2="64.5" y2="87.98" stroke="#dc2626" stroke-width="1.15" stroke-dasharray="2.4,1.2" />
+          <line x1="94.5" y1="87.98" x2="109.5" y2="62" stroke="#dc2626" stroke-width="1.15" stroke-dasharray="2.4,1.2" />
+          <line x1="139.5" y1="62" x2="154.5" y2="87.98" stroke="#7c3aed" stroke-width="1.05" stroke-dasharray="2.4,1.2" />
+          <g font-size="3.1" font-weight="900" text-anchor="middle">
+            <text x="19.5" y="79" fill="#b45309">T1 正:C</text><text x="19.5" y="84" font-size="2.4" fill="#475569">背:黏膠</text>
+            <text x="34.5" y="69" fill="#be123c">T2 正:A</text><text x="34.5" y="74" font-size="2.4" fill="#1d4ed8">背:B藍</text>
+            <text x="49.5" y="79" fill="#be123c">T3 正:A</text><text x="49.5" y="84" font-size="2.4" fill="#b45309">背:C金</text>
+            <text x="64.5" y="69" fill="#1d4ed8">T4 正:B</text><text x="64.5" y="74" font-size="2.4" fill="#b45309">背:C金</text>
+            <text x="79.5" y="79" fill="#1d4ed8">T5 正:B</text><text x="79.5" y="84" font-size="2.4" fill="#be123c">背:A紅</text>
+            <text x="94.5" y="69" fill="#b45309">T6 正:C</text><text x="94.5" y="74" font-size="2.4" fill="#be123c">背:A紅</text>
+            <text x="109.5" y="79" fill="#b45309">T7 正:C</text><text x="109.5" y="84" font-size="2.4" fill="#1d4ed8">背:B藍</text>
+            <text x="124.5" y="69" fill="#be123c">T8 正:A</text><text x="124.5" y="74" font-size="2.4" fill="#1d4ed8">背:B藍</text>
+            <text x="139.5" y="79" fill="#be123c">T9 正:A</text><text x="139.5" y="84" font-size="2.4" fill="#b45309">背:C金</text>
+            <text x="154.5" y="69" fill="#1d4ed8">T10 正:B</text><text x="154.5" y="74" font-size="2.4" fill="#475569">背:黏膠</text>
+          </g>
+
+          <!-- ===== VISUAL ASSEMBLY GUIDE BOX (y=100..170) ===== -->
+          <rect x="5" y="100" width="164" height="70" rx="4" fill="#faf5ff" stroke="#cbd5e1" stroke-width="0.6" />
+          <text x="10" y="108" font-size="3.6" font-weight="900" fill="#6b21a8">📌 圖解 3 步盤捲黏合與「捏星翻花」手勢指南</text>
+
+          <!-- Mini Step 1: Fold behind twice -->
+          <rect x="10" y="113" width="48" height="52" rx="3" fill="#fff" stroke="#e2e8f0" stroke-width="0.5" />
+          <text x="34" y="120" font-size="2.9" font-weight="800" fill="#0f172a" text-anchor="middle">1. 沿紅線 ①② 向後折</text>
+          <polygon points="34,127 47,134.5 47,149.5 34,157 21,149.5 21,134.5" fill="#ffe4e6" stroke="#be123c" stroke-width="0.7" />
+          <polygon points="21,149.5 34,157 18,159" fill="#dbeafe" stroke="#1d4ed8" stroke-width="0.6" />
+          <text x="34" y="143.5" font-size="3.1" font-weight="900" fill="#be123c" text-anchor="middle">A 紅面</text>
+          <text x="36" y="162.5" font-size="2.5" fill="#475569" text-anchor="middle">T10 暫凸於外</text>
+
+          <!-- Mini Step 2: Tuck & Glue -->
+          <rect x="63" y="113" width="48" height="52" rx="3" fill="#fff" stroke="#e2e8f0" stroke-width="0.5" />
+          <text x="87" y="120" font-size="2.9" font-weight="800" fill="#0f172a" text-anchor="middle">2. T9 蓋 T1、黏 T10</text>
+          <polygon points="87,125 101,133 101,149 87,157 73,149 73,133" fill="#ffe4e6" stroke="#7c3aed" stroke-width="0.9" />
+          <line x1="87" y1="125" x2="87" y2="157" stroke="#be123c" stroke-width="0.45" />
+          <line x1="73" y1="133" x2="101" y2="149" stroke="#be123c" stroke-width="0.45" />
+          <line x1="101" y1="133" x2="73" y2="149" stroke="#be123c" stroke-width="0.45" />
+          <text x="87" y="162" font-size="2.5" fill="#475569" text-anchor="middle">頂全紅 A・底全藍 B</text>
+
+          <!-- Mini Step 3: Pinch Star & Open -->
+          <rect x="116" y="113" width="48" height="52" rx="3" fill="#fff" stroke="#e2e8f0" stroke-width="0.5" />
+          <text x="140" y="120" font-size="2.9" font-weight="800" fill="#0f172a" text-anchor="middle">3. 捏三星 → 中心綻放</text>
+          <!-- Mercedes star shape -->
+          <line x1="140" y1="142" x2="140" y2="126" stroke="#d97706" stroke-width="1.6" />
+          <line x1="140" y1="142" x2="126" y2="151" stroke="#d97706" stroke-width="1.6" />
+          <line x1="140" y1="142" x2="154" y2="151" stroke="#d97706" stroke-width="1.6" />
+          <circle cx="140" cy="142" r="4" fill="#fef3c7" stroke="#d97706" stroke-width="0.7" />
+          <text x="140" y="143.2" font-size="2.8" font-weight="900" fill="#b45309" text-anchor="middle">C</text>
+          <text x="140" y="162" font-size="2.5" fill="#b45309" font-weight="700" text-anchor="middle">從中心拉開現 C 金！</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="tips-grid" style="margin-bottom:5px;">
+          <div class="tips-box">
+            <strong>💡 失敗排解：</strong>若翻出來顏色混在一起，通常是「步驟 3 把 T9 塞到 T1 下面」或「背面左右顛倒」所致！別擔心，第 3 頁附有第 2 條備用紙帶，對照「正:…／背:…」再試一次保證成功！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印 100% 校準尺（實長 5.0 cm）</div>
+            <svg viewBox="0 0 56 11" width="56mm" height="11mm">
+              <line x1="3" y1="6.5" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" />
+              <line x1="3" y1="3" x2="3" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="3" y="10" font-size="2.6" text-anchor="middle">0</text>
+              <line x1="13" y1="4" x2="13" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="13" y="10" font-size="2.6" text-anchor="middle">1</text>
+              <line x1="23" y1="4" x2="23" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="23" y="10" font-size="2.6" text-anchor="middle">2</text>
+              <line x1="33" y1="4" x2="33" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="33" y="10" font-size="2.6" text-anchor="middle">3</text>
+              <line x1="43" y1="4" x2="43" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="43" y="10" font-size="2.6" text-anchor="middle">4</text>
+              <line x1="53" y1="3" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="53" y="10" font-size="2.6" text-anchor="middle">5cm</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="sheet-footer">
+          <span>摺紙裡的數學世界｜UNIT 13 實作底圖 A（10 連正△三面翻花紙帶）</span>
+          <span>第 3 頁／共 4 頁（100% 原尺寸列印）</span>
+        </footer>
+      </div>
+    </article>
+
+    <!-- PAGE 4: Design-Your-Own Blank Strip + Tuckerman Graph Challenge -->
+    <article id="page4" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實作底圖 B｜空白自創翻花紙帶 ＆ 塔克曼狀態圖挑戰</div>
+            <div class="sheet-sub">設計專屬的三階段故事／數學魔術翻花｜並繪製 3 面與 6 面翻花狀態轉移圖</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+        <div class="tpl-note">
+          <strong>創意任務：</strong>先將下方「空白自創 10 連正△紙帶」摺黏完成（先不要畫圖！），等翻花順暢能露出 3 個空白六邊形時，再直接在三個完整的六邊形面上分別畫上<strong>三階段圖畫、三組表情，或三句隱藏數學公式</strong>，效果最驚豔！
+        </div>
+      </div>
+
+      <div class="tpl-wrap">
+        <svg viewBox="0 0 174 174" width="174mm" height="174mm" xmlns="http://www.w3.org/2000/svg">
+          <!-- Blank DIY Strip (yTop=14, yBot=39.98) -->
+          <text x="5" y="10" font-size="3.4" font-weight="900" fill="#0f172a">【自創空白紙帶】剪下摺好黏牢後，再分別在三個完整六邊形面上創作！</text>
+          <polygon points="4.5,39.98 19.5,14 169.5,14 154.5,39.98" fill="#fff" stroke="#0f172a" stroke-width="0.85" />
+          <line x1="19.5" y1="14" x2="34.5" y2="39.98" stroke="#64748b" stroke-width="0.5" stroke-dasharray="2,1.5" />
+          <line x1="34.5" y1="39.98" x2="49.5" y2="14" stroke="#64748b" stroke-width="0.5" stroke-dasharray="2,1.5" />
+          <line x1="49.5" y1="14" x2="64.5" y2="39.98" stroke="#dc2626" stroke-width="1.05" stroke-dasharray="2.4,1.2" />
+          <line x1="64.5" y1="39.98" x2="79.5" y2="14" stroke="#64748b" stroke-width="0.5" stroke-dasharray="2,1.5" />
+          <line x1="79.5" y1="14" x2="94.5" y2="39.98" stroke="#64748b" stroke-width="0.5" stroke-dasharray="2,1.5" />
+          <line x1="94.5" y1="39.98" x2="109.5" y2="14" stroke="#dc2626" stroke-width="1.05" stroke-dasharray="2.4,1.2" />
+          <line x1="109.5" y1="14" x2="124.5" y2="39.98" stroke="#64748b" stroke-width="0.5" stroke-dasharray="2,1.5" />
+          <line x1="124.5" y1="39.98" x2="139.5" y2="14" stroke="#64748b" stroke-width="0.5" stroke-dasharray="2,1.5" />
+          <line x1="139.5" y1="14" x2="154.5" y2="39.98" stroke="#7c3aed" stroke-width="1.0" stroke-dasharray="2.4,1.2" />
+          <text x="19.5" y="34" font-size="2.6" fill="#64748b" text-anchor="middle">背:黏</text>
+          <text x="154.5" y="23" font-size="2.6" fill="#64748b" text-anchor="middle">背:黏</text>
+          <text x="58" y="45" font-size="2.8" font-weight="800" fill="#dc2626" text-anchor="middle">① 向後折</text>
+          <text x="102" y="45" font-size="2.8" font-weight="800" fill="#dc2626" text-anchor="middle">② 向後折</text>
+          <text x="150" y="45" font-size="2.8" font-weight="800" fill="#7c3aed" text-anchor="middle">③ 包黏 T1 背</text>
+
+          <!-- Design Preview Hexagons (3 storyboard panels for Face A, B, C) -->
+          <rect x="5" y="54" width="164" height="58" rx="4" fill="#fafafa" stroke="#cbd5e1" stroke-width="0.6" />
+          <text x="10" y="61" font-size="3.4" font-weight="900" fill="#0f172a">🎨 三面翻花分鏡草稿區（先構思 A → B → C 三幕變化）</text>
+          <!-- Hex A -->
+          <polygon points="34,68 51,77.8 51,97.4 34,107.2 17,97.4 17,77.8" fill="#fff" stroke="#e11d48" stroke-width="0.8" />
+          <line x1="34" y1="68" x2="34" y2="107.2" stroke="#fecdd3" stroke-width="0.4" />
+          <line x1="17" y1="77.8" x2="51" y2="97.4" stroke="#fecdd3" stroke-width="0.4" />
+          <line x1="51" y1="77.8" x2="17" y2="97.4" stroke="#fecdd3" stroke-width="0.4" />
+          <text x="34" y="66.5" font-size="2.8" font-weight="800" fill="#be123c" text-anchor="middle">第 1 幕（面 A）</text>
+          <!-- Arrow -->
+          <text x="61" y="89" font-size="5" font-weight="900" fill="#94a3b8" text-anchor="middle">→</text>
+          <!-- Hex B -->
+          <polygon points="87,68 104,77.8 104,97.4 87,107.2 70,97.4 70,77.8" fill="#fff" stroke="#2563eb" stroke-width="0.8" />
+          <line x1="87" y1="68" x2="87" y2="107.2" stroke="#bfdbfe" stroke-width="0.4" />
+          <line x1="70" y1="77.8" x2="104" y2="97.4" stroke="#bfdbfe" stroke-width="0.4" />
+          <line x1="104" y1="77.8" x2="70" y2="97.4" stroke="#bfdbfe" stroke-width="0.4" />
+          <text x="87" y="66.5" font-size="2.8" font-weight="800" fill="#1d4ed8" text-anchor="middle">第 2 幕（面 B）</text>
+          <!-- Arrow -->
+          <text x="114" y="89" font-size="5" font-weight="900" fill="#94a3b8" text-anchor="middle">→</text>
+          <!-- Hex C -->
+          <polygon points="140,68 157,77.8 157,97.4 140,107.2 123,97.4 123,77.8" fill="#fff" stroke="#d97706" stroke-width="0.8" />
+          <line x1="140" y1="68" x2="140" y2="107.2" stroke="#fde68a" stroke-width="0.4" />
+          <line x1="123" y1="77.8" x2="157" y2="97.4" stroke="#fde68a" stroke-width="0.4" />
+          <line x1="157" y1="77.8" x2="123" y2="97.4" stroke="#fde68a" stroke-width="0.4" />
+          <text x="140" y="66.5" font-size="2.8" font-weight="800" fill="#b45309" text-anchor="middle">第 3 幕（隱藏面 C）</text>
+
+          <!-- Tuckerman Maze Challenge -->
+          <rect x="5" y="118" width="164" height="52" rx="4" fill="#f0fdf4" stroke="#cbd5e1" stroke-width="0.6" />
+          <text x="10" y="125" font-size="3.4" font-weight="900" fill="#065f46">🗺️ 圖論迷宮挑戰：用紅筆畫出走遍「6 面翻花」全部 6 面的最短迴路！</text>
+          <!-- Graph on left -->
+          <line x1="48" y1="142" x2="34" y2="158" stroke="#64748b" stroke-width="0.9" />
+          <line x1="34" y1="158" x2="62" y2="158" stroke="#64748b" stroke-width="0.9" />
+          <line x1="62" y1="158" x2="48" y2="142" stroke="#64748b" stroke-width="0.9" />
+          <line x1="48" y1="142" x2="48" y2="130" stroke="#64748b" stroke-width="0.9" stroke-dasharray="2,1" />
+          <line x1="34" y1="158" x2="18" y2="164" stroke="#64748b" stroke-width="0.9" stroke-dasharray="2,1" />
+          <line x1="62" y1="158" x2="78" y2="164" stroke="#64748b" stroke-width="0.9" stroke-dasharray="2,1" />
+          <circle cx="48" cy="142" r="4.2" fill="#e11d48" /><text x="48" y="143.5" font-size="3.4" font-weight="900" fill="#fff" text-anchor="middle">1</text>
+          <circle cx="34" cy="158" r="4.2" fill="#2563eb" /><text x="34" y="159.5" font-size="3.4" font-weight="900" fill="#fff" text-anchor="middle">2</text>
+          <circle cx="62" cy="158" r="4.2" fill="#d97706" /><text x="62" y="159.5" font-size="3.4" font-weight="900" fill="#fff" text-anchor="middle">3</text>
+          <circle cx="48" cy="130" r="3.8" fill="#059669" /><text x="48" y="131.4" font-size="3.2" font-weight="900" fill="#fff" text-anchor="middle">4</text>
+          <circle cx="18" cy="164" r="3.8" fill="#7c3aed" /><text x="18" y="165.4" font-size="3.2" font-weight="900" fill="#fff" text-anchor="middle">5</text>
+          <circle cx="78" cy="164" r="3.8" fill="#db2777" /><text x="78" y="165.4" font-size="3.2" font-weight="900" fill="#fff" text-anchor="middle">6</text>
+
+          <!-- Explanation on right -->
+          <text x="90" y="138" font-size="3.0" font-weight="800" fill="#0f172a">塔克曼遍歷演算法口訣：</text>
+          <text x="90" y="145" font-size="2.8" fill="#334155">1. 先固定捏「同一個頂點」一直翻，直到卡住！</text>
+          <text x="90" y="152" font-size="2.8" fill="#334155">2. 一卡住就水平轉 60° 換相鄰頂點繼續翻！</text>
+          <text x="90" y="159" font-size="2.8" fill="#065f46" font-weight="700">3. 只需重複此極簡規則，就能自動走遍任意階</text>
+          <text x="90" y="165" font-size="2.8" fill="#065f46" font-weight="700">   翻花的每一個隱藏面，完全不需死背路徑！</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="tips-grid" style="margin-bottom:5px;">
+          <div class="tips-box">
+            <strong>🎓 老師推薦活動：</strong>讓學生把三面自創翻花當成「期中數學公式卡」——第 1 面寫題目、第 2 面寫提示圖、翻出隱藏第 3 面揭曉解答，既好玩又能隨身複習！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印 100% 校準尺（實長 5.0 cm）</div>
+            <svg viewBox="0 0 56 11" width="56mm" height="11mm">
+              <line x1="3" y1="6.5" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" />
+              <line x1="3" y1="3" x2="3" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="3" y="10" font-size="2.6" text-anchor="middle">0</text>
+              <line x1="13" y1="4" x2="13" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="13" y="10" font-size="2.6" text-anchor="middle">1</text>
+              <line x1="23" y1="4" x2="23" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="23" y="10" font-size="2.6" text-anchor="middle">2</text>
+              <line x1="33" y1="4" x2="33" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="33" y="10" font-size="2.6" text-anchor="middle">3</text>
+              <line x1="43" y1="4" x2="43" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="43" y="10" font-size="2.6" text-anchor="middle">4</text>
+              <line x1="53" y1="3" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="53" y="10" font-size="2.6" text-anchor="middle">5cm</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="sheet-footer">
+          <span>摺紙裡的數學世界｜UNIT 13 實作底圖 B（空白自創紙帶與塔克曼狀態圖）</span>
+          <span>第 4 頁／共 4 頁（100% 原尺寸列印）</span>
+        </footer>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    const btnStudent = document.getElementById('btnStudent');
+    const btnTeacher = document.getElementById('btnTeacher');
+    const selScope = document.getElementById('selScope');
+    const pages = { p1: document.getElementById('page1'), p2: document.getElementById('page2'), p3: document.getElementById('page3'), p4: document.getElementById('page4') };
+    function setMode(teacher) {
+      document.body.classList.toggle('show-answers', teacher);
+      btnStudent.classList.toggle('active', !teacher);
+      btnTeacher.classList.toggle('active', teacher);
+    }
+    btnStudent.addEventListener('click', () => setMode(false));
+    btnTeacher.addEventListener('click', () => setMode(true));
+    function applyScope() {
+      const v = selScope.value;
+      pages.p1.classList.toggle('hidden-page', !(v === 'all' || v === 'ws'));
+      pages.p2.classList.toggle('hidden-page', !(v === 'all' || v === 'ws'));
+      pages.p3.classList.toggle('hidden-page', !(v === 'all' || v === 'tpl' || v === 'p3'));
+      pages.p4.classList.toggle('hidden-page', !(v === 'all' || v === 'tpl' || v === 'p4'));
+    }
+    selScope.addEventListener('change', applyScope);
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+  </script>
+<script>
+(()=>{
+ const wrap=document.querySelector('.pages-wrap'),buttons=document.querySelectorAll('.paper-tools button')
+ let full=false
+ function size(){
+  wrap.style.setProperty('--paper-scale',full?1:Math.min(1,(wrap.clientWidth-6)/(210*96/25.4)))
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(full))))
+  if(!full)wrap.scrollLeft=0
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const pages=[...wrap.querySelectorAll('.sheet')].filter(p=>p.offsetHeight)
+  const current=pages.find(p=>p.getBoundingClientRect().bottom>60)
+  const y=current?.getBoundingClientRect().top
+  full=!!i;size()
+  if(current)window.scrollBy(0,current.getBoundingClientRect().top-y)
+ })
+ window.addEventListener('resize',size);size()
+})()
+</script></body>
+</html>

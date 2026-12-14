@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一條紙帶打結變正五邊形與黃金五芒星 3D 互動學習器</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    :root[data-theme="light"] {
+      --bg: #f1f5f9; --card: #ffffff; --content: #f8fafc; --border: #e2e8f0;
+      --fg: #0f172a; --muted: #64748b; --primary: #d97706; --accent: #7c3aed;
+      --teal: #0d9488; --danger: #dc2626; --success: #059669;
+      --canvas-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #e2e8f0 100%);
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1120; --card: #111827; --content: #1e293b; --border: #334155;
+      --fg: #f8fafc; --muted: #94a3b8; --primary: #fbbf24; --accent: #a78bfa;
+      --teal: #2dd4bf; --danger: #f87171; --success: #34d399;
+      --canvas-grad: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; min-height: 100vh; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    button { font-family: inherit; cursor: pointer; }
+    input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--primary); }
+
+    .app { max-width: 1420px; margin: 0 auto; padding: 10px 14px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+    .header { padding: 10px 15px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #d97706, #7c3aed); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; flex-shrink: 0; }
+    .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title-row h1 { font-size: 17.5px; font-weight: 900; }
+    .badge { font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: #d97706; color: #fff; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .phase-switch { display: inline-flex; padding: 3px; border-radius: 10px; border: 1px solid var(--border); background: var(--content); gap: 3px; }
+    .phase-btn { padding: 6px 12px; border-radius: 7px; border: none; font-size: 13px; font-weight: 800; background: transparent; color: var(--fg); }
+    .phase-btn.active { background: #d97706; color: #fff; }
+    .phase-btn.theory.active { background: var(--accent); color: #fff; }
+    .tool-btn { padding: 6px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--border); background: var(--content); color: var(--fg); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+
+    .stage-bar { padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .bar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .stage-steps-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .stage-btn { padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--border); background: var(--content); color: var(--fg); white-space: nowrap; }
+    .stage-btn.active { background: #d97706; color: #fff; border-color: #d97706; }
+    .stage-btn.theory-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .movie-btn { padding: 6px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 800; border: none; background: linear-gradient(135deg, #059669, #0284c7); color: #fff; }
+    .movie-btn.playing { background: linear-gradient(135deg, #d97706, #ea580c); }
+
+    .main-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+    @media (min-width: 1024px) { .main-grid { grid-template-columns: minmax(0, 1fr) 410px; } }
+    .canvas-card { overflow: hidden; display: flex; flex-direction: column; }
+    .stage-banner { padding: 9px 14px; background: var(--content); border-bottom: 1px solid var(--border); font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .stage-banner .hint { font-weight: 800; }
+    .stage-banner .meta { font-family: ui-monospace, monospace; color: var(--muted); font-size: 12px; }
+    .canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 11; min-height: 390px; max-height: 74vh; background: var(--canvas-grad); }
+    .canvas-hud-top { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 8px; }
+    .hud-pill { pointer-events: auto; background: color-mix(in srgb, var(--card) 86%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 10px; padding: 5px 10px; font-size: 12px; font-weight: 700; }
+    .cam-btns { display: inline-flex; gap: 4px; pointer-events: auto; }
+    .cam-btn { padding: 4px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700; border: 1px solid var(--border); background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--fg); }
+    .canvas-hud-bottom { position: absolute; bottom: 10px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; }
+    .legend { pointer-events: auto; background: color-mix(in srgb, var(--card) 86%, transparent); border: 1px solid var(--border); border-radius: 9px; padding: 4px 10px; font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+    .leg-line { width: 18px; height: 0; border-top: 2.5px dashed #2563eb; display: inline-block; }
+    .leg-line.gold { border-top-style: solid; border-top-color: #d97706; }
+
+    .playbar { padding: 10px 14px; border-top: 1px solid var(--border); background: var(--content); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .play-ctrl { display: flex; align-items: center; gap: 6px; }
+    .pbtn { padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 800; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+    .pbtn.primary { background: #d97706; color: #fff; border-color: #d97706; }
+    .slider-wrap { flex: 1; min-width: 170px; display: flex; align-items: center; gap: 9px; }
+    .slider-label { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .slider-val { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800; min-width: 38px; text-align: right; }
+
+    .side-card { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .step-kicker { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(217,119,6,0.14); color: #b45309; margin-bottom: 4px; }
+    .step-kicker.violet { background: rgba(124,58,237,0.14); color: var(--accent); }
+    .step-title { font-size: 17px; font-weight: 900; line-height: 1.3; }
+    .mantra-pill { background: linear-gradient(135deg, rgba(217,119,6,0.12), rgba(124,58,237,0.1)); border: 1px solid rgba(217,119,6,0.32); border-radius: 10px; padding: 8px 11px; font-size: 13.5px; font-weight: 900; color: #b45309; }
+    .step-desc { font-size: 13.5px; line-height: 1.65; }
+    .tip-box { background: var(--content); border: 1px solid var(--border); border-left: 4px solid #d97706; border-radius: 10px; padding: 10px 12px; font-size: 12.8px; line-height: 1.6; }
+    .tip-box.violet { border-left-color: var(--accent); }
+    .tip-box strong { display: block; margin-bottom: 2px; font-size: 13px; }
+    .ctrl-section { background: var(--content); border: 1px solid var(--border); border-radius: 11px; padding: 11px 12px; display: flex; flex-direction: column; gap: 9px; }
+    .ctrl-title { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+    .swatch-row { display: flex; align-items: center; gap: 7px; }
+    .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
+    .swatch.active { border-color: var(--fg); transform: scale(1.12); }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .choice-btn { padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 800; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+    .choice-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 7px 6px; text-align: center; }
+    .stat-box .num { font-size: 17px; font-weight: 900; line-height: 1.15; }
+    .stat-box .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .formula-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 13px; line-height: 1.65; }
+    .formula-box .eq { font-family: "Cambria Math", "Times New Roman", serif; font-size: 14.5px; font-weight: 800; color: var(--accent); text-align: center; margin: 4px 0; }
+    .step-nav { display: flex; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .nav-btn { flex: 1; padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 800; border: 1px solid var(--border); background: var(--content); color: var(--fg); }
+    .nav-btn.next { background: #d97706; color: #fff; border-color: #d97706; }
+    .nav-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="app">
+    <header class="card header">
+      <div class="brand">
+        <div class="brand-icon">★</div>
+        <div>
+          <div class="title-row">
+            <h1>一條紙帶打結變「正五邊形」與黃金五芒星 3D 學習器</h1>
+            <span class="badge">UNIT 10・紙帶魔術 × 黃金三角形</span>
+          </div>
+          <div class="subtitle">免量角器打個單結拉平就誕生 108° 正五邊形，對光見五芒星、捏一下膨脹成立體幸運星！</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="phase-switch">
+          <button id="btnPhaseFold" class="phase-btn active">✋ 第一篇：紙帶打結實作</button>
+          <button id="btnPhaseTheory" class="phase-btn theory">📐 第二篇：黃金星與幸運星</button>
+        </div>
+        <button id="btnSound" class="tool-btn">🔊 音效：開</button>
+        <button id="btnTheme" class="tool-btn">🌙 暗色投影</button>
+        <a class="tool-btn" href="./worksheet.html">🖨️ 學習單</a>
+        <a class="tool-btn" href="./index.html">🏠 首頁</a>
+      <a class="tool-btn" href="../index.html">📚 總目錄</a>
+      </div>
+    </header>
+
+    <section class="card stage-bar">
+      <div class="bar-left" id="stageBarLeft"></div>
+      <div id="stageBarRight"><button id="btnMovie" class="movie-btn">▶ 一鏡到底播放</button></div>
+    </section>
+
+    <main class="main-grid">
+      <section class="card canvas-card">
+        <div class="stage-banner">
+          <span class="hint" id="bannerHint">拖曳畫布可 360° 自由旋轉 3D 模型・滾輪縮放視角</span>
+          <span class="meta" id="bannerMeta">3D 互動視角</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="stageCanvas"></canvas>
+          <div class="canvas-hud-top">
+            <div class="hud-pill" id="hudStatus">步驟 1 / 4</div>
+            <div class="cam-btns">
+              <button class="cam-btn" id="camTop">俯視</button>
+              <button class="cam-btn" id="camIso">立體</button>
+              <button class="cam-btn" id="camReset">重置</button>
+            </div>
+          </div>
+          <div class="canvas-hud-bottom">
+            <div class="legend" id="canvasLegend">
+              <span class="leg-item"><span class="leg-line"></span>72° / 108° 摺痕線</span>
+              <span class="leg-item"><span class="leg-line gold"></span>黃金五芒星對角線</span>
+            </div>
+          </div>
+        </div>
+        <div class="playbar">
+          <div class="play-ctrl">
+            <button id="btnPlayStep" class="pbtn primary">▶ 播放動畫</button>
+            <button id="btnReplayStep" class="pbtn">↺ 重播</button>
+          </div>
+          <div class="slider-wrap">
+            <span class="slider-label" id="sliderLabel">操作進度</span>
+            <input type="range" id="foldSlider" min="0" max="100" value="100" />
+            <span class="slider-val" id="sliderVal">100%</span>
+          </div>
+        </div>
+      </section>
+      <aside class="card side-card" id="sidePanel"></aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const PHI = (1 + Math.sqrt(5)) / 2;
+      const INV_PHI = 1 / PHI;
+
+      /* 1. Web Audio */
+      let audioCtx = null, soundOn = true;
+      function ensureAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+      function playPaperRustle(duration = 0.22, pitch = 1480) {
+        const ctx = ensureAudio(); if (!ctx) return;
+        const now = ctx.currentTime, len = Math.floor(ctx.sampleRate * duration);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random()*2 - 1) * Math.sin((i/len)*Math.PI) * 0.26;
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(pitch*0.7, now); bp.frequency.exponentialRampToValueAtTime(pitch*1.4, now+duration); bp.Q.value = 1.6;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.22, now+duration*0.25); gain.gain.exponentialRampToValueAtTime(0.001, now+duration);
+        src.connect(bp); bp.connect(gain); gain.connect(ctx.destination); src.start(now);
+      }
+      function playCreaseSnap() {
+        const ctx = ensureAudio(); if (!ctx) return;
+        const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(560, now); osc.frequency.exponentialRampToValueAtTime(180, now+0.07);
+        gain.gain.setValueAtTime(0.13, now); gain.gain.exponentialRampToValueAtTime(0.001, now+0.08);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now+0.09);
+      }
+
+      /* 2. 3D Math */
+      const V3 = {
+        add: (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]],
+        sub: (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]],
+        scale: (a, s) => [a[0]*s, a[1]*s, a[2]*s],
+        dot: (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2],
+        cross: (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
+        norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; },
+        lerp: (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]
+      };
+      function easeInOut(t) { t = Math.max(0, Math.min(1, t)); return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2; }
+      function shadeHex(color, factor) {
+        let r=128, g=128, b=128;
+        if (color.startsWith('#')) { const n = parseInt(color.slice(1), 16); r=(n>>16)&255; g=(n>>8)&255; b=n&255; }
+        else { const m = color.match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/); if (m) { r=+m[1]; g=+m[2]; b=+m[3]; } }
+        return `rgb(${Math.min(255,Math.max(0,Math.round(r*factor)))},${Math.min(255,Math.max(0,Math.round(g*factor)))},${Math.min(255,Math.max(0,Math.round(b*factor)))})`;
+      }
+
+      /* 3. State */
+      const WASHI_PALETTES = [
+        { name: '琥珀金', front: '#fef3c7', back: '#f59e0b' },
+        { name: '櫻花粉', front: '#fce7f3', back: '#ec4899' },
+        { name: '晴空藍', front: '#e0f2fe', back: '#0284c7' },
+        { name: '青瓷綠', front: '#ccfbf1', back: '#0d9488' },
+        { name: '紫羅蘭', front: '#ede9fe', back: '#7c3aed' }
+      ];
+
+      const state = {
+        phase: 'fold',
+        stepIdx: 0,
+        theoryTab: 0, // 0: Backlight Pentagram, 1: 36-72-72 Golden Triangle, 2: 3D Puffy Lucky Star
+        t: 1,
+        playing: false,
+        moviePlaying: false,
+        paletteIdx: 0,
+        yaw: 0, pitch: 0.25, zoom: 1.0,
+        targetYaw: 0, targetPitch: 0.25,
+        highlightSeg: 'all' // 'all' | 'diag' | 'arm' | 'inner'
+      };
+
+      const FOLD_STEPS = [
+        {
+          short: '1. 紙帶繞單結圈',
+          mantra: '一句口訣：長紙條繞個單結・就像繫鞋帶的第一步！',
+          title: '步驟 1｜取一條等寬長紙帶，輕鬆打一個「單結」',
+          desc: '剪下第 3 頁寬 2.2 cm 的長紙帶（或沿 A4 紙長邊裁出寬 2.5 cm 紙條）。把右端穿過線圈形成一個鬆鬆的單結——不要拉太快，讓紙帶保持平整不要扭成麻花！',
+          tip: '關鍵提醒：紙帶兩條長邊必須保持完全平行且等寬（寬度 = w），這正是最後能自動鎖出 5 條等長邊的幾何保證！',
+          cam: { yaw: 0.0, pitch: 0.35 }
+        },
+        {
+          short: '2. 拉緊壓平正五邊',
+          mantra: '一句口訣：雙端輕輕拉緊收平・108° 正五邊形自動現身！',
+          title: '步驟 2｜雙手平均施力拉緊並壓平 → 正五邊形誕生！',
+          desc: '拖曳下方滑桿！兩端緩慢向外拉緊，同時用拇指輕輕將紙結壓平——隨著鬆弛線圈收緊卡死，五條紙緣竟然自然構成內角精準 108°、五邊完全等長的正五邊形！',
+          tip: '神奇現象：你完全沒用到直尺和量角器，為什麼紙結會自己「算」出 108°？因為等寬紙帶在平面單結中必須對稱閉合，唯一平衡角就是 360°/5 = 72°（補角 108°）！',
+          cam: { yaw: 0.0, pitch: 0.22 }
+        },
+        {
+          short: '3. 收尾對光見五芒星',
+          mantra: '一句口訣：尾端折藏背後・舉起來對光看見黃金五芒星！',
+          title: '步驟 3｜折藏尾端，舉起對光透視「黃金五芒星」！',
+          desc: '將左右露出的多餘紙尾沿正五邊形的邊線往後折齊收好（或塞進縫隙自鎖）。接著把這個紙結舉到燈光或窗戶前透視——五道內部交疊紙緣竟精準描出一顆發光的五芒星！',
+          tip: '課堂必做驚喜：叫全班同學同時舉起作品對向天花板日光燈！五芒星裡每條長短線段之比全都是黃金比例 φ ≈ 1.618！',
+          cam: { yaw: 0.0, pitch: 0.16 }
+        },
+        {
+          short: '4. 展開解密 72° 梯形',
+          mantra: '一句口訣：打開紙帶看真相・三塊全等 72° 等腰梯形！',
+          title: '步驟 4｜解開紙結攤平，揭曉 4 道 72° 平行對稱摺痕！',
+          desc: '輕輕把打好的結解開攤平觀察摺痕：整條紙帶被 4 道交錯的 72°／108° 摺線，完美切割成 3 塊一模一樣的「黃金等腰梯形」（上底 = s、下底 = φ·s、兩腰 = s、高 = w = s·sin 72°）！',
+          tip: '數學驗證：量一量紙帶寬度 w 與正五邊形邊長 s，你會發現 w / s ≈ 0.951，正是 sin 72° 的精準數值！',
+          cam: { yaw: 0.0, pitch: 0.20 }
+        }
+      ];
+
+      /* 4. 3D Renderer */
+      const canvas = document.getElementById('stageCanvas'), ctx = canvas.getContext('2d');
+      let W = 800, H = 560, DPR = 1;
+      function resizeCanvas() {
+        const r = canvas.parentElement.getBoundingClientRect();
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(320, r.width); H = Math.max(320, r.height);
+        canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+      }
+      function worldToCam(p) {
+        const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw), cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+        const x1 = p[0]*cy - p[1]*sy, y1 = p[0]*sy + p[1]*cy;
+        return [x1, y1*cp - p[2]*sp, y1*sp + p[2]*cp];
+      }
+      function project(p) {
+        const c = worldToCam(p), camDist = 6.2, persp = camDist / Math.max(0.8, camDist - c[2]);
+        const scale = Math.min(W, H) * 0.27 * state.zoom * persp;
+        return { x: W*0.5 + c[0]*scale, y: H*0.5 - c[1]*scale, z: c[2] };
+      }
+      class Scene3D {
+        constructor() { this.items = []; }
+        addPoly(pts, opts = {}) {
+          const proj = pts.map(project), camPts = pts.map(worldToCam);
+          const n = V3.norm(V3.cross(V3.sub(camPts[1], camPts[0]), V3.sub(camPts[2]||camPts[1], camPts[0])));
+          const ff = n[2] >= 0, nn = ff ? n : V3.scale(n, -1);
+          const shade = 0.74 + 0.32 * Math.max(0, V3.dot(nn, V3.norm([0.35, 0.55, 0.85])));
+          let zS = 0; for (const cp of camPts) zS += cp[2];
+          const col = opts.doubleSided ? (ff ? (opts.frontColor||'#fef3c7') : (opts.backColor||'#f59e0b')) : (opts.color||opts.frontColor||'#f59e0b');
+          this.items.push({ kind: 'poly', z: zS/camPts.length + (opts.zBias||0), proj, fill: opts.noShade ? col : shadeHex(col, shade), alpha: opts.alpha!==undefined ? opts.alpha : 1, stroke: opts.stroke!==undefined ? opts.stroke : 'rgba(15,23,42,0.6)', lineWidth: opts.lineWidth || 1.5 });
+        }
+        addLine(a, b, opts = {}) {
+          const pa = project(a), pb = project(b);
+          this.items.push({ kind: 'line', z: (pa.z+pb.z)*0.5 + (opts.zBias||0.03), pa, pb, color: opts.color||'#2563eb', width: opts.width||2.3, dash: opts.dash||null });
+        }
+        addPoint(p, opts = {}) {
+          const pp = project(p);
+          this.items.push({ kind: 'point', z: pp.z + (opts.zBias||0.06), pp, r: opts.r||5, color: opts.color||'#dc2626', stroke: '#fff', label: opts.label||'' });
+        }
+        addLabel(p, text, opts = {}) {
+          const pp = project(p);
+          this.items.push({ kind: 'label', z: pp.z + (opts.zBias||0.08), pp, text, color: opts.color||'#0f172a', bg: opts.bg||'rgba(255,255,255,0.92)', size: opts.size||12 });
+        }
+        render() {
+          this.items.sort((a, b) => a.z - b.z);
+          for (const it of this.items) {
+            if (it.kind === 'poly') {
+              ctx.save(); ctx.globalAlpha = it.alpha; ctx.beginPath(); ctx.moveTo(it.proj[0].x, it.proj[0].y);
+              for (let i = 1; i < it.proj.length; i++) ctx.lineTo(it.proj[i].x, it.proj[i].y);
+              ctx.closePath(); ctx.fillStyle = it.fill; ctx.fill();
+              if (it.stroke && it.lineWidth > 0) { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.lineWidth; ctx.lineJoin = 'round'; ctx.stroke(); }
+              ctx.restore();
+            } else if (it.kind === 'line') {
+              ctx.save(); ctx.beginPath(); if (it.dash) ctx.setLineDash(it.dash);
+              ctx.moveTo(it.pa.x, it.pa.y); ctx.lineTo(it.pb.x, it.pb.y);
+              ctx.strokeStyle = it.color; ctx.lineWidth = it.width; ctx.lineCap = 'round'; ctx.stroke();
+              ctx.restore();
+            } else if (it.kind === 'point') {
+              ctx.save(); ctx.beginPath(); ctx.arc(it.pp.x, it.pp.y, it.r, 0, Math.PI*2);
+              ctx.fillStyle = it.color; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = it.stroke; ctx.stroke();
+              if (it.label) { ctx.font = '800 12px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = it.color; ctx.fillText(it.label, it.pp.x, it.pp.y - it.r - 3); }
+              ctx.restore();
+            } else if (it.kind === 'label') {
+              ctx.save(); ctx.font = `800 ${it.size}px "Noto Sans TC", sans-serif`;
+              const m = ctx.measureText(it.text), bw = m.width + 12, bh = it.size + 6;
+              if (it.bg) { ctx.fillStyle = it.bg; ctx.beginPath(); ctx.roundRect(it.pp.x - bw/2, it.pp.y - bh/2, bw, bh, 5); ctx.fill(); }
+              ctx.fillStyle = it.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(it.text, it.pp.x, it.pp.y + 0.5);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      // Helper: exact regular pentagon vertices (radius R, top vertex at 90 deg)
+      function getPent(R, z = 0) {
+        const pts = [];
+        for (let k = 0; k < 5; k++) {
+          const a = Math.PI/2 + k * 2 * Math.PI / 5;
+          pts.push([R * Math.cos(a), R * Math.sin(a), z]);
+        }
+        return pts;
+      }
+
+      /* 5. Phase 1: 4-Step Paper Knot Construction */
+      function buildFoldScene(sc) {
+        const pal = WASHI_PALETTES[state.paletteIdx];
+        const t = easeInOut(state.t);
+        const step = state.stepIdx;
+
+        if (step === 0 || step === 1) {
+          // 3 overlapping trapezoids of the pentagon knot smoothly tightening from loose 3D overhand loop (step 0) -> flat crisp pentagon (step 1)!
+          const R = 1.05;
+          const P = getPent(R, 0);
+          // 3 congruent trapezoids inside the pentagon (each uses 4 consecutive vertices!):
+          // Trap 1: P[0], P[1], P[2], P[3] (base P[0]-P[3], top P[1]-P[2])
+          // Trap 2: P[2], P[3], P[4], P[0]
+          // Trap 3: P[4], P[0], P[1], P[2]
+          const tighten = step === 0 ? 0.15 + 0.25 * t : 0.40 + 0.60 * t;
+          const loose = 1 - tighten; // 0 = completely flat locked pentagon!
+
+          const traps = [
+            { pts: [P[0], P[1], P[2], P[3]], dir: [-0.8, 0.25, 0.35], zOff: 0.01, col: pal.back },
+            { pts: [P[2], P[3], P[4], P[0]], dir: [0.0, -0.75, -0.15], zOff: 0.025, col: shadeHex(pal.back, 0.92) },
+            { pts: [P[4], P[0], P[1], P[2]], dir: [0.8, 0.25, 0.45], zOff: 0.04, col: shadeHex(pal.back, 1.06) }
+          ];
+
+          // Left & right ribbon tails extending outward from Trap 1 and Trap 3
+          const tailL = [P[1], P[2], V3.add(P[2], [-1.25, -0.4, loose*0.35]), V3.add(P[1], [-1.25, -0.4, loose*0.35])];
+          const tailR = [P[4], P[3], V3.add(P[3], [1.25, -0.4, -loose*0.3]), V3.add(P[4], [1.25, -0.4, -loose*0.3])];
+          sc.addPoly(tailL, { doubleSided: true, frontColor: pal.front, backColor: shadeHex(pal.back, 0.85), alpha: 0.92, zBias: -0.02 });
+          sc.addPoly(tailR, { doubleSided: true, frontColor: pal.front, backColor: shadeHex(pal.back, 0.85), alpha: 0.92, zBias: -0.02 });
+
+          traps.forEach(tr => {
+            const shifted = tr.pts.map(p => [p[0] + tr.dir[0]*loose*0.75, p[1] + tr.dir[1]*loose*0.75, tr.zOff + tr.dir[2]*loose*0.55]);
+            sc.addPoly(shifted, { doubleSided: true, frontColor: tr.col, backColor: pal.front, alpha: 0.92, stroke: 'rgba(15,23,42,0.75)', lineWidth: 1.8 });
+          });
+
+          if (step === 1 && t > 0.82) {
+            P.forEach((v, i) => sc.addPoint([v[0], v[1], 0.06], { color: '#dc2626', r: 4.8 }));
+            sc.addLabel([0, -1.32, 0.06], '拉緊壓平 ⇒ 五邊全等、五角精準 108° 的正五邊形！', { color: '#b45309' });
+          } else if (step === 0) {
+            sc.addLabel([0, -1.35, 0.06], '等寬紙帶穿成單結（保持平順不扭轉）', { color: '#0f172a' });
+          }
+          return;
+        }
+
+        if (step === 2) {
+          // Step 3: Backlight X-Ray Pentagram inside the finished regular pentagon!
+          const R = 1.18;
+          const P = getPent(R, 0);
+          // Translucent pentagon body glowing from behind as t increases!
+          sc.addPoly(P, { doubleSided: true, frontColor: pal.back, backColor: pal.front, alpha: 0.92 - 0.52 * t, stroke: '#0f172a', lineWidth: 2.2 });
+          // Glowing Golden Pentagram (5 diagonals connecting k -> k+2)!
+          for (let k = 0; k < 5; k++) {
+            sc.addLine([P[k][0], P[k][1], 0.03], [P[(k+2)%5][0], P[(k+2)%5][1], 0.03], {
+              color: t > 0.3 ? '#f59e0b' : 'rgba(15,23,42,0.25)', width: 1.8 + 2.0 * t, zBias: 0.04
+            });
+          }
+          // Inner inverted pentagon highlight
+          const rIn = R / (PHI * PHI);
+          const Pin = [];
+          for (let k = 0; k < 5; k++) { const a = -Math.PI/2 + k*2*Math.PI/5; Pin.push([rIn*Math.cos(a), rIn*Math.sin(a), 0.035]); }
+          if (t > 0.45) {
+            sc.addPoly(Pin, { doubleSided: true, frontColor: '#fde047', backColor: '#fbbf24', alpha: (t-0.45)*1.2, stroke: '#b45309', lineWidth: 1.6, zBias: 0.035 });
+          }
+          sc.addLabel([0, -1.42, 0.06], t > 0.5 ? '對光透視：內部自動浮現「黃金五芒星」與倒立小正五邊形！' : '拖曳滑桿開啟對光透視！', { color: '#b45309' });
+          return;
+        }
+
+        // Step 4: Unfolded flat strip showing 3 congruent 72°-108° isosceles trapezoids!
+        const w = 0.62; // strip width
+        const s = w / Math.sin(72 * Math.PI / 180); // pentagon side = 0.652
+        const d = s * PHI;                          // pentagon diagonal = 1.055
+        const dx = s * Math.cos(72 * Math.PI / 180); // horizontal slant = 0.2015
+        // Strip runs horizontally centered around x=0, y in [-w/2, w/2]
+        // Crease endpoints alternating:
+        // C0: (x0, -w/2) -> (x0+dx, +w/2)
+        // Trap 1: top = s (from x0+dx to x0+dx+s), bottom = d (from x0 to x0+d) -> note dx + s + dx = d! (check: 2*cos72° + 1 = (sqrt(5)-1)/2 + 1 = (sqrt(5)+1)/2 = PHI!! EXACT!!)
+        const totalL = 1.5 * (s + d); // 3 trapezoids span 1.5*(s+d)
+        const xStart = -totalL / 2;
+        const xb0 = xStart, xt0 = xStart + dx;
+        const xt1 = xt0 + s, xb1 = xb0 + d; // note xt1 + dx = xb1!
+        const xb2 = xb1 + s, xt2 = xt1 + d; // Trap 2 inverted!
+        const xt3 = xt2 + s, xb3 = xb2 + d; // Trap 3 upright!
+
+        const yB = -w/2, yT = w/2;
+        const trap1 = [[xb0,yB,0],[xb1,yB,0],[xt1,yT,0],[xt0,yT,0]];
+        const trap2 = [[xb1,yB,0],[xb2,yB,0],[xt2,yT,0],[xt1,yT,0]];
+        const trap3 = [[xb2,yB,0],[xb3,yB,0],[xt3,yT,0],[xt2,yT,0]];
+        const tailL = [[xb0-0.55,yB,0],[xb0,yB,0],[xt0,yT,0],[xb0-0.55,yT,0]];
+        const tailR = [[xb3,yB,0],[xt3+0.55,yB,0],[xt3+0.55,yT,0],[xt3,yT,0]];
+
+        sc.addPoly(tailL, { doubleSided: true, frontColor: '#e2e8f0', backColor: '#cbd5e1' });
+        sc.addPoly(tailR, { doubleSided: true, frontColor: '#e2e8f0', backColor: '#cbd5e1' });
+        sc.addPoly(trap1, { doubleSided: true, frontColor: pal.back, backColor: pal.front, alpha: 0.92 });
+        sc.addPoly(trap2, { doubleSided: true, frontColor: shadeHex(pal.back, 0.88), backColor: pal.front, alpha: 0.92 });
+        sc.addPoly(trap3, { doubleSided: true, frontColor: pal.back, backColor: pal.front, alpha: 0.92 });
+
+        // 4 exact 72°/108° creases
+        [[[xb0,yB,0.03],[xt0,yT,0.03]], [[xb1,yB,0.03],[xt1,yT,0.03]], [[xb2,yB,0.03],[xt2,yT,0.03]], [[xb3,yB,0.03],[xt3,yT,0.03]]]
+          .forEach(c => sc.addLine(c[0], c[1], { color: '#2563eb', dash: [5, 3], width: 2.6 }));
+
+        sc.addLabel([(xb0+xb1)/2, 0, 0.04], '梯形 1', { color: '#fff', bg: 'rgba(15,23,42,0.6)', size: 11 });
+        sc.addLabel([(xb1+xt2)/2, 0, 0.04], '梯形 2', { color: '#fff', bg: 'rgba(15,23,42,0.6)', size: 11 });
+        sc.addLabel([(xb2+xb3)/2, 0, 0.04], '梯形 3', { color: '#fff', bg: 'rgba(15,23,42,0.6)', size: 11 });
+        sc.addLabel([0, -w/2 - 0.25, 0.04], '展開真相：4 道 72° 摺痕 ＝ 3 塊全等黃金等腰梯形（底邊 φs、頂邊 s）！', { color: '#b45309' });
+      }
+
+      /* 6. Phase 2: Three Interactive Labs */
+      function buildPentagramLab(sc) {
+        const R = 1.25;
+        const P = getPent(R, 0);
+        const rIn = R / (PHI * PHI);
+        const Pin = [];
+        for (let k = 0; k < 5; k++) { const a = -Math.PI/2 + k*2*Math.PI/5; Pin.push([rIn*Math.cos(a), rIn*Math.sin(a), 0.02]); }
+        const xray = easeInOut(state.t);
+
+        sc.addPoly(P, { doubleSided: true, frontColor: '#fef3c7', backColor: '#fde68a', alpha: 0.9 - 0.6 * xray, stroke: '#b45309', lineWidth: 2.2 });
+        for (let k = 0; k < 5; k++) {
+          sc.addLine([P[k][0], P[k][1], 0.025], [P[(k+2)%5][0], P[(k+2)%5][1], 0.025], { color: '#d97706', width: 2.2 });
+        }
+        sc.addPoly(Pin, { doubleSided: true, frontColor: '#ede9fe', backColor: '#ddd6fe', alpha: 0.7, stroke: '#7c3aed', lineWidth: 1.8, zBias: 0.025 });
+
+        // Highlight specific golden ratio segments!
+        const seg = state.highlightSeg;
+        if (seg === 'all' || seg === 'diag') {
+          sc.addLine([P[0][0], P[0][1], 0.05], [P[2][0], P[2][1], 0.05], { color: '#dc2626', width: 4.0 });
+          sc.addLabel([P[4][0] * 0.72, P[4][1] + 0.16, 0.08], '對角線 d = φ (1.618)', { color: '#dc2626', size: 11, zBias: 0.4 });
+        }
+        if (seg === 'all' || seg === 'arm') {
+          sc.addLine([P[0][0], P[0][1], 0.05], [Pin[2][0], Pin[2][1], 0.05], { color: '#2563eb', width: 4.0 });
+          sc.addLabel([P[1][0] * 0.75, P[0][1] * 0.76, 0.08], '星臂 = 1/φ (0.618)', { color: '#1d4ed8', size: 11, zBias: 0.4 });
+        }
+        if (seg === 'all' || seg === 'inner') {
+          sc.addLine([Pin[2][0], Pin[2][1], 0.05], [Pin[3][0], Pin[3][1], 0.05], { color: '#7c3aed', width: 4.0 });
+          sc.addLabel([0, -0.32, 0.08], '內邊 = 1/φ² (0.382)', { color: '#6d28d9', size: 11, zBias: 0.4 });
+        }
+      }
+
+      function buildGoldenTriLab(sc) {
+        // Golden Triangle A(top, 36°), B(bottom-left, 72°), C(bottom-right, 72°):
+        // Base BC = s = 1.2, Legs AB = AC = s * PHI!
+        // Bisect angle B (72° -> 36° + 36°) hitting AC at D!
+        // Then ΔBCD is a smaller similar Golden Triangle (base CD = s/PHI, legs BC = BD = s),
+        // and ΔABD is an isosceles Golden Gnomon (108°-36°-36°, AD = BD = s)!
+        const s = 1.15;
+        const h = s * PHI * Math.sin(72 * Math.PI / 180);
+        const A = [0, h * 0.55, 0], B = [-s/2, -h * 0.45, 0], C = [s/2, -h * 0.45, 0];
+        const D = V3.lerp(A, C, 1 / PHI); // AD = s, DC = s*(PHI-1) = s/PHI!
+        const sep = easeInOut(state.t) * 0.35;
+
+        const topOff = [0, sep, 0], botOff = [0, -sep * 0.6, 0];
+        sc.addPoly([A, B, D].map(p => V3.add(p, topOff)), { doubleSided: true, frontColor: '#ede9fe', backColor: '#ddd6fe', stroke: '#7c3aed', lineWidth: 2.2 });
+        sc.addPoly([B, C, D].map(p => V3.add(p, botOff)), { doubleSided: true, frontColor: '#fef3c7', backColor: '#fde68a', stroke: '#d97706', lineWidth: 2.2 });
+        sc.addPoint(V3.add(A, topOff), { color: '#7c3aed', r: 4.5, label: 'A (36°)' });
+        sc.addPoint(V3.add(B, botOff), { color: '#d97706', r: 4.5, label: 'B (72°)' });
+        sc.addPoint(V3.add(C, botOff), { color: '#d97706', r: 4.5, label: 'C (72°)' });
+        sc.addPoint(V3.add(D, botOff), { color: '#dc2626', r: 5.0, label: 'D' });
+        sc.addLabel([0, -h * 0.45 - 0.35, 0.04], '△ABC ∼ △BCD ⇒ φ / 1 = 1 / (φ − 1) ⇒ φ = (1+√5)/2！', { color: '#6d28d9' });
+      }
+
+      function buildLuckyStarLab(sc) {
+        // 3D Puffy Lucky Star: 5 outer star tips + 5 pinched waist midpoints + top center + bottom center!
+        const puff = easeInOut(state.t); // 0 = flat pentagon, 1 = full 3D puffy lucky star!
+        const R = 1.25;
+        const rWaist = R * Math.cos(Math.PI / 5) * (1 - 0.36 * puff); // pinch midpoints inward!
+        const zApex = 0.56 * puff;
+        const topC = [0, 0, zApex], botC = [0, 0, -zApex];
+        const pal = WASHI_PALETTES[state.paletteIdx];
+
+        const tips = [], waists = [];
+        for (let k = 0; k < 5; k++) {
+          const aTip = Math.PI/2 + k * 2 * Math.PI / 5;
+          const aWst = aTip + Math.PI / 5;
+          tips.push([R * Math.cos(aTip), R * Math.sin(aTip), 0]);
+          waists.push([rWaist * Math.cos(aWst), rWaist * Math.sin(aWst), 0]);
+        }
+
+        // 10 top facets + 10 bottom facets!
+        for (let k = 0; k < 5; k++) {
+          const tip = tips[k], wR = waists[k], wL = waists[(k + 4) % 5];
+          const colA = shadeHex(pal.back, 1.02 - (k % 2) * 0.08);
+          const colB = shadeHex(pal.back, 0.90 + (k % 2) * 0.06);
+          // Top dome faces
+          sc.addPoly([topC, wL, tip], { doubleSided: true, frontColor: colA, backColor: pal.front, stroke: 'rgba(15,23,42,0.65)', lineWidth: 1.5 });
+          sc.addPoly([topC, tip, wR], { doubleSided: true, frontColor: colB, backColor: pal.front, stroke: 'rgba(15,23,42,0.65)', lineWidth: 1.5 });
+          // Bottom dome faces
+          sc.addPoly([botC, tip, wL], { doubleSided: true, frontColor: colB, backColor: pal.front, stroke: 'rgba(15,23,42,0.65)', lineWidth: 1.5 });
+          sc.addPoly([botC, wR, tip], { doubleSided: true, frontColor: colA, backColor: pal.front, stroke: 'rgba(15,23,42,0.65)', lineWidth: 1.5 });
+        }
+        if (puff > 0.75) {
+          tips.forEach((v, i) => sc.addPoint(v, { color: '#dc2626', r: 4.5 }));
+          sc.addPoint(topC, { color: '#0f172a', r: 4.5 });
+          sc.addLabel([0, 0, zApex + 0.34], '5 重旋轉對稱軸 (D₅)', { color: '#0f172a', size: 11.5, zBias: 1.5 });
+        }
+      }
+
+      /* 7. Main Loop & UI */
+      function drawFrame() {
+        ctx.save(); ctx.scale(DPR, DPR); ctx.clearRect(0, 0, W, H);
+        const sc = new Scene3D();
+        if (state.phase === 'fold') buildFoldScene(sc);
+        else if (state.theoryTab === 0) buildPentagramLab(sc);
+        else if (state.theoryTab === 1) buildGoldenTriLab(sc);
+        else buildLuckyStarLab(sc);
+        sc.render(); ctx.restore();
+      }
+      let lastTs = 0;
+      function tick(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+        state.yaw += (state.targetYaw - state.yaw) * Math.min(1, dt * 8);
+        state.pitch += (state.targetPitch - state.pitch) * Math.min(1, dt * 8);
+        if (state.playing) {
+          state.t = Math.min(1, state.t + dt * 0.48);
+          syncSliderUI();
+          if (state.t >= 1) {
+            playCreaseSnap();
+            if (state.moviePlaying && state.phase === 'fold' && state.stepIdx < FOLD_STEPS.length - 1) {
+              state.stepIdx++; state.t = 0; applyStepCamera(); renderChrome(); playPaperRustle();
+            } else { state.playing = false; state.moviePlaying = false; renderChrome(); }
+          }
+        }
+        drawFrame(); requestAnimationFrame(tick);
+      }
+
+      function applyStepCamera() {
+        if (state.phase === 'fold') { state.targetYaw = FOLD_STEPS[state.stepIdx].cam.yaw; state.targetPitch = FOLD_STEPS[state.stepIdx].cam.pitch; }
+        else if (state.theoryTab === 2) { state.targetYaw = -0.55; state.targetPitch = 0.56; }
+        else { state.targetYaw = 0; state.targetPitch = 0.12; }
+      }
+      function syncSliderUI() {
+        const pct = Math.round(state.t * 100);
+        document.getElementById('foldSlider').value = pct;
+        document.getElementById('sliderVal').textContent = `${pct}%`;
+      }
+
+      function renderChrome() {
+        document.getElementById('btnPhaseFold').classList.toggle('active', state.phase === 'fold');
+        document.getElementById('btnPhaseTheory').classList.toggle('active', state.phase === 'theory');
+        const btnMovie = document.getElementById('btnMovie');
+        btnMovie.style.display = state.phase === 'fold' ? '' : 'none';
+        btnMovie.classList.toggle('playing', state.moviePlaying);
+        btnMovie.textContent = state.moviePlaying ? '⏸ 停止一鏡到底' : '▶ 一鏡到底播放';
+        document.getElementById('btnPlayStep').textContent = state.playing ? '⏸ 暫停' : '▶ 播放動畫';
+
+        const sLbl = document.getElementById('sliderLabel');
+        if (state.phase === 'fold') sLbl.textContent = state.stepIdx === 2 ? '對光透視' : '操作進度';
+        else if (state.theoryTab === 0) sLbl.textContent = '背光透視度';
+        else if (state.theoryTab === 1) sLbl.textContent = '拆開黃金△';
+        else sLbl.textContent = '捏出 3D 幸運星';
+
+        const left = document.getElementById('stageBarLeft');
+        if (state.phase === 'fold') {
+          left.innerHTML = `<div class="stage-steps-row">${FOLD_STEPS.map((s, i) => `<button class="stage-btn ${i===state.stepIdx?'active':''}" data-step="${i}">${s.short}</button>`).join('')}</div>`;
+          left.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => { state.stepIdx = Number(b.dataset.step); state.t = 0; state.playing = true; state.moviePlaying = false; applyStepCamera(); playPaperRustle(); renderChrome(); }));
+          document.getElementById('hudStatus').textContent = `紙帶打結正五邊形｜步驟 ${state.stepIdx + 1} / 4`;
+          document.getElementById('bannerHint').textContent = FOLD_STEPS[state.stepIdx].title;
+          document.getElementById('canvasLegend').style.display = 'flex';
+        } else {
+          const tabs = ['1. 對光透視五芒星 φ', '2. 36°-72°-72° 黃金△證明', '3. 3D 膨脹成「立體幸運星」'];
+          left.innerHTML = `<div class="stage-steps-row">${tabs.map((lbl, i) => `<button class="stage-btn theory-btn ${i===state.theoryTab?'active':''}" data-ttab="${i}">${lbl}</button>`).join('')}</div>`;
+          left.querySelectorAll('[data-ttab]').forEach(b => b.addEventListener('click', () => { state.theoryTab = Number(b.dataset.ttab); state.playing = false; state.t = state.theoryTab === 1 ? 0.5 : 1; applyStepCamera(); renderChrome(); }));
+          const titles = ['對光透視｜五芒星內無窮遞減的黃金比例 φ : 1 : 1/φ : 1/φ²', '國中相似三角形秒證黃金比例 φ 與 cos 36° = φ/2！', '童年記憶背後的空間幾何｜正五邊形紙結捏出 3D 立體幸運星！'];
+          document.getElementById('hudStatus').textContent = `黃金星探究實驗 ${state.theoryTab + 1} / 3`;
+          document.getElementById('bannerHint').textContent = titles[state.theoryTab];
+          document.getElementById('canvasLegend').style.display = 'none';
+        }
+        syncSliderUI(); renderSidePanel();
+      }
+
+      function renderSidePanel() {
+        const panel = document.getElementById('sidePanel');
+        if (state.phase === 'fold') {
+          const cur = FOLD_STEPS[state.stepIdx];
+          panel.innerHTML = `
+            <div><span class="step-kicker">第一篇｜免量角器紙帶打結</span><h2 class="step-title">${cur.title}</h2></div>
+            <div class="mantra-pill">✨ ${cur.mantra}</div>
+            <p class="step-desc">${cur.desc}</p>
+            <div class="tip-box"><strong>💡 課堂實作與數學提示</strong>${cur.tip}</div>
+            <div class="ctrl-section">
+              <div class="ctrl-title">🎨 紙帶配色切換</div>
+              <div class="swatch-row">${WASHI_PALETTES.map((p, idx) => `<button class="swatch ${idx===state.paletteIdx?'active':''}" style="background:${p.back}" title="${p.name}" data-pal="${idx}"></button>`).join('')}</div>
+            </div>
+            <div class="step-nav">
+              <button class="nav-btn" id="btnPrev" ${state.stepIdx===0?'disabled':''}>← 上一步</button>
+              <button class="nav-btn next" id="btnNext">${state.stepIdx < FOLD_STEPS.length-1 ? '下一步 →' : '進入第二篇：黃金星探究 →'}</button>
+            </div>`;
+          panel.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('click', () => { state.paletteIdx = Number(b.dataset.pal); renderSidePanel(); }));
+          document.getElementById('btnPrev').addEventListener('click', () => { if (state.stepIdx > 0) { state.stepIdx--; state.t = 0; state.playing = true; applyStepCamera(); playPaperRustle(); renderChrome(); } });
+          document.getElementById('btnNext').addEventListener('click', () => {
+            if (state.stepIdx < FOLD_STEPS.length - 1) { state.stepIdx++; state.t = 0; state.playing = true; applyStepCamera(); playPaperRustle(); renderChrome(); }
+            else { state.phase = 'theory'; state.theoryTab = 0; state.playing = false; state.t = 1; applyStepCamera(); renderChrome(); }
+          });
+          return;
+        }
+
+        if (state.theoryTab === 0) {
+          panel.innerHTML = `
+            <div><span class="step-kicker violet">探究實驗 1｜無窮黃金等比數列</span><h2 class="step-title">五芒星裡藏著四層黃金比例！</h2></div>
+            <div class="ctrl-section">
+              <div class="ctrl-title">點選高亮線段（設正五邊形邊長 s = 1）</div>
+              <div class="pill-group">
+                ${[['all','全部顯示'],['diag','對角線 φ'],['arm','星臂 1/φ'],['inner','內五邊 1/φ²']].map(([k,txt]) =>
+                  `<button class="choice-btn ${state.highlightSeg===k?'active':''}" data-seg="${k}">${txt}</button>`).join('')}
+              </div>
+            </div>
+            <div class="stat-grid">
+              <div class="stat-box"><div class="num" style="color:#dc2626">1.618</div><div class="lbl">對角線 φ</div></div>
+              <div class="stat-box"><div class="num" style="color:#2563eb">0.618</div><div class="lbl">星臂 1/φ</div></div>
+              <div class="stat-box"><div class="num" style="color:#7c3aed">0.382</div><div class="lbl">內邊 1/φ²</div></div>
+            </div>
+            <div class="formula-box">
+              <strong>✨ 畢達哥拉斯學派的秘密徽章</strong>
+              <div class="eq">φ : 1 = 1 : (1/φ) = (1/φ) : (1/φ²)</div>
+              <div>內接倒立小正五邊形的面積是外大正五邊形的 <strong>1 / φ⁴ ≈ 14.59%</strong>，且裡面還能無窮畫出更小的五芒星！</div>
+            </div>`;
+          panel.querySelectorAll('[data-seg]').forEach(b => b.addEventListener('click', () => { state.highlightSeg = b.dataset.seg; renderSidePanel(); }));
+          return;
+        }
+
+        if (state.theoryTab === 1) {
+          panel.innerHTML = `
+            <div><span class="step-kicker violet">探究實驗 2｜黃金三角形相似證明</span><h2 class="step-title">36°–72°–72° 秒證對角線 = φ × 邊長！</h2></div>
+            <p class="step-desc">拖曳下方滑桿拆開黃金三角形 △ABC（頂角 36°、兩底角 72°）！作 ∠B 的角平分線 BD，竟把它切成兩個超美等腰三角形：</p>
+            <div class="formula-box">
+              <div>• <strong>上方 △ABD（36°–36°–108°）</strong>：等腰 ⇒ AD = BD = 1</div>
+              <div>• <strong>下方 △BCD（36°–72°–72°）</strong>：等腰且 <strong>△ABC ∼ △BCD</strong>！</div>
+              <div class="eq">AC / BC = BC / CD ⇒ φ / 1 = 1 / (φ − 1)</div>
+              <div class="eq">⇒ φ² − φ − 1 = 0 ⇒ φ = (1 + √5) / 2</div>
+              <div>• 順帶秒殺三角函數：<strong>cos 36° = φ / 2 = (1 + √5) / 4</strong>！</div>
+            </div>`;
+          return;
+        }
+
+        panel.innerHTML = `
+          <div><span class="step-kicker violet">探究實驗 3｜從 2D 五邊形到 3D 幸運星</span><h2 class="step-title">捏緊 5 個邊中點 → 膨脹成 3D 立體幸運星！</h2></div>
+          <p class="step-desc">將步驟 3 收好尾端的正五邊形紙結，用大拇指與食指沿 <strong>5 條邊的中點</strong>輕輕向內捏緊——原本扁平的五邊形瞬間「啵」一聲膨脹成 <strong>20 面 3D 幸運星</strong>！</p>
+          <div class="ctrl-section">
+            <div class="ctrl-title">🎨 切換幸運星色紙</div>
+            <div class="swatch-row">${WASHI_PALETTES.map((p, idx) => `<button class="swatch ${idx===state.paletteIdx?'active':''}" style="background:${p.back}" title="${p.name}" data-pal="${idx}"></button>`).join('')}</div>
+          </div>
+          <div class="tip-box violet"><strong>🌟 空間對稱觀察</strong>拖曳 3D 畫布旋轉檢視：立體幸運星具有 <strong>5 重旋轉對稱軸</strong>與 <strong>5 面鏡像對稱面</strong>（二面體對稱群 D₅），共有 5 個尖角、5 個凹腰與上下 2 個星頂！</div>`;
+        panel.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('click', () => { state.paletteIdx = Number(b.dataset.pal); renderSidePanel(); }));
+      }
+
+      /* 8. Global Events */
+      document.getElementById('btnPhaseFold').addEventListener('click', () => { state.phase = 'fold'; state.playing = false; state.moviePlaying = false; state.t = 1; applyStepCamera(); renderChrome(); });
+      document.getElementById('btnPhaseTheory').addEventListener('click', () => { state.phase = 'theory'; state.playing = false; state.moviePlaying = false; state.t = state.theoryTab === 1 ? 0.5 : 1; applyStepCamera(); renderChrome(); });
+      document.getElementById('btnSound').addEventListener('click', (e) => { soundOn = !soundOn; e.currentTarget.textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關'; if (soundOn) playCreaseSnap(); });
+      document.getElementById('btnTheme').addEventListener('click', (e) => { const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', next); e.currentTarget.textContent = next === 'dark' ? '☀️ 亮色白板' : '🌙 暗色投影'; });
+      document.getElementById('btnPlayStep').addEventListener('click', () => { if (state.playing) { state.playing = false; state.moviePlaying = false; } else { if (state.t >= 0.99) state.t = 0; state.playing = true; playPaperRustle(); } renderChrome(); });
+      document.getElementById('btnReplayStep').addEventListener('click', () => { state.t = 0; state.playing = true; state.moviePlaying = false; playPaperRustle(); renderChrome(); });
+      document.getElementById('btnMovie').addEventListener('click', () => { if (state.moviePlaying) { state.moviePlaying = false; state.playing = false; } else { state.stepIdx = 0; state.t = 0; state.playing = true; state.moviePlaying = true; applyStepCamera(); playPaperRustle(); } renderChrome(); });
+      document.getElementById('foldSlider').addEventListener('input', (e) => { state.playing = false; state.moviePlaying = false; state.t = Number(e.target.value)/100; syncSliderUI(); document.getElementById('btnPlayStep').textContent = '▶ 播放動畫'; });
+      document.getElementById('camTop').addEventListener('click', () => { state.targetYaw = 0; state.targetPitch = 0.05; });
+      document.getElementById('camIso').addEventListener('click', () => { state.targetYaw = -0.55; state.targetPitch = 0.56; });
+      document.getElementById('camReset').addEventListener('click', () => { state.zoom = 1.0; applyStepCamera(); });
+
+      let dragging = false, lastX = 0, lastY = 0;
+      canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', (e) => { if (!dragging) return; state.targetYaw += (e.clientX-lastX)*0.01; state.targetPitch = Math.max(-1.45, Math.min(1.45, state.targetPitch+(e.clientY-lastY)*0.01)); state.yaw = state.targetYaw; state.pitch = state.targetPitch; lastX = e.clientX; lastY = e.clientY; });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointercancel', () => { dragging = false; });
+      canvas.addEventListener('wheel', (e) => { e.preventDefault(); state.zoom = Math.max(0.55, Math.min(1.85, state.zoom*(e.deltaY>0?0.93:1.07))); }, { passive: false });
+      window.addEventListener('resize', resizeCanvas);
+
+      resizeCanvas(); applyStepCamera(); renderChrome(); requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

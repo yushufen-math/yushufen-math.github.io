@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 15｜龍形碎形曲線與指數爆炸 3D 互動模擬器</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    :root {
+      --bg:#16080a; --panel:#220d11; --card:#311419; --border:rgba(251,146,60,0.24);
+      --text:#f8fafc; --muted:#cbd5e1; --accent:#ea580c; --accent2:#fb923c;
+    }
+    body.light-mode {
+      --bg:#fff7ed; --panel:#ffffff; --card:#fffbeb; --border:#cbd5e1;
+      --text:#0f172a; --muted:#475569; --accent:#c2410c; --accent2:#ea580c;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif; background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+    header { background:var(--panel); border-bottom:1px solid var(--border); padding:8px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; z-index:20; }
+    .brand { display:flex; align-items:center; gap:9px; font-weight:900; font-size:15px; }
+    .pill-unit { background:rgba(234,88,12,0.22); border:1px solid rgba(251,146,60,0.45); color:var(--accent2); padding:2px 9px; border-radius:999px; font-size:12px; font-weight:800; }
+    .hdr-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .hbtn { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:5px 10px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; text-decoration:none; }
+    .hbtn:hover { border-color:var(--accent2); }
+    .hbtn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .main { flex:1; display:grid; grid-template-columns:360px 1fr; min-height:0; }
+    .sidebar { background:var(--panel); border-right:1px solid var(--border); padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+    .phase-tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .ptab { padding:8px 6px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--muted); font-weight:800; font-size:13px; cursor:pointer; font-family:inherit; }
+    .ptab.active { background:linear-gradient(135deg,#ea580c,#f97316); color:#fff; border-color:transparent; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:11px 12px; }
+    .card-title { font-size:13px; font-weight:800; color:var(--accent2); margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; }
+    .step-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .sbtn { padding:7px 8px; border-radius:9px; border:1px solid var(--border); background:var(--panel); color:var(--text); font-size:12px; font-weight:700; cursor:pointer; text-align:left; font-family:inherit; }
+    .sbtn.active { background:rgba(234,88,12,0.28); border-color:#fb923c; }
+    .lab-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+    .ltab { padding:6px 4px; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--muted); font-size:11.5px; font-weight:800; cursor:pointer; font-family:inherit; }
+    .ltab.active { background:#ea580c; color:#fff; border-color:#ea580c; }
+    .desc { font-size:12.6px; color:var(--text); line-height:1.58; }
+    .desc strong { color:var(--accent2); }
+    .ctrl-row { margin-top:8px; }
+    .ctrl-lbl { display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
+    .ctrl-lbl span:last-child { color:var(--accent2); font-weight:800; }
+    input[type=range] { width:100%; accent-color:#ea580c; cursor:pointer; }
+    .btn-row { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+    .abtn { flex:1; min-width:74px; padding:7px 8px; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--text); font-size:12px; font-weight:800; cursor:pointer; font-family:inherit; }
+    .abtn.primary { background:linear-gradient(135deg,#ea580c,#f97316); color:#fff; border:none; }
+    .abtn.active { background:#ea580c; color:#fff; border-color:#ea580c; }
+    .metric-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+    .mbox { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:6px 8px; }
+    .mk { font-size:11px; color:var(--muted); font-weight:700; }
+    .mv { font-size:13.8px; font-weight:900; color:var(--accent2); margin-top:1px; }
+    .code-box { margin-top:8px; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:7px 9px; font-family:Consolas,monospace; font-size:12px; color:#fde047; word-break:break-all; line-height:1.5; }
+    body.light-mode .code-box { color:#b45309; }
+    .stage { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+    canvas { width:100%; height:100%; display:block; cursor:grab; }
+    canvas:active { cursor:grabbing; }
+    .hud-top { position:absolute; top:12px; left:14px; background:rgba(22,8,10,0.82); backdrop-filter:blur(6px); border:1px solid rgba(251,146,60,0.3); color:#f8fafc; padding:6px 12px; border-radius:10px; font-size:12.5px; font-weight:700; pointer-events:none; }
+    body.light-mode .hud-top { background:rgba(255,255,255,0.9); color:#0f172a; border-color:#cbd5e1; }
+    .hud-bot { position:absolute; bottom:12px; right:14px; background:rgba(22,8,10,0.76); border:1px solid rgba(251,146,60,0.25); color:#e2e8f0; padding:5px 10px; border-radius:8px; font-size:11.5px; pointer-events:none; }
+    body.light-mode .hud-bot { background:rgba(255,255,255,0.9); color:#334155; border-color:#cbd5e1; }
+    @media (max-width:860px) {
+      .main { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+      .sidebar { max-height:44vh; border-right:none; border-bottom:1px solid var(--border); }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="pill-unit">UNIT 15</span>
+      <span>🐉 龍形碎形曲線（Dragon Curve）與指數爆炸 3D 模擬器</span>
+    </div>
+    <div class="hdr-actions">
+      <button id="btnResetView" class="hbtn">🔄 重設視角</button>
+      <button id="btnSfx" class="hbtn active">🔊 摺紙音效：開</button>
+      <button id="btnTheme" class="hbtn">☀️ 淺色投影模式</button>
+      <a class="hbtn" href="./worksheet.html">📄 學習單與紙帶</a>
+      <a class="hbtn" href="./index.html">🏠 首頁</a>
+      <a class="hbtn" href="../index.html">📚 總目錄</a>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="phase-tabs">
+        <button id="tabP1" class="ptab active">✂️ 階段一：連摺 4 步</button>
+        <button id="tabP2" class="ptab">🔬 階段二：碎形實驗室</button>
+      </div>
+
+      <!-- PHASE 1 -->
+      <div id="panelP1" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card">
+          <div class="card-title"><span>📋 紙帶同方向連摺 n 次展開</span><span id="stepBadge">步驟 1 / 4</span></div>
+          <div class="step-grid">
+            <button class="sbtn active" data-step="0">1. 對摺 1 次（1 摺）</button>
+            <button class="sbtn" data-step="1">2. 對摺 2 次（3 摺）</button>
+            <button class="sbtn" data-step="2">3. 對摺 3 次（7 摺）</button>
+            <button class="sbtn" data-step="3">4. 對摺 4 次（15 摺）</button>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-lbl"><span>展開角度（0% 收合 → 100% 精準 90°）</span><span id="p1Val">100%</span></div>
+            <input id="p1Slider" type="range" min="0" max="100" value="100" />
+          </div>
+          <div class="btn-row">
+            <button id="btnPrev" class="abtn">◀ 上一步</button>
+            <button id="btnMovie" class="abtn primary">🎬 播放全片</button>
+            <button id="btnNext" class="abtn">下一步 ▶</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>💡 步驟教學說明與轉向碼</span></div>
+          <div id="stepDesc" class="desc"></div>
+          <div id="p1Code" class="code-box">S(1) = R</div>
+        </div>
+      </div>
+
+      <!-- PHASE 2 -->
+      <div id="panelP2" style="display:none;flex-direction:column;gap:10px;">
+        <div class="lab-tabs">
+          <button class="ltab active" data-lab="0">Lab 1<br>碎形演化</button>
+          <button class="ltab" data-lab="1">Lab 2<br>四龍密鋪</button>
+          <button class="ltab" data-lab="2">Lab 3<br>指數登月</button>
+        </div>
+
+        <!-- Lab 1: n=1..10 Dragon Fractal -->
+        <div id="lab0" class="card">
+          <div class="card-title"><span>🐉 海威龍形曲線：遞迴階數 n = 1 ～ 10</span></div>
+          <p class="desc">每次對摺遵循遞迴律：<strong>S(n) = S(n−1) + R + 反序反相(S(n−1))</strong>。拖動階數 n 觀察折線如何長出《侏羅紀公園》經典碎形巨龍！</p>
+          <div class="ctrl-row">
+            <div class="ctrl-lbl"><span>對摺階數 n</span><span id="l1NLbl">n = 8（256 段）</span></div>
+            <input id="l1N" type="range" min="1" max="10" value="8" />
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-lbl"><span>摺痕張開角（90° 為標準龍形）</span><span id="l1AngLbl">90°</span></div>
+            <input id="l1Ang" type="range" min="15" max="115" value="90" />
+          </div>
+          <div class="metric-grid">
+            <div class="mbox"><div class="mk">總紙段數 2ⁿ</div><div id="mSegs" class="mv">256 段</div></div>
+            <div class="mbox"><div class="mk">總摺痕數 2ⁿ − 1</div><div id="mCreases" class="mv">255 條</div></div>
+          </div>
+          <div id="l1Code" class="code-box"></div>
+        </div>
+
+        <!-- Lab 2: 4-Dragon Plane Tiling -->
+        <div id="lab1" class="card" style="display:none;">
+          <div class="card-title"><span>🧩 四龍無縫密鋪平面（Plane Tiling）</span></div>
+          <p class="desc">將 <strong>4 條全等龍形曲線</strong>從同一原點出發、彼此旋轉 <strong>90°</strong>，奇蹟發生了：四條龍彼此齒合卡扣，<strong>零重疊、零縫隙</strong>地鋪滿整個平面！</p>
+          <div class="btn-row">
+            <button class="abtn dcnt" data-c="1">1 條龍</button>
+            <button class="abtn dcnt" data-c="2">2 條互補</button>
+            <button class="abtn dcnt active" data-c="4">4 條四龍密鋪</button>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-lbl"><span>碎形細緻度（階數 n）</span><span id="l2NLbl">n = 8</span></div>
+            <input id="l2N" type="range" min="4" max="9" value="8" />
+          </div>
+        </div>
+
+        <!-- Lab 3: Exponential Thickness -->
+        <div id="lab2" class="card" style="display:none;">
+          <div class="card-title"><span>🚀 紙張厚度指數爆炸：0.1 mm × 2ⁿ</span></div>
+          <p class="desc">普通 A4 影印紙厚約 <strong>0.1 mm</strong>。若不受物理限制連續對摺 n 次，厚度每次翻倍！拖動 n 看看第幾次超過台北 101、聖母峰與月球！</p>
+          <div class="ctrl-row">
+            <div class="ctrl-lbl"><span>假想連續對摺次數 n</span><span id="l3NLbl">n = 42 次</span></div>
+            <input id="l3N" type="range" min="0" max="45" value="42" />
+          </div>
+          <div class="btn-row">
+            <button class="abtn exp-p" data-n="10">n=10 字典</button>
+            <button class="abtn exp-p" data-n="23">n=23 101大樓</button>
+            <button class="abtn exp-p" data-n="27">n=27 聖母峰</button>
+            <button class="abtn exp-p active" data-n="42">n=42 登月！</button>
+          </div>
+          <div class="metric-grid">
+            <div class="mbox"><div class="mk">總紙張層數 2ⁿ</div><div id="mLayers" class="mv">4.40 × 10¹² 層</div></div>
+            <div class="mbox"><div class="mk">疊加總厚度</div><div id="mThick" class="mv" style="color:#fde047;">439,805 km</div></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <canvas id="cv"></canvas>
+      <div id="hudTop" class="hud-top">階段一・步驟 1：對摺 1 次（1 摺、2 段）</div>
+      <div class="hud-bot">🖱️ 左鍵拖曳旋轉 3D 視角｜滾輪縮放</div>
+    </section>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+
+    let sfxOn = true, audioCtx = null;
+    function playFoldSfx(type = 'rustle') {
+      if (!sfxOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime, dur = type === 'snap' ? 0.08 : 0.14;
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random()*2 - 1) * Math.pow(1 - i/data.length, 1.8) * 0.2;
+        const src = audioCtx.createBufferSource(); src.buffer = buf;
+        const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = type === 'snap' ? 1950 : 1200;
+        const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.32, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(flt).connect(gain).connect(audioCtx.destination); src.start(now);
+      } catch (e) {}
+    }
+
+    function shadeHex(color, factor) {
+      let r = 128, g = 128, b = 128;
+      if (typeof color === 'string' && color.startsWith('#')) {
+        let h = color.slice(1);
+        if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        r = parseInt(h.slice(0,2),16); g = parseInt(h.slice(2,4),16); b = parseInt(h.slice(4,6),16);
+      } else if (typeof color === 'string' && color.startsWith('rgb')) {
+        const m = color.match(/[\d.]+/g);
+        if (m && m.length >= 3) { r = +m[0]; g = +m[1]; b = +m[2]; }
+      }
+      const cl = v => Math.max(0, Math.min(255, Math.round(v * factor)));
+      return `rgb(${cl(r)},${cl(g)},${cl(b)})`;
+    }
+
+    // === Exact Dragon Curve Turn Sequence Generator ===
+    function dragonTurns(n) {
+      let s = [];
+      for (let i = 0; i < n; i++) {
+        const tail = [];
+        for (let j = s.length - 1; j >= 0; j--) tail.push(s[j] === 'R' ? 'L' : 'R');
+        s = s.concat(['R'], tail);
+      }
+      return s;
+    }
+
+    const STEP_INFO = [
+      { title: '階段一・步驟 1：對摺 1 次（1 條摺痕，2 段）', desc: '把長紙帶從右向左對摺 <strong>1 次</strong>，展開成 90° 直角！只出現 1 條右轉（谷線 <strong>R</strong>）摺痕，形成最簡單的 L 形折線。' },
+      { title: '階段一・步驟 2：對摺 2 次（3 條摺痕，4 段）', desc: '保持相同方向再對摺第 <strong>2 次</strong>，展開所有摺痕成 90°！摺痕數變成 2²−1 = <strong>3 條</strong>，轉向序列為 <strong>R, R, L</strong>。' },
+      { title: '階段一・步驟 3：對摺 3 次（7 條摺痕，8 段）', desc: '再同向對摺第 <strong>3 次</strong>並展開成 90°！摺痕數暴增為 2³−1 = <strong>7 條</strong>，轉向序列 <strong>R R L [R] R L L</strong>——仔細看：後半段正好是前半段 RRL 的「倒序反相」！' },
+      { title: '階段一・步驟 4：對摺 4 次（15 條摺痕，立體巨龍現身！）', desc: '連摺第 <strong>4 次</strong>後把 15 條摺痕全部扳成 <strong>90° 直角</strong>並立在桌面上——一條首尾呼應、永遠不自交的 16 段「海威龍形曲線」誕生了！' }
+    ];
+
+    const state = {
+      phase: 1, step: 0, p1Prog: 1.0, light: false, lab: 0,
+      l1N: 8, l1Ang: 90,
+      l2Count: 4, l2N: 8,
+      l3N: 42,
+      rotX: 0.58, rotY: -0.42, zoom: 1.0, movieTimer: null
+    };
+
+    function rotPoint(p) {
+      const cy = Math.cos(state.rotY), sy = Math.sin(state.rotY);
+      const cx = Math.cos(state.rotX), sx = Math.sin(state.rotX);
+      const x1 = p[0]*cy + p[2]*sy, z1 = -p[0]*sy + p[2]*cy;
+      const y2 = p[1]*cx - z1*sx, z2 = p[1]*sx + z1*cx;
+      return [x1, y2, z2];
+    }
+    function project(p, W, H, scale) {
+      const r = rotPoint(p);
+      const d = 15.0, persp = d / (d - r[2]*0.38);
+      return { x: W*0.5 + r[0]*scale*persp, y: H*0.5 - r[1]*scale*persp, z: r[2], r };
+    }
+    function normalOf(a, b, c) {
+      const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+      const vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+      const nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+      const l = Math.hypot(nx, ny, nz) || 1;
+      return [nx/l, ny/l, nz/l];
+    }
+
+    // Build 2D polyline of dragon curve with arbitrary turn angle (deg)
+    function buildDragonPath(n, turnDeg, rot0Rad = 0) {
+      const turns = dragonTurns(n);
+      const rad = turnDeg * Math.PI / 180;
+      let x = 0, y = 0, ang = rot0Rad;
+      const pts = [[0, 0]];
+      for (let i = 0; i <= turns.length; i++) {
+        x += Math.cos(ang);
+        y += Math.sin(ang);
+        pts.push([x, y]);
+        if (i < turns.length) ang += (turns[i] === 'R' ? -rad : +rad);
+      }
+      return { pts, turns };
+    }
+
+    // Phase 1: Standing 3D Paper Ribbon on Table!
+    function renderStandingRibbon(drawList, n, prog) {
+      // prog=0 -> tightly folded (168 deg turn), prog=1 -> exact 90 deg dragon!
+      const turnDeg = 168 - 78 * prog;
+      const { pts, turns } = buildDragonPath(n, turnDeg, 0);
+      let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+      pts.forEach(p => { if (p[0]<minX) minX=p[0]; if (p[0]>maxX) maxX=p[0]; if (p[1]<minY) minY=p[1]; if (p[1]>maxY) maxY=p[1]; });
+      const span = Math.max(1.5, Math.max(maxX - minX, maxY - minY));
+      const sc = 3.6 / span;
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      const ribbonH = Math.min(0.68, Math.max(0.32, sc * 0.55));
+
+      for (let i = 0; i < pts.length - 1; i++) {
+        const x0 = (pts[i][0] - cx) * sc, y0 = (pts[i][1] - cy) * sc;
+        const x1 = (pts[i+1][0] - cx) * sc, y1 = (pts[i+1][1] - cy) * sc;
+        const quad = [
+          [x0, y0, -ribbonH/2], [x1, y1, -ribbonH/2],
+          [x1, y1, +ribbonH/2], [x0, y0, +ribbonH/2]
+        ];
+        const rq = quad.map(rotPoint);
+        const nm = normalOf(rq[0], rq[1], rq[2]);
+        const front = nm[2] >= 0;
+        const nn = front ? nm : [-nm[0], -nm[1], -nm[2]];
+        const diff = Math.max(0.36, Math.min(1.16, 0.48 + 0.64 * Math.max(0, nn[0]*0.38 + nn[1]*0.52 + nn[2]*0.76)));
+        const baseHex = front ? (i % 2 === 0 ? '#f97316' : '#ea580c') : '#fde68a';
+        drawList.push({
+          type: 'poly', pts: quad, fill: shadeHex(baseHex, diff),
+          stroke: 'rgba(15,23,42,0.55)', lw: 1.1,
+          z: (rq[0][2]+rq[1][2]+rq[2][2]+rq[3][2])/4
+        });
+        // Mark interior crease vertical edge (Blue=R valley, Red=L mountain)
+        if (i < turns.length) {
+          const isR = turns[i] === 'R';
+          const a = [x1, y1, -ribbonH/2], b = [x1, y1, +ribbonH/2];
+          drawList.push({
+            type: 'line', a, b, color: isR ? '#38bdf8' : '#ef4444', lw: 3.0, dash: [],
+            z: (rotPoint(a)[2] + rotPoint(b)[2])/2 + 0.08
+          });
+        }
+      }
+      drawList.push({
+        type: 'label', p: [0, 2.25, 0.4],
+        text: `n = ${n} 階：2^${n} = ${1<<n} 段紙片、${(1<<n)-1} 條摺痕（藍＝右轉 R｜紅＝左轉 L）`,
+        color: '#fde047', z: 4.5
+      });
+    }
+
+    function render() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = cv.clientWidth, H = cv.clientHeight;
+      if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)) { cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = state.light ? '#fff7ed' : '#16080a';
+      ctx.fillRect(0, 0, W, H);
+
+      if (state.phase === 2 && state.lab === 2) {
+        renderExpTower(W, H);
+        return;
+      }
+
+      const scale = Math.min(W, H) * 0.165 * state.zoom;
+      const drawList = [];
+
+      if (state.phase === 1) {
+        renderStandingRibbon(drawList, state.step + 1, state.p1Prog);
+      } else if (state.lab === 0) {
+        // Lab 1: High-order Rainbow Dragon Curve in 2D/3D!
+        const { pts } = buildDragonPath(state.l1N, state.l1Ang, 0);
+        let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+        pts.forEach(p => { if (p[0]<minX) minX=p[0]; if (p[0]>maxX) maxX=p[0]; if (p[1]<minY) minY=p[1]; if (p[1]>maxY) maxY=p[1]; });
+        const span = Math.max(1, Math.max(maxX - minX, maxY - minY));
+        const sc = 4.2 / span, cx = (minX+maxX)/2, cy = (minY+maxY)/2;
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.lineWidth = state.l1N >= 9 ? 2.0 : (state.l1N >= 7 ? 2.8 : 4.0);
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = project([(pts[i][0]-cx)*sc, (pts[i][1]-cy)*sc, 0], W, H, scale);
+          const p1 = project([(pts[i+1][0]-cx)*sc, (pts[i+1][1]-cy)*sc, 0], W, H, scale);
+          const hue = 15 + (i / (pts.length - 1)) * 210;
+          ctx.strokeStyle = `hsl(${hue}, 92%, ${state.light ? 44 : 58}%)`;
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      } else if (state.lab === 1) {
+        // Lab 2: 4-Dragon Plane Tiling!
+        const colors = ['#f43f5e', '#38bdf8', '#10b981', '#f59e0b'];
+        const paths = [];
+        let maxR = 1;
+        for (let d = 0; d < state.l2Count; d++) {
+          const { pts } = buildDragonPath(state.l2N, 90, d * Math.PI / 2);
+          pts.forEach(p => { maxR = Math.max(maxR, Math.hypot(p[0], p[1])); });
+          paths.push({ pts, col: colors[d] });
+        }
+        const sc = 2.45 / maxR;
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.lineWidth = state.l2N >= 8 ? 2.2 : 3.2;
+        paths.forEach(obj => {
+          ctx.strokeStyle = obj.col;
+          ctx.beginPath();
+          obj.pts.forEach((pt, idx) => {
+            const p = project([pt[0]*sc, pt[1]*sc, 0], W, H, scale);
+            if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+          });
+          ctx.stroke();
+        });
+        // Origin dot
+        const o = project([0, 0, 0], W, H, scale);
+        ctx.beginPath(); ctx.arc(o.x, o.y, 5, 0, Math.PI*2); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      drawList.sort((a, b) => a.z - b.z);
+      for (const item of drawList) {
+        if (item.type === 'poly') {
+          const pp = item.pts.map(p => project(p, W, H, scale));
+          ctx.beginPath(); ctx.moveTo(pp[0].x, pp[0].y);
+          for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i].x, pp[i].y);
+          ctx.closePath(); ctx.fillStyle = item.fill; ctx.fill();
+          ctx.strokeStyle = item.stroke; ctx.lineWidth = item.lw; ctx.stroke();
+        } else if (item.type === 'line') {
+          const pa = project(item.a, W, H, scale), pb = project(item.b, W, H, scale);
+          ctx.save(); ctx.strokeStyle = item.color; ctx.lineWidth = item.lw;
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); ctx.restore();
+        } else if (item.type === 'label') {
+          const p = project(item.p, W, H, scale);
+          ctx.save(); ctx.font = '800 13px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+          const tw = ctx.measureText(item.text).width;
+          ctx.fillStyle = state.light ? 'rgba(255,255,255,0.9)' : 'rgba(22,8,10,0.86)';
+          ctx.beginPath(); ctx.roundRect(p.x - tw/2 - 8, p.y - 12, tw + 16, 22, 6); ctx.fill();
+          ctx.fillStyle = state.light ? '#0f172a' : item.color;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(item.text, p.x, p.y - 1); ctx.restore();
+        }
+      }
+    }
+
+    // === Lab 3: Logarithmic Exponential Tower Infographic ===
+    function formatThickness(n) {
+      const mm = 0.1 * Math.pow(2, n);
+      if (mm < 10) return mm.toFixed(1) + ' mm';
+      if (mm < 1000) return (mm / 10).toFixed(1) + ' cm';
+      if (mm < 1e6) return (mm / 1000).toFixed(1) + ' m';
+      return Math.round(mm / 1e6).toLocaleString() + ' km';
+    }
+
+    function renderExpTower(W, H) {
+      const padL = 70, padR = 50, padT = 92, padB = 52;
+      const chartW = W - padL - padR, chartH = H - padT - padB;
+      const maxLog = 14; // 10^-1 mm to 10^13 mm (10 million km)
+      const logOf = mm => Math.log10(Math.max(0.1, mm)) + 1; // 0.1mm -> 0, 10^13mm -> 14
+
+      // Title (safely below top-left HUD pill!)
+      ctx.fillStyle = state.light ? '#0f172a' : '#fed7aa';
+      ctx.font = '900 16px "Noto Sans TC",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('紙張對摺 n 次厚度對數成長圖（對數座標 Log₁₀ Scale）', W/2, 68);
+
+      // Grid & Landmarks
+      const marks = [
+        { mm: 0.1,        lbl: '0.1 mm（1 張 A4 紙）', col: '#94a3b8' },
+        { mm: 100,        lbl: '10 cm（大字典，n ≈ 10）', col: '#38bdf8' },
+        { mm: 508000,     lbl: '508 m（台北 101，n ≈ 23）', col: '#34d399' },
+        { mm: 8849000,    lbl: '8.85 km（聖母峰，n ≈ 27）', col: '#a78bfa' },
+        { mm: 384400e6,   lbl: '384,400 km（月球距離，n = 42！）', col: '#fbbf24' }
+      ];
+      marks.forEach(m => {
+        const y = padT + chartH * (1 - logOf(m.mm) / maxLog);
+        ctx.save();
+        ctx.strokeStyle = m.col; ctx.lineWidth = 1.2; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = state.light ? '#0f172a' : m.col;
+        ctx.font = '800 12px "Noto Sans TC",sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(m.lbl, W - padR - 6, y - 6);
+      });
+
+      // Vertical glowing paper stack bar for current n
+      const curMM = 0.1 * Math.pow(2, state.l3N);
+      const frac = Math.min(1, logOf(curMM) / maxLog);
+      const barH = Math.max(8, chartH * frac);
+      const barW = Math.min(120, chartW * 0.24);
+      const barX = padL + chartW * 0.18;
+      const barY = padT + chartH - barH;
+      const grd = ctx.createLinearGradient(barX, barY + barH, barX, barY);
+      grd.addColorStop(0, '#ea580c'); grd.addColorStop(0.6, '#f97316'); grd.addColorStop(1, '#fde047');
+      ctx.fillStyle = grd;
+      ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, [8, 8, 0, 0]); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+      // Current value badge on top of bar
+      ctx.fillStyle = state.light ? '#9a3412' : '#fde047';
+      ctx.font = '900 15px "Noto Sans TC",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`n = ${state.l3N} 次 → ${formatThickness(state.l3N)}`, barX + barW/2, Math.max(padT + 12, barY - 12));
+
+      // Baseline
+      ctx.strokeStyle = state.light ? '#334155' : '#94a3b8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(padL, padT + chartH); ctx.lineTo(W - padR, padT + chartH); ctx.stroke();
+    }
+
+    function syncStepUI() {
+      const n = state.step + 1;
+      document.querySelectorAll('.sbtn').forEach(b => b.classList.toggle('active', +b.dataset.step === state.step));
+      document.getElementById('stepBadge').textContent = `步驟 ${n} / 4`;
+      document.getElementById('stepDesc').innerHTML = STEP_INFO[state.step].desc;
+      document.getElementById('p1Code').textContent = `S(${n}) = ` + dragonTurns(n).join(' ');
+      document.getElementById('p1Slider').value = Math.round(state.p1Prog * 100);
+      document.getElementById('p1Val').textContent = Math.round(state.p1Prog * 100) + '%';
+      updateHud();
+    }
+    function updateHud() {
+      const hud = document.getElementById('hudTop');
+      if (state.phase === 1) hud.textContent = STEP_INFO[state.step].title;
+      else hud.textContent = '階段二・' + ['Lab 1：海威龍形碎形演化儀', 'Lab 2：四龍無縫密鋪平面', 'Lab 3：紙張厚度指數爆炸 (0.1 mm × 2ⁿ)'][state.lab];
+    }
+    function syncLab1() {
+      const n = state.l1N, segs = 1 << n;
+      document.getElementById('l1NLbl').textContent = `n = ${n}（${segs} 段）`;
+      document.getElementById('l1AngLbl').textContent = state.l1Ang + '°';
+      document.getElementById('mSegs').textContent = segs.toLocaleString() + ' 段';
+      document.getElementById('mCreases').textContent = (segs - 1).toLocaleString() + ' 條';
+      const seq = dragonTurns(Math.min(n, 5)).join('');
+      document.getElementById('l1Code').textContent = `S(${n}) 前段：${seq}${n > 5 ? ' …（共 ' + (segs-1) + ' 碼）' : ''}`;
+    }
+    function syncLab3() {
+      const n = state.l3N, layers = Math.pow(2, n);
+      document.getElementById('l3NLbl').textContent = `n = ${n} 次`;
+      document.getElementById('mLayers').textContent = layers < 1e7 ? Math.round(layers).toLocaleString() + ' 層' : layers.toExponential(2) + ' 層';
+      document.getElementById('mThick').textContent = formatThickness(n);
+    }
+    function stopMovie() { if (state.movieTimer) { cancelAnimationFrame(state.movieTimer); state.movieTimer = null; } document.getElementById('btnMovie').textContent = '🎬 播放全片'; }
+
+    document.getElementById('tabP1').onclick = () => {
+      stopMovie(); state.phase = 1;
+      document.getElementById('tabP1').classList.add('active'); document.getElementById('tabP2').classList.remove('active');
+      document.getElementById('panelP1').style.display = 'flex'; document.getElementById('panelP2').style.display = 'none';
+      state.rotX = 0.58; state.rotY = -0.42; updateHud(); render();
+    };
+    document.getElementById('tabP2').onclick = () => {
+      stopMovie(); state.phase = 2;
+      document.getElementById('tabP2').classList.add('active'); document.getElementById('tabP1').classList.remove('active');
+      document.getElementById('panelP1').style.display = 'none'; document.getElementById('panelP2').style.display = 'flex';
+      if (state.lab < 2) { state.rotX = 0; state.rotY = 0; }
+      syncLab1(); syncLab3(); updateHud(); render();
+    };
+    document.querySelectorAll('.sbtn').forEach(b => b.onclick = () => { stopMovie(); state.step = +b.dataset.step; state.p1Prog = 1; playFoldSfx('rustle'); syncStepUI(); render(); });
+    document.getElementById('btnPrev').onclick = () => { stopMovie(); state.step = Math.max(0, state.step - 1); state.p1Prog = 1; playFoldSfx('rustle'); syncStepUI(); render(); };
+    document.getElementById('btnNext').onclick = () => { stopMovie(); state.step = Math.min(3, state.step + 1); state.p1Prog = 1; playFoldSfx('rustle'); syncStepUI(); render(); };
+    document.getElementById('p1Slider').oninput = e => { stopMovie(); state.p1Prog = +e.target.value / 100; document.getElementById('p1Val').textContent = e.target.value + '%'; render(); };
+    document.getElementById('btnMovie').onclick = () => {
+      if (state.movieTimer) { stopMovie(); return; }
+      document.getElementById('btnMovie').textContent = '⏹ 停止播放';
+      state.step = 0; state.p1Prog = 0; syncStepUI();
+      let last = performance.now();
+      function tick(now) {
+        const dt = (now - last) / 1000; last = now;
+        state.p1Prog += dt * 0.65;
+        if (state.p1Prog >= 1) {
+          if (state.step < 3) { state.step++; state.p1Prog = 0; playFoldSfx('snap'); syncStepUI(); }
+          else { state.p1Prog = 1; syncStepUI(); render(); stopMovie(); return; }
+        }
+        document.getElementById('p1Slider').value = Math.round(state.p1Prog * 100);
+        document.getElementById('p1Val').textContent = Math.round(state.p1Prog * 100) + '%';
+        render(); state.movieTimer = requestAnimationFrame(tick);
+      }
+      state.movieTimer = requestAnimationFrame(tick);
+    };
+
+    document.querySelectorAll('.ltab').forEach(b => b.onclick = () => {
+      state.lab = +b.dataset.lab;
+      document.querySelectorAll('.ltab').forEach(x => x.classList.toggle('active', +x.dataset.lab === state.lab));
+      for (let k = 0; k < 3; k++) document.getElementById('lab' + k).style.display = (k === state.lab ? 'block' : 'none');
+      state.rotX = 0; state.rotY = 0;
+      syncLab1(); syncLab3(); updateHud(); render();
+    });
+    document.getElementById('l1N').oninput = e => { state.l1N = +e.target.value; syncLab1(); render(); };
+    document.getElementById('l1Ang').oninput = e => { state.l1Ang = +e.target.value; syncLab1(); render(); };
+    document.querySelectorAll('.dcnt').forEach(b => b.onclick = () => {
+      state.l2Count = +b.dataset.c;
+      document.querySelectorAll('.dcnt').forEach(x => x.classList.toggle('active', +x.dataset.c === state.l2Count));
+      render();
+    });
+    document.getElementById('l2N').oninput = e => { state.l2N = +e.target.value; document.getElementById('l2NLbl').textContent = 'n = ' + state.l2N; render(); };
+    document.getElementById('l3N').oninput = e => { state.l3N = +e.target.value; syncLab3(); render(); };
+    document.querySelectorAll('.exp-p').forEach(b => b.onclick = () => {
+      state.l3N = +b.dataset.n; document.getElementById('l3N').value = state.l3N;
+      document.querySelectorAll('.exp-p').forEach(x => x.classList.toggle('active', +x.dataset.n === state.l3N));
+      syncLab3(); render();
+    });
+
+    document.getElementById('btnResetView').onclick = () => { state.rotX = state.phase === 1 ? 0.58 : 0; state.rotY = state.phase === 1 ? -0.42 : 0; state.zoom = 1.0; render(); };
+    document.getElementById('btnSfx').onclick = e => { sfxOn = !sfxOn; e.target.classList.toggle('active', sfxOn); e.target.textContent = sfxOn ? '🔊 摺紙音效：開' : '🔇 摺紙音效：關'; };
+    document.getElementById('btnTheme').onclick = e => { state.light = !state.light; document.body.classList.toggle('light-mode', state.light); e.target.textContent = state.light ? '🌙 深色教室模式' : '☀️ 淺色投影模式'; render(); };
+
+    let dragging = false, lx = 0, ly = 0;
+    cv.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      state.rotY += (e.clientX - lx) * 0.008;
+      state.rotX = Math.max(-1.4, Math.min(1.4, state.rotX + (e.clientY - ly) * 0.008));
+      lx = e.clientX; ly = e.clientY; render();
+    });
+    cv.addEventListener('pointerup', () => dragging = false);
+    cv.addEventListener('wheel', e => { e.preventDefault(); state.zoom = Math.max(0.55, Math.min(2.0, state.zoom * (e.deltaY > 0 ? 0.92 : 1.08))); render(); }, { passive: false });
+    window.addEventListener('resize', render);
+
+    syncStepUI(); syncLab1(); syncLab3(); render();
+  </script>
+</body>
+</html>

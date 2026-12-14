@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國高中數學探究學習單——UNIT 16：開爾文十四面體與三維空間密鋪</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; background: #e2e8f0; color: #0f172a; line-height: 1.44; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid #cbd5e1; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
+    .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tlabel { font-size: 12px; font-weight: 700; color: #475569; }
+    .tbtn { padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; }
+    .tbtn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .tbtn.print-btn { background: #d97706; color: #fff; border-color: #d97706; }
+    select.tselect { padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 13px; font-weight: 700; font-family: inherit; }
+
+    .pages-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 12px 40px; overflow-x: auto; }
+    .sheet { width: 210mm; height: 297mm; background: #fff; padding: 11mm 13mm 10mm; box-shadow: 0 10px 30px rgba(15,23,42,0.16); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; flex-shrink: 0; }
+    .sheet.hidden-page { display: none; }
+    .sheet-header { border-bottom: 2px solid #0f172a; padding-bottom: 4.5px; margin-bottom: 6.5px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .sheet-title { font-size: 15pt; font-weight: 900; }
+    .sheet-sub { font-size: 8.4pt; color: #475569; margin-top: 1.5px; }
+    .student-meta { display: flex; gap: 9px; font-size: 9pt; font-weight: 700; white-space: nowrap; }
+    .meta-line { display: inline-block; border-bottom: 1px solid #334155; min-width: 36px; text-align: center; }
+    .meta-line.name { min-width: 56px; }
+
+    .intro-banner { background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; border-radius: 6px; padding: 5.5px 9px; font-size: 8.6pt; margin-bottom: 7px; line-height: 1.46; }
+    .section { margin-bottom: 6.5px; }
+    .sec-title { font-size: 10.2pt; font-weight: 800; background: #f1f5f9; border-left: 4px solid #0284c7; padding: 2.5px 8px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+    .sec-title.amber { border-left-color: #d97706; }
+    .sec-title.teal { border-left-color: #0d9488; }
+    .sec-tag { font-size: 8pt; font-weight: 600; color: #475569; }
+    .proof-grid { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 9px; align-items: start; }
+    .step-card { border: 1px solid #cbd5e1; border-radius: 7px; padding: 6.5px 9px; background: #fafafa; }
+    .step-list { list-style: none; font-size: 8.45pt; display: flex; flex-direction: column; gap: 3.8px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 5px; line-height: 1.42; }
+    .chk-box { display: inline-block; width: 10.5px; height: 10.5px; border: 1.3px solid #334155; border-radius: 2px; margin-top: 2.5px; flex-shrink: 0; }
+    .step-pill { display: inline-block; padding: 0 4.5px; border-radius: 4px; font-weight: 800; font-size: 7.7pt; background: #e0f2fe; color: #0369a1; margin-right: 2px; }
+    .diagram-box { border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 6px 4px; background: #fafafa; text-align: center; }
+
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 8.2pt; margin: 4px 0 5px; }
+    table.data-tbl th, table.data-tbl td { border: 1px solid #475569; padding: 3px 4px; text-align: center; }
+    table.data-tbl th { background: #f1f5f9; font-weight: 800; }
+    table.data-tbl td { height: 21px; }
+
+    .blank { display: inline-block; border-bottom: 1.1px solid #334155; min-width: 36px; text-align: center; padding: 0 3px; font-weight: 800; color: transparent; }
+    .blank.xs { min-width: 24px; } .blank.sm { min-width: 38px; } .blank.md { min-width: 58px; } .blank.lg { min-width: 84px; }
+    .ans-cell { color: transparent; font-weight: 800; }
+    .answer-line { border-bottom: 1px dashed #64748b; min-height: 18px; margin-top: 2px; padding: 1px 4px; font-size: 8.3pt; font-weight: 700; color: transparent; }
+    body.show-answers .blank, body.show-answers .ans-cell, body.show-answers .answer-line { color: #dc2626 !important; }
+    body.show-answers .blank { border-bottom-color: #dc2626; }
+    .q-list { font-size: 8.55pt; display: flex; flex-direction: column; gap: 4.5px; }
+    .q-item { line-height: 1.48; }
+    .q-num { font-weight: 900; color: #0369a1; margin-right: 3px; }
+
+    .tpl-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 6px; }
+    .tpl-note { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 9px; font-size: 8.35pt; color: #334155; line-height: 1.45; }
+    .tips-grid { width: 100%; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; align-items: center; }
+    .tips-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; font-size: 8.1pt; color: #334155; line-height: 1.44; }
+    .ruler-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; text-align: center; background: #fff; }
+    .ruler-caption { font-size: 7.4pt; font-weight: 700; color: #475569; margin-bottom: 1px; }
+    .sheet-footer { border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.8pt; color: #64748b; font-weight: 600; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; } .toolbar { display: none !important; } .pages-wrap { padding: 0; gap: 0; }
+      .sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="toolbar">
+    <div class="tgroup">
+      <span class="tlabel">版本切換：</span>
+      <button id="btnStudent" class="tbtn active">📝 學生空白版</button>
+      <button id="btnTeacher" class="tbtn">🔴 教師紅字解答版</button>
+    </div>
+    <div class="tgroup">
+      <span class="tlabel">列印範圍：</span>
+      <select id="selScope" class="tselect">
+        <option value="all">全部 4 頁（學習單 + 雙色 14 面開爾文展開圖 A＋B）</option>
+        <option value="ws">僅印第 1–2 頁（A4 雙面學習單）</option>
+        <option value="tpl">僅印第 3–4 頁（兩張 14 面單張展開圖 A＋B）</option>
+        <option value="p3">僅印第 3 頁（底圖 A：海藍琥珀版 14 面展開圖）</option>
+        <option value="p4">僅印第 4 頁（底圖 B：翡翠珊瑚版 14 面展開圖）</option>
+      </select>
+    </div>
+    <div class="tgroup">
+      <button id="btnPrint" class="tbtn print-btn">🖨️ 列印 / 存成 PDF</button>
+      <a class="tbtn" href="./simulator.html">🫧 3D 模擬器</a>
+      <a class="tbtn" href="./index.html">🏠 首頁</a>
+      <a class="tbtn" href="../index.html">📚 總目錄</a>
+    </div>
+  </div>
+
+  <div class="paper-tools" role="group" aria-label="學習單預覽比例"><button aria-pressed="true">整頁預覽</button><button aria-pressed="false">原尺寸</button></div><div class="pages-wrap">
+    <!-- PAGE 1 -->
+    <article id="page1" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 16｜蜂巢與泡沫的極致幾何——開爾文十四面體</div>
+            <div class="sheet-sub">學期總壓軸｜單張 14 面展開圖・1/3 截角法・歐拉公式與三維無縫密鋪</div>
+          </div>
+          <div class="student-meta">
+            <span>班級：<span class="meta-line"></span></span>
+            <span>座號：<span class="meta-line"></span></span>
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <div class="intro-banner">
+          <strong>🫧 開爾文爵士的世紀泡沫問題（1887）：</strong>在平面上，蜜蜂用正六邊形達成「等面積下周長最短」；那在 3D 空間裡，要怎麼切分空間才能零縫隙填滿、又像肥皂泡一樣表面積最小？開爾文爵士給出了驚豔世人的答案——由 <strong>6 個正方形＋8 個正六邊形</strong>組成的<strong>截角八面體（開爾文十四面體）</strong>！
+        </div>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>任務一｜單張 14 面花瓣展開圖手作（每人做 2 顆互扣！）</span>
+            <span class="sec-tag">使用第 3、4 頁單張展開圖操作 ☑</span>
+          </div>
+          <div class="proof-grid">
+            <div class="step-card">
+              <ul class="step-list">
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 1</span>沿黑色外框（包含全部 <strong>23 個梯形黏貼邊瓣</strong>）完整剪下第 3 頁單張 14 面花瓣展開圖。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 2</span>用直尺壓過 <strong>13 條內部虛摺線</strong>與 23 條邊瓣摺線，全部往同側預摺折挺（正方－正六約折 55°、正六－正六約折 71°）。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 3</span>以中央底部正方形為起點，先將四瓣正六邊形與腰部正方形逐一塗膠黏合，最後闔上頂部正方形蓋子，完成 <strong>14 面開爾文立體</strong>！</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 4</span>再做第 4 頁的另一色開爾文立體，將兩顆的「正六邊形對正六邊形」或「正方形對正方形」靠攏，體驗<strong>零縫隙密鋪咬合</strong>！</span></li>
+              </ul>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 180 124" width="100%" height="120">
+                <rect x="4" y="4" width="172" height="116" rx="6" fill="#fff" stroke="#cbd5e1" />
+                <!-- Octahedron -> Truncated Octahedron mini diagram -->
+                <polygon points="44,24 72,62 44,100 16,62" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4" />
+                <line x1="16" y1="62" x2="72" y2="62" stroke="#0284c7" stroke-width="0.9" stroke-dasharray="3,2" />
+                <line x1="44" y1="24" x2="44" y2="100" stroke="#0284c7" stroke-width="0.9" />
+                <text x="44" y="112" font-size="7.8" font-weight="800" fill="#0369a1" text-anchor="middle">正八面體 (8△)</text>
+                <text x="91" y="57" font-size="7.6" font-weight="900" fill="#d97706" text-anchor="middle">1/3 截角</text>
+                <text x="91" y="69" font-size="11" font-weight="900" fill="#d97706" text-anchor="middle">→</text>
+                <!-- Truncated octahedron iconic sketch -->
+                <polygon points="136,22 154,32 162,56 154,84 136,96 118,84 110,56 118,32" fill="#fef3c7" stroke="#b45309" stroke-width="1.3" />
+                <polygon points="126,38 146,38 152,58 146,78 126,78 120,58" fill="#bae6fd" stroke="#0284c7" stroke-width="1.3" />
+                <polygon points="130,22 142,22 146,38 126,38" fill="#fde68a" stroke="#d97706" stroke-width="1.1" />
+                <text x="136" y="112" font-size="7.8" font-weight="800" fill="#b45309" text-anchor="middle">開爾文 (6□＋8⬡)</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title amber">
+            <span>任務二｜點數驗證歐拉公式（V − E + F = 2）與展開圖邊瓣算式</span>
+            <span class="sec-tag">搭配 3D 模擬器 Lab 1 實測</span>
+          </div>
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:22%;">多面體名稱</th>
+                <th style="width:22%;">面數組成 F</th>
+                <th style="width:14%;">頂點數 V</th>
+                <th style="width:14%;">稜邊數 E</th>
+                <th style="width:14%;">V − E + F</th>
+                <th style="width:14%;">展開圖摺線數</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>正八面體（UNIT 06）</strong></td>
+                <td>8 個正△（F = 8）</td>
+                <td>6</td><td>12</td><td>2</td><td>7 條</td>
+              </tr>
+              <tr>
+                <td><strong>正立方體（UNIT 05）</strong></td>
+                <td>6 個正方形（F = 6）</td>
+                <td>8</td><td>12</td><td>2</td><td>5 條</td>
+              </tr>
+              <tr>
+                <td><strong>開爾文十四面體</strong></td>
+                <td class="ans-cell">6 正方＋8 正六（F = 14）</td>
+                <td class="ans-cell">24</td>
+                <td class="ans-cell">36</td>
+                <td class="ans-cell">2</td>
+                <td class="ans-cell">13 條 (F−1)</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="q-list" style="margin-top:4px;">
+            <div class="q-item"><span class="q-num">Q1.</span>不用一個一個數，直接用算式推導開爾文十四面體的稜邊數 E 與頂點數 V（每個頂點恰匯聚 <strong>1 個正方形＋2 個正六邊形</strong>，共 3 條稜邊）：
+              <div style="margin:2px 0 2px 16px;font-weight:700;">稜邊數 E ＝ (6×4 ＋ 8×6) ÷ 2 ＝ <span class="blank xs">36</span> 條；頂點數 V ＝ (2 × E) ÷ 3 ＝ <span class="blank xs">24</span> 個！</div>
+            </div>
+            <div class="q-item"><span class="q-num">Q2.</span>單張 14 面展開圖需要 <strong>F − 1 = 13 條內部摺線</strong>把全部 14 面連成一棵樹，因此剩下 36 − 13 ＝ <span class="blank xs">23</span> 條外稜必須靠黏貼邊瓣黏合！</div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 16 蜂巢與泡沫的極致幾何（開爾文十四面體）</span>
+        <span>第 1 頁／共 4 頁（探究實作頁）</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 2 -->
+    <article id="page2" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 16｜截角體積、極小表面積效率與 16 單元學期總回顧</div>
+            <div class="sheet-sub">阿基米德截角體積計算・體心立方 BCC 空間密鋪・全學期數學摺紙反思</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>探究一｜1/3 截角法：從正八面體切出開爾文十四面體！</span>
+            <span class="sec-tag">相似立體體積比＝邊長立方比</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">1.</span>取一個邊長為 <strong>3s</strong> 的大正八面體，從它的 6 個尖頂點各沿稜邊往內切下長度 <strong>s</strong>（1/3 處）的小正四角錐。</div>
+            <div class="q-item"><span class="q-num">2.</span>大正八面體原本的 8 個正三角形面，每個角被切掉邊長 s 的小正△後，剩餘部分剛好是邊長皆為 s 的 <span class="blank md">正六邊形</span>（共 8 個）；而 6 個切口則是邊長為 s 的 <span class="blank md">正方形</span>（共 6 個）！</div>
+            <div class="q-item"><span class="q-num">3.</span><strong>體積計算：</strong>每 1 個邊長 s 的小正四角錐體積，恰好是「邊長 s 小正八面體」的一半（½），而邊長 s 小正八面體又是邊長 3s 大正八面體的 (1/3)³ ＝ <span class="blank sm">1 / 27</span>。因此 6 個切掉的角總共佔原體積 6 × ½ × (1/27) ＝ <span class="blank sm">1 / 9</span>，開爾文十四面體保留了原正八面體 <span class="blank sm">8 / 9</span>（約 88.9%）的體積！</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title amber">
+            <span>探究二｜為什麼自然界的肥皂泡沫與鐵原子晶體都愛開爾文十四面體？</span>
+            <span class="sec-tag">搭配 3D 模擬器 Lab 2 &amp; Lab 3</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">1.</span><strong>三維無縫密鋪（Space-Filling）：</strong>在 5 個柏拉圖立體中只有正立方體能獨自鋪滿空間；而在 13 個阿基米德立體中，<strong>只有開爾文十四面體</strong>能只靠「純平移」就 100% 零縫隙填滿整個三維空間（與金屬鐵的<strong>體心立方 BCC 晶胞</strong>完全同形！）。</div>
+            <div class="q-item"><span class="q-num">2.</span><strong>省材料大對決（等體積 V = 1）：</strong>正立方體的表面積為 <strong>6.000</strong>；等體積的開爾文十四面體表面積只需 <strong>5.315</strong>！算算看它比正立方體省下了多少百分比的表面積（泡沫膜材料）：
+              <div style="margin:2px 0 2px 16px;font-weight:700;">節省比例 ＝ (6.000 − 5.315) ÷ 6.000 × 100% ≈ <span class="blank sm">11.4%</span>！（這也是肥皂泡盡量避免形成直角方塊的原因！）</div>
+            </div>
+            <div class="q-item"><span class="q-num">3.</span>（科學前沿彩蛋）直到 106 年後的 1993 年，愛爾蘭物理學家 Weaire 與 Phelan 才用電腦找到由「兩種不同多面體」組成的泡結構，再多省下 0.3% 表面積——這座結構直接化身為 2008 年北京奧運「水立方」游泳館的外牆鋼架！</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title teal">
+            <span>學期總結反思｜走完《摺紙裡的數學世界》16 單元探究旅程！</span>
+            <span class="sec-tag">多元選修學習歷程檔案核心紀錄</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">1.</span>回顧整學期 16 個單元（角三等分、七大公理、芳賀定理、拋物線、柏拉圖五立體、白銀與黃金比例、倍立方、紙帶正五邊形、一刀剪五角星、太空三浦摺疊、六邊形翻花、畢氏定理、龍形碎形與開爾文十四面體），哪一個單元最讓你覺得「原來數學可以這麼好玩」？請具體寫出原因：
+              <div class="answer-line">（學生自由作答）例如：UNIT 12 太空三浦摺疊拉動一角就能展開整片太陽能板，結合川崎與前川定理讓人大開眼界！</div>
+              <div class="answer-line">（或）UNIT 16 全班把每人親手摺出的開爾文十四面體拼成 3D 無縫泡泡晶格，真正體會到立體幾何的震撼！</div>
+            </div>
+            <div class="q-item"><span class="q-num">2.</span>請用一句話總結你這學期從「一張白紙」中學到的最大數學收穫：
+              <div class="answer-line">（範例）原來摺紙不只是手工藝，每一次折痕背後都藏著精密的幾何定理、拓撲結構與改變世界的航太建築智慧！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 16 蜂巢與泡沫的極致幾何（開爾文十四面體）</span>
+        <span>第 2 頁／共 4 頁（探究證明與學期總結頁）</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 3: Real-Scale 14-Face Kelvin Cell Net A (Ocean Blue / Amber Gold, 23 Zero-Collision Flaps!) -->
+    <article id="page3" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實作底圖 A｜開爾文十四面體單張展開圖（海藍琥珀版）</div>
+            <div class="sheet-sub">100% 原尺寸列印｜14 面（6 正方＋8 正六）・精準邊長 s = 16.58 mm・13 條虛摺線＋23 個零干涉邊瓣</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+        <div class="tpl-note">
+          <strong>單張剪摺步驟：</strong>① 沿最外圍<strong>黑色實線</strong>（含 23 個灰色梯形邊瓣）一次剪下 → ② 用尺壓摺 <strong>13 條藍虛線</strong>與所有邊瓣根部 → ③ 全部往同側立體摺起，逐一在灰色邊瓣塗膠黏牢，即成精準開爾文十四面體！（建議使用 120–160 gsm 紙張列印！）
+        </div>
+      </div>
+
+      <div class="tpl-wrap">
+        <svg viewBox="0 0 174 174" width="174mm" height="174mm" xmlns="http://www.w3.org/2000/svg">
+          <!-- 23 EXACT ZERO-COLLISION GLUE FLAPS (verified by calc_u16_flaps.ps1) -->
+          <g fill="#f1f5f9" stroke="#64748b" stroke-width="0.45">
+            <polygon points="78.71,161.00 83.68,164.65 90.32,164.65 95.29,161.00" />
+            <polygon points="95.29,161.00 98.94,156.03 98.94,149.40 95.29,144.42" />
+            <polygon points="78.71,144.42 75.06,149.40 75.06,156.03 78.71,161.00" />
+            <polygon points="117.93,109.64 115.45,104.00 109.71,100.68 103.58,101.36" />
+            <polygon points="95.29,115.71 98.43,120.21 104.18,123.52 109.64,124.00" />
+            <polygon points="109.64,124.00 115.29,121.52 118.60,115.77 117.93,109.64" />
+            <polygon points="64.36,33.42 58.71,35.91 55.40,41.65 56.07,47.78" />
+            <polygon points="56.07,47.78 58.55,53.42 64.29,56.74 70.42,56.07" />
+            <polygon points="78.71,41.71 75.57,37.22 69.82,33.90 64.36,33.42" />
+            <polygon points="56.07,109.64 61.71,107.16 65.03,101.42 64.36,95.29" />
+            <polygon points="50.00,87.00 45.50,90.15 42.19,95.89 41.71,101.36" />
+            <polygon points="41.71,101.36 44.19,107.00 49.94,110.32 56.07,109.64" />
+            <polygon points="117.93,47.78 112.29,50.26 108.97,56.00 109.64,62.13" />
+            <polygon points="124.00,70.42 128.50,67.28 131.81,61.53 132.29,56.07" />
+            <polygon points="132.29,56.07 129.81,50.42 124.06,47.11 117.93,47.78" />
+            <polygon points="70.42,56.07 70.90,61.53 74.22,67.28 78.71,70.42" />
+            <polygon points="95.29,70.42 99.78,67.28 103.10,61.53 103.58,56.07" />
+            <polygon points="103.58,27.36 104.25,21.23 100.93,15.48 95.29,13.00" />
+            <polygon points="78.71,13.00 73.07,15.48 69.75,21.23 70.42,27.36" />
+            <polygon points="64.36,95.29 69.82,94.81 75.57,91.50 78.71,87.00" />
+            <polygon points="21.29,87.00 23.77,92.64 29.51,95.96 35.64,95.29" />
+            <polygon points="95.29,87.00 98.43,91.50 104.18,94.81 109.64,95.29" />
+            <polygon points="138.36,95.29 144.49,95.96 150.23,92.64 152.71,87.00" />
+          </g>
+
+          <!-- 8 REGULAR HEXAGONS (Ocean Blue tint) -->
+          <g fill="#e0f2fe" stroke="#0f172a" stroke-width="0.65">
+            <polygon points="70.42,56.07 78.71,70.42 95.29,70.42 103.58,56.07 95.29,41.71 78.71,41.71" />
+            <polygon points="95.29,41.71 103.58,27.36 95.29,13.00 78.71,13.00 70.42,27.36 78.71,41.71" />
+            <polygon points="50.00,87.00 64.36,95.29 78.71,87.00 78.71,70.42 64.36,62.13 50.00,70.42" />
+            <polygon points="35.64,62.13 21.29,70.42 21.29,87.00 35.64,95.29 50.00,87.00 50.00,70.42" />
+            <polygon points="124.00,70.42 109.64,62.13 95.29,70.42 95.29,87.00 109.64,95.29 124.00,87.00" />
+            <polygon points="138.36,95.29 152.71,87.00 152.71,70.42 138.36,62.13 124.00,70.42 124.00,87.00" />
+            <polygon points="103.58,101.36 95.29,87.00 78.71,87.00 70.42,101.36 78.71,115.71 95.29,115.71" />
+            <polygon points="78.71,115.71 70.42,130.07 78.71,144.42 95.29,144.42 103.58,130.07 95.29,115.71" />
+          </g>
+
+          <!-- 6 SQUARES (Amber Gold tint) -->
+          <g fill="#fef3c7" stroke="#0f172a" stroke-width="0.65">
+            <polygon points="78.71,87.00 95.29,87.00 95.29,70.42 78.71,70.42" />
+            <polygon points="78.71,161.00 95.29,161.00 95.29,144.42 78.71,144.42" />
+            <polygon points="117.93,109.64 103.58,101.36 95.29,115.71 109.64,124.00" />
+            <polygon points="64.36,33.42 56.07,47.78 70.42,56.07 78.71,41.71" />
+            <polygon points="56.07,109.64 64.36,95.29 50.00,87.00 41.71,101.36" />
+            <polygon points="117.93,47.78 109.64,62.13 124.00,70.42 132.29,56.07" />
+          </g>
+
+          <!-- 13 INTERNAL DASHED CREASES (overlaid cleanly in blue dashed style) -->
+          <g stroke="#0284c7" stroke-width="0.85" stroke-dasharray="2.4,1.3">
+            <line x1="95.29" y1="70.42" x2="78.71" y2="70.42" />
+            <line x1="78.71" y1="70.42" x2="78.71" y2="87.00" />
+            <line x1="95.29" y1="87.00" x2="95.29" y2="70.42" />
+            <line x1="78.71" y1="87.00" x2="95.29" y2="87.00" />
+            <line x1="78.71" y1="41.71" x2="70.42" y2="56.07" />
+            <line x1="95.29" y1="41.71" x2="78.71" y2="41.71" />
+            <line x1="50.00" y1="87.00" x2="64.36" y2="95.29" />
+            <line x1="50.00" y1="70.42" x2="50.00" y2="87.00" />
+            <line x1="124.00" y1="70.42" x2="109.64" y2="62.13" />
+            <line x1="124.00" y1="87.00" x2="124.00" y2="70.42" />
+            <line x1="95.29" y1="115.71" x2="103.58" y2="101.36" />
+            <line x1="78.71" y1="115.71" x2="95.29" y2="115.71" />
+            <line x1="78.71" y1="144.42" x2="95.29" y2="144.42" />
+          </g>
+
+          <!-- Center base marker -->
+          <text x="87" y="79.8" font-size="3.1" font-weight="900" fill="#b45309" text-anchor="middle">底面□</text>
+          <text x="87" y="154" font-size="3.0" font-weight="800" fill="#b45309" text-anchor="middle">頂蓋□</text>
+          <text x="87" y="171" font-size="3.0" font-weight="700" fill="#475569" text-anchor="middle">開爾文 A 組（海藍六邊形＋琥珀正方形）｜邊長 s = 16.58 mm｜藍虛線＝13 條內部摺線</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="tips-grid" style="margin-bottom:5px;">
+          <div class="tips-box">
+            <strong>✂️ 黏合秘訣：</strong>所有 23 個梯形邊瓣都經過演算法驗證<strong>零碰撞</strong>！建議先黏合中央底面四周的四片正六邊形與 4 枚腰部正方形形成碗狀，最後再一口氣黏合上半部，立體會超飽滿挺拔！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印 100% 校準尺（實長 5.0 cm）</div>
+            <svg viewBox="0 0 56 11" width="56mm" height="11mm">
+              <line x1="3" y1="6.5" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" />
+              <line x1="3" y1="3" x2="3" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="3" y="10" font-size="2.6" text-anchor="middle">0</text>
+              <line x1="13" y1="4" x2="13" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="13" y="10" font-size="2.6" text-anchor="middle">1</text>
+              <line x1="23" y1="4" x2="23" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="23" y="10" font-size="2.6" text-anchor="middle">2</text>
+              <line x1="33" y1="4" x2="33" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="33" y="10" font-size="2.6" text-anchor="middle">3</text>
+              <line x1="43" y1="4" x2="43" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="43" y="10" font-size="2.6" text-anchor="middle">4</text>
+              <line x1="53" y1="3" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="53" y="10" font-size="2.6" text-anchor="middle">5cm</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="sheet-footer">
+          <span>摺紙裡的數學世界｜UNIT 16 實作底圖 A（開爾文十四面體・海藍琥珀版）</span>
+          <span>第 3 頁／共 4 頁（100% 原尺寸列印）</span>
+        </footer>
+      </div>
+    </article>
+
+    <!-- PAGE 4: Real-Scale 14-Face Kelvin Cell Net B (Emerald / Coral Red for Dual-Cell Interlocking!) -->
+    <article id="page4" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實作底圖 B｜開爾文十四面體單張展開圖（翡翠珊瑚版・雙顆咬合組）</div>
+            <div class="sheet-sub">100% 原尺寸列印｜與第 3 頁完全同邊長 s = 16.58 mm，完工後雙色面貼面無縫卡扣！</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+        <div class="tpl-note">
+          <strong>全班 3D 密鋪共創：</strong>把這顆翡翠珊瑚版做好後，跟你的海藍琥珀版（或鄰座同學的作品）拼在一起！試試「六邊形對六邊形」和「正方形對正方形」兩種卡扣方式——全班 30 顆開爾文十四面體能堆出一座<strong>零縫隙的 3D 體心立方蜂巢巨塔</strong>！
+        </div>
+      </div>
+
+      <div class="tpl-wrap">
+        <svg viewBox="0 0 174 174" width="174mm" height="174mm" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#f1f5f9" stroke="#64748b" stroke-width="0.45">
+            <polygon points="78.71,161.00 83.68,164.65 90.32,164.65 95.29,161.00" />
+            <polygon points="95.29,161.00 98.94,156.03 98.94,149.40 95.29,144.42" />
+            <polygon points="78.71,144.42 75.06,149.40 75.06,156.03 78.71,161.00" />
+            <polygon points="117.93,109.64 115.45,104.00 109.71,100.68 103.58,101.36" />
+            <polygon points="95.29,115.71 98.43,120.21 104.18,123.52 109.64,124.00" />
+            <polygon points="109.64,124.00 115.29,121.52 118.60,115.77 117.93,109.64" />
+            <polygon points="64.36,33.42 58.71,35.91 55.40,41.65 56.07,47.78" />
+            <polygon points="56.07,47.78 58.55,53.42 64.29,56.74 70.42,56.07" />
+            <polygon points="78.71,41.71 75.57,37.22 69.82,33.90 64.36,33.42" />
+            <polygon points="56.07,109.64 61.71,107.16 65.03,101.42 64.36,95.29" />
+            <polygon points="50.00,87.00 45.50,90.15 42.19,95.89 41.71,101.36" />
+            <polygon points="41.71,101.36 44.19,107.00 49.94,110.32 56.07,109.64" />
+            <polygon points="117.93,47.78 112.29,50.26 108.97,56.00 109.64,62.13" />
+            <polygon points="124.00,70.42 128.50,67.28 131.81,61.53 132.29,56.07" />
+            <polygon points="132.29,56.07 129.81,50.42 124.06,47.11 117.93,47.78" />
+            <polygon points="70.42,56.07 70.90,61.53 74.22,67.28 78.71,70.42" />
+            <polygon points="95.29,70.42 99.78,67.28 103.10,61.53 103.58,56.07" />
+            <polygon points="103.58,27.36 104.25,21.23 100.93,15.48 95.29,13.00" />
+            <polygon points="78.71,13.00 73.07,15.48 69.75,21.23 70.42,27.36" />
+            <polygon points="64.36,95.29 69.82,94.81 75.57,91.50 78.71,87.00" />
+            <polygon points="21.29,87.00 23.77,92.64 29.51,95.96 35.64,95.29" />
+            <polygon points="95.29,87.00 98.43,91.50 104.18,94.81 109.64,95.29" />
+            <polygon points="138.36,95.29 144.49,95.96 150.23,92.64 152.71,87.00" />
+          </g>
+
+          <!-- 8 REGULAR HEXAGONS (Emerald Green tint) -->
+          <g fill="#d1fae5" stroke="#0f172a" stroke-width="0.65">
+            <polygon points="70.42,56.07 78.71,70.42 95.29,70.42 103.58,56.07 95.29,41.71 78.71,41.71" />
+            <polygon points="95.29,41.71 103.58,27.36 95.29,13.00 78.71,13.00 70.42,27.36 78.71,41.71" />
+            <polygon points="50.00,87.00 64.36,95.29 78.71,87.00 78.71,70.42 64.36,62.13 50.00,70.42" />
+            <polygon points="35.64,62.13 21.29,70.42 21.29,87.00 35.64,95.29 50.00,87.00 50.00,70.42" />
+            <polygon points="124.00,70.42 109.64,62.13 95.29,70.42 95.29,87.00 109.64,95.29 124.00,87.00" />
+            <polygon points="138.36,95.29 152.71,87.00 152.71,70.42 138.36,62.13 124.00,70.42 124.00,87.00" />
+            <polygon points="103.58,101.36 95.29,87.00 78.71,87.00 70.42,101.36 78.71,115.71 95.29,115.71" />
+            <polygon points="78.71,115.71 70.42,130.07 78.71,144.42 95.29,144.42 103.58,130.07 95.29,115.71" />
+          </g>
+
+          <!-- 6 SQUARES (Coral Rose tint) -->
+          <g fill="#ffe4e6" stroke="#0f172a" stroke-width="0.65">
+            <polygon points="78.71,87.00 95.29,87.00 95.29,70.42 78.71,70.42" />
+            <polygon points="78.71,161.00 95.29,161.00 95.29,144.42 78.71,144.42" />
+            <polygon points="117.93,109.64 103.58,101.36 95.29,115.71 109.64,124.00" />
+            <polygon points="64.36,33.42 56.07,47.78 70.42,56.07 78.71,41.71" />
+            <polygon points="56.07,109.64 64.36,95.29 50.00,87.00 41.71,101.36" />
+            <polygon points="117.93,47.78 109.64,62.13 124.00,70.42 132.29,56.07" />
+          </g>
+
+          <!-- 13 INTERNAL DASHED CREASES -->
+          <g stroke="#059669" stroke-width="0.85" stroke-dasharray="2.4,1.3">
+            <line x1="95.29" y1="70.42" x2="78.71" y2="70.42" />
+            <line x1="78.71" y1="70.42" x2="78.71" y2="87.00" />
+            <line x1="95.29" y1="87.00" x2="95.29" y2="70.42" />
+            <line x1="78.71" y1="87.00" x2="95.29" y2="87.00" />
+            <line x1="78.71" y1="41.71" x2="70.42" y2="56.07" />
+            <line x1="95.29" y1="41.71" x2="78.71" y2="41.71" />
+            <line x1="50.00" y1="87.00" x2="64.36" y2="95.29" />
+            <line x1="50.00" y1="70.42" x2="50.00" y2="87.00" />
+            <line x1="124.00" y1="70.42" x2="109.64" y2="62.13" />
+            <line x1="124.00" y1="87.00" x2="124.00" y2="70.42" />
+            <line x1="95.29" y1="115.71" x2="103.58" y2="101.36" />
+            <line x1="78.71" y1="115.71" x2="95.29" y2="115.71" />
+            <line x1="78.71" y1="144.42" x2="95.29" y2="144.42" />
+          </g>
+
+          <text x="87" y="79.8" font-size="3.1" font-weight="900" fill="#be123c" text-anchor="middle">底面□</text>
+          <text x="87" y="154" font-size="3.0" font-weight="800" fill="#be123c" text-anchor="middle">頂蓋□</text>
+          <text x="87" y="171" font-size="3.0" font-weight="700" fill="#475569" text-anchor="middle">開爾文 B 組（翡翠六邊形＋珊瑚正方形）｜邊長 s = 16.58 mm｜綠虛線＝13 條內部摺線</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="tips-grid" style="margin-bottom:5px;">
+          <div class="tips-box">
+            <strong>🫧 成果展亮點：</strong>將全班做好的雙色開爾文十四面體用弱黏雙面膠互相貼合，馬上變出一座震撼全校的「<strong>體心立方分子晶格／肥皂泡建築模型</strong>」，作為學期成果發表最佳亮點！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印 100% 校準尺（實長 5.0 cm）</div>
+            <svg viewBox="0 0 56 11" width="56mm" height="11mm">
+              <line x1="3" y1="6.5" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" />
+              <line x1="3" y1="3" x2="3" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="3" y="10" font-size="2.6" text-anchor="middle">0</text>
+              <line x1="13" y1="4" x2="13" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="13" y="10" font-size="2.6" text-anchor="middle">1</text>
+              <line x1="23" y1="4" x2="23" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="23" y="10" font-size="2.6" text-anchor="middle">2</text>
+              <line x1="33" y1="4" x2="33" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="33" y="10" font-size="2.6" text-anchor="middle">3</text>
+              <line x1="43" y1="4" x2="43" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="43" y="10" font-size="2.6" text-anchor="middle">4</text>
+              <line x1="53" y1="3" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="53" y="10" font-size="2.6" text-anchor="middle">5cm</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="sheet-footer">
+          <span>摺紙裡的數學世界｜UNIT 16 實作底圖 B（開爾文十四面體・翡翠珊瑚版）</span>
+          <span>第 4 頁／共 4 頁（100% 原尺寸列印）</span>
+        </footer>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    const btnStudent = document.getElementById('btnStudent');
+    const btnTeacher = document.getElementById('btnTeacher');
+    const selScope = document.getElementById('selScope');
+    const pages = { p1: document.getElementById('page1'), p2: document.getElementById('page2'), p3: document.getElementById('page3'), p4: document.getElementById('page4') };
+    function setMode(teacher) {
+      document.body.classList.toggle('show-answers', teacher);
+      btnStudent.classList.toggle('active', !teacher);
+      btnTeacher.classList.toggle('active', teacher);
+    }
+    btnStudent.addEventListener('click', () => setMode(false));
+    btnTeacher.addEventListener('click', () => setMode(true));
+    function applyScope() {
+      const v = selScope.value;
+      pages.p1.classList.toggle('hidden-page', !(v === 'all' || v === 'ws'));
+      pages.p2.classList.toggle('hidden-page', !(v === 'all' || v === 'ws'));
+      pages.p3.classList.toggle('hidden-page', !(v === 'all' || v === 'tpl' || v === 'p3'));
+      pages.p4.classList.toggle('hidden-page', !(v === 'all' || v === 'tpl' || v === 'p4'));
+    }
+    selScope.addEventListener('change', applyScope);
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+  </script>
+<script>
+(()=>{
+ const wrap=document.querySelector('.pages-wrap'),buttons=document.querySelectorAll('.paper-tools button')
+ let full=false
+ function size(){
+  wrap.style.setProperty('--paper-scale',full?1:Math.min(1,(wrap.clientWidth-6)/(210*96/25.4)))
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(full))))
+  if(!full)wrap.scrollLeft=0
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const pages=[...wrap.querySelectorAll('.sheet')].filter(p=>p.offsetHeight)
+  const current=pages.find(p=>p.getBoundingClientRect().bottom>60)
+  const y=current?.getBoundingClientRect().top
+  full=!!i;size()
+  if(current)window.scrollBy(0,current.getBoundingClientRect().top-y)
+ })
+ window.addEventListener('resize',size);size()
+})()
+</script></body>
+</html>

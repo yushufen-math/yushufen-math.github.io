@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 14｜摺紙證畢氏定理——趙爽弦圖與無字切割證明</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    :root { --bg:#071a14; --card:#0f2920; --border:rgba(110,231,183,0.22); --text:#f8fafc; --muted:#cbd5e1; --accent:#059669; --accent2:#34d399; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif; background:radial-gradient(circle at top,#064e3b 0%,var(--bg) 62%); color:var(--text); min-height:100vh; padding:28px 18px 44px; line-height:1.65; }
+    .container { max-width:980px; margin:0 auto; }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:22px; }
+    .badge { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:rgba(52,211,153,0.16); border:1px solid rgba(52,211,153,0.42); color:#a7f3d0; font-weight:800; font-size:13px; }
+    .back-link { color:#e2e8f0; text-decoration:none; font-size:13px; font-weight:700; padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:rgba(15,23,42,0.6); }
+    .back-link:hover { border-color:#34d399; color:#fff; }
+    .hero { background:linear-gradient(135deg,rgba(5,150,105,0.25),rgba(7,26,20,0.9)); border:1px solid rgba(52,211,153,0.36); border-radius:20px; padding:28px 26px; margin-bottom:22px; box-shadow:0 20px 50px rgba(0,0,0,0.35); }
+    .hero h1 { font-size:clamp(24px,3.6vw,34px); font-weight:900; margin-bottom:10px; }
+    .hero p { color:#e2e8f0; font-size:15px; max-width:780px; }
+    .meta-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .chip { font-size:12.5px; font-weight:700; padding:4px 11px; border-radius:999px; background:rgba(15,23,42,0.75); border:1px solid var(--border); color:#d1fae5; }
+    .prep-bar { background:rgba(16,185,129,0.13); border:1px solid rgba(52,211,153,0.35); border-left:4px solid #34d399; border-radius:12px; padding:12px 16px; margin-bottom:22px; font-size:13.5px; color:#d1fae5; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:18px; margin-bottom:24px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; transition:transform .2s,border-color .2s; }
+    .card:hover { transform:translateY(-3px); border-color:rgba(52,211,153,0.65); }
+    .card h2 { font-size:19px; font-weight:800; margin-bottom:6px; }
+    .card p { font-size:13.8px; color:var(--muted); }
+    .card ul { margin:8px 0 0 18px; color:#e2e8f0; font-size:13.2px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; border-radius:11px; font-weight:800; font-size:14.5px; text-decoration:none; color:#fff; background:linear-gradient(135deg,#059669,#10b981); }
+    .btn.secondary { background:linear-gradient(135deg,#d97706,#f59e0b); }
+    .highlights { background:rgba(15,41,32,0.78); border:1px solid var(--border); border-radius:16px; padding:18px 20px; }
+    .highlights h3 { font-size:15.5px; font-weight:800; color:#a7f3d0; margin-bottom:10px; }
+    .hl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+    .hl-item { background:rgba(15,23,42,0.7); border:1px solid var(--border); border-radius:11px; padding:12px; font-size:13px; color:#e2e8f0; }
+    .hl-item strong { display:block; color:#fff; margin-bottom:4px; }
+    footer { margin-top:24px; text-align:center; font-size:12.5px; color:#94a3b8; }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">📐 UNIT 14｜摺紙裡的數學世界・無字幾何證明篇</span>
+      <a class="back-link" href="../index.html">← 課程總目錄</a><a href="../student.html#u14" style="margin-left:6px;background:#174997;color:white;padding:10px;border-radius:10px;font-size:14px;text-decoration:none">單元小測驗 →</a>
+    </div>
+
+    <section class="hero">
+      <h1>摺紙證畢氏定理——趙爽弦圖與無字切割證明</h1>
+      <p>畢氏定理（勾股定理）a² + b² = c² 是人類歷史上擁有最多證法的定理，超過 400 種！今天不寫一行繁瑣代數，只用一張正方形摺紙，就能在桌面上折出 1,800 年前的「趙爽弦圖」、平移 5 塊佩里加爾拼圖，甚至一折秒證直角三角形內切圓半徑公式 r = (a + b − c) / 2！</p>
+      <div class="meta-chips">
+        <span class="chip">🎯 建議課時：2 小時</span>
+        <span class="chip">📐 核心數學：畢氏定理・面積出入相補・佩里加爾分割・內切圓半徑</span>
+        <span class="chip">🖨️ 100% 離線可用・免安裝</span>
+      </div>
+    </section>
+
+    <div class="prep-bar">
+      <strong>🎒 課堂準備清單：</strong>每位學生 1 張雙面色紙（15×15 cm）或列印 <strong>第 3 頁「趙爽弦圖摺紙底圖」</strong>、1 張 <strong>第 4 頁「佩里加爾 5 塊無字拼圖卡」</strong>、剪刀與直尺。
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div>
+          <h2>📐 3D 摺紙與無字證明模擬器</h2>
+          <p>動態呈現「風車四摺變出 c² 正方形」與「不須文字、一眼看穿 a² + b² = c²」的三大幾何奇蹟！</p>
+          <ul>
+            <li><strong>階段一（4 步驟手作導引）：</strong>四邊取點 (a, b) → 四角向內摺成趙爽風車 → 浮現中央斜正方形 c² → 四角翻折面積守恆驗證！</li>
+            <li><strong>階段二 Lab 1：</strong>互動式趙爽弦圖（自由拖曳兩股 a、b 並滑動四塊直角△，親眼看 c² 瞬間拆成 a² 與 b²！）</li>
+            <li><strong>階段二 Lab 2：</strong>佩里加爾 5 塊無字拼圖（1873 年經典切割：把 b² 十字切成 4 塊＋a²，零旋轉純平移填滿 c²！）</li>
+            <li><strong>階段二 Lab 3：</strong>直角三角形內切圓半徑 r = (a + b − c) / 2 的「一摺秒證」互動實驗室！</li>
+          </ul>
+        </div>
+        <a class="btn" href="./simulator.html">▶ 開啟 3D 互動模擬器</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>📄 國高中探究學習單與 1:1 底圖</h2>
+          <p>4 頁 A4 原尺寸列印，支援「學生空白版／教師紅字解答版」一鍵切換與分頁列印。</p>
+          <ul>
+            <li><strong>第 1 頁：</strong>趙爽弦圖手作 4 步驟檢核表、四塊△位移面積對照表與無字證明觀察</li>
+            <li><strong>第 2 頁：</strong>內外雙弦圖代數證明、佩里加爾重心十字切割解析、內切圓半徑摺紙公式推導</li>
+            <li><strong>第 3 頁（底圖 A）：</strong>100% 原尺寸 140 × 140 mm 趙爽弦圖摺紙底圖（精準 6 cm + 8 cm = 14 cm，斜邊 c = 10 cm！）</li>
+            <li><strong>第 4 頁（底圖 B）：</strong>100% 原尺寸佩里加爾 5 塊無字拼圖卡（3-4-5 比例放大版：a=4.5, b=6.0, c=7.5 cm）</li>
+          </ul>
+        </div>
+        <a class="btn secondary" href="./worksheet.html">🖨️ 開啟學習單與 1:1 底圖</a>
+      </div>
+    </div>
+
+    <section class="highlights">
+      <h3>✨ 本單元四大數學亮點</h3>
+      <div class="hl-grid">
+        <div class="hl-item"><strong>1. 一摺成風車（趙爽弦圖）</strong>在邊長 (a+b) 的正方形四邊各折出 (a, b) 轉角，四角往內折起，中央立刻鎖出精準面積 c²！</div>
+        <div class="hl-item"><strong>2. 零文字面積平移證明</strong>把四個直角△配對組成兩個 a×b 長方形並推到角落，剩下的空白剛好是 a² 與 b²，不需一行字就證畢！</div>
+        <div class="hl-item"><strong>3. 佩里加爾「零旋轉」五塊切割</strong>過 b² 中心畫平行與垂直於斜邊的十字切線，4 塊拼片不用旋轉、純粹平移就能與 a² 完美鋪滿 c²！</div>
+        <div class="hl-item"><strong>4. 一摺秒證 r = (a+b−c)/2</strong>沿兩銳角平分線摺疊把兩股貼合到斜邊上，兩股多出來的總長度竟然剛好等於內切圓直徑 2r！</div>
+      </div>
+    </section>
+
+    <footer>摺紙裡的數學世界｜UNIT 14 摺紙證畢氏定理——趙爽弦圖與無字切割證明</footer>
+  </div>
+</body>
+</html>

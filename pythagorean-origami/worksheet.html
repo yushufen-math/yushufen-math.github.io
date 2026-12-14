@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國高中數學探究學習單——UNIT 14：摺紙證畢氏定理與無字切割</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; background: #e2e8f0; color: #0f172a; line-height: 1.44; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid #cbd5e1; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
+    .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tlabel { font-size: 12px; font-weight: 700; color: #475569; }
+    .tbtn { padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; }
+    .tbtn.active { background: #059669; color: #fff; border-color: #059669; }
+    .tbtn.print-btn { background: #d97706; color: #fff; border-color: #d97706; }
+    select.tselect { padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 13px; font-weight: 700; font-family: inherit; }
+
+    .pages-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 12px 40px; overflow-x: auto; }
+    .sheet { width: 210mm; height: 297mm; background: #fff; padding: 11mm 13mm 10mm; box-shadow: 0 10px 30px rgba(15,23,42,0.16); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; flex-shrink: 0; }
+    .sheet.hidden-page { display: none; }
+    .sheet-header { border-bottom: 2px solid #0f172a; padding-bottom: 4.5px; margin-bottom: 6.5px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .sheet-title { font-size: 15pt; font-weight: 900; }
+    .sheet-sub { font-size: 8.4pt; color: #475569; margin-top: 1.5px; }
+    .student-meta { display: flex; gap: 9px; font-size: 9pt; font-weight: 700; white-space: nowrap; }
+    .meta-line { display: inline-block; border-bottom: 1px solid #334155; min-width: 36px; text-align: center; }
+    .meta-line.name { min-width: 56px; }
+
+    .intro-banner { background: #ecfdf5; border: 1px solid #a7f3d0; border-left: 4px solid #059669; border-radius: 6px; padding: 5.5px 9px; font-size: 8.6pt; margin-bottom: 7px; line-height: 1.46; }
+    .section { margin-bottom: 6.5px; }
+    .sec-title { font-size: 10.2pt; font-weight: 800; background: #f1f5f9; border-left: 4px solid #059669; padding: 2.5px 8px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+    .sec-title.amber { border-left-color: #d97706; }
+    .sec-title.blue { border-left-color: #0284c7; }
+    .sec-tag { font-size: 8pt; font-weight: 600; color: #475569; }
+    .proof-grid { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 9px; align-items: start; }
+    .step-card { border: 1px solid #cbd5e1; border-radius: 7px; padding: 6.5px 9px; background: #fafafa; }
+    .step-list { list-style: none; font-size: 8.45pt; display: flex; flex-direction: column; gap: 3.8px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 5px; line-height: 1.42; }
+    .chk-box { display: inline-block; width: 10.5px; height: 10.5px; border: 1.3px solid #334155; border-radius: 2px; margin-top: 2.5px; flex-shrink: 0; }
+    .step-pill { display: inline-block; padding: 0 4.5px; border-radius: 4px; font-weight: 800; font-size: 7.7pt; background: #d1fae5; color: #065f46; margin-right: 2px; }
+    .diagram-box { border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 6px 4px; background: #fafafa; text-align: center; }
+
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 8.2pt; margin: 4px 0 5px; }
+    table.data-tbl th, table.data-tbl td { border: 1px solid #475569; padding: 3px 4px; text-align: center; }
+    table.data-tbl th { background: #f1f5f9; font-weight: 800; }
+    table.data-tbl td { height: 21px; }
+
+    .blank { display: inline-block; border-bottom: 1.1px solid #334155; min-width: 36px; text-align: center; padding: 0 3px; font-weight: 800; color: transparent; }
+    .blank.xs { min-width: 24px; } .blank.sm { min-width: 38px; } .blank.md { min-width: 58px; } .blank.lg { min-width: 84px; }
+    .ans-cell { color: transparent; font-weight: 800; }
+    .answer-line { border-bottom: 1px dashed #64748b; min-height: 18px; margin-top: 2px; padding: 1px 4px; font-size: 8.3pt; font-weight: 700; color: transparent; }
+    body.show-answers .blank, body.show-answers .ans-cell, body.show-answers .answer-line { color: #dc2626 !important; }
+    body.show-answers .blank { border-bottom-color: #dc2626; }
+    .q-list { font-size: 8.55pt; display: flex; flex-direction: column; gap: 4.5px; }
+    .q-item { line-height: 1.48; }
+    .q-num { font-weight: 900; color: #065f46; margin-right: 3px; }
+
+    .tpl-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 6px; }
+    .tpl-note { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 9px; font-size: 8.35pt; color: #334155; line-height: 1.45; }
+    .tips-grid { width: 100%; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; align-items: center; }
+    .tips-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; font-size: 8.1pt; color: #334155; line-height: 1.44; }
+    .ruler-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; text-align: center; background: #fff; }
+    .ruler-caption { font-size: 7.4pt; font-weight: 700; color: #475569; margin-bottom: 1px; }
+    .sheet-footer { border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.8pt; color: #64748b; font-weight: 600; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; } .toolbar { display: none !important; } .pages-wrap { padding: 0; gap: 0; }
+      .sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="toolbar">
+    <div class="tgroup">
+      <span class="tlabel">版本切換：</span>
+      <button id="btnStudent" class="tbtn active">📝 學生空白版</button>
+      <button id="btnTeacher" class="tbtn">🔴 教師紅字解答版</button>
+    </div>
+    <div class="tgroup">
+      <span class="tlabel">列印範圍：</span>
+      <select id="selScope" class="tselect">
+        <option value="all">全部 4 頁（學習單 + 趙爽弦圖摺紙底圖 + 佩里加爾拼圖卡）</option>
+        <option value="ws">僅印第 1–2 頁（A4 雙面學習單）</option>
+        <option value="tpl">僅印第 3–4 頁（實作底圖 A＋B）</option>
+        <option value="p3">僅印第 3 頁（底圖 A：6-8-10 趙爽弦圖摺紙底圖）</option>
+        <option value="p4">僅印第 4 頁（底圖 B：佩里加爾 5 塊無字拼圖卡）</option>
+      </select>
+    </div>
+    <div class="tgroup">
+      <button id="btnPrint" class="tbtn print-btn">🖨️ 列印 / 存成 PDF</button>
+      <a class="tbtn" href="./simulator.html">📐 3D 模擬器</a>
+      <a class="tbtn" href="./index.html">🏠 首頁</a>
+      <a class="tbtn" href="../index.html">📚 總目錄</a>
+    </div>
+  </div>
+
+  <div class="paper-tools" role="group" aria-label="學習單預覽比例"><button aria-pressed="true">整頁預覽</button><button aria-pressed="false">原尺寸</button></div><div class="pages-wrap">
+    <!-- PAGE 1 -->
+    <article id="page1" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 14｜摺紙證畢氏定理——趙爽弦圖與無字切割證明</div>
+            <div class="sheet-sub">國高中數學探究與實作｜面積出入相補・趙爽弦圖・佩里加爾 5 塊切割</div>
+          </div>
+          <div class="student-meta">
+            <span>班級：<span class="meta-line"></span></span>
+            <span>座號：<span class="meta-line"></span></span>
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <div class="intro-banner">
+          <strong>📐 千年數學經典：</strong>三國時期數學家趙爽註解《周髀算經》時畫出「弦圖」，用 4 塊全等直角三角形拼出無字面積證明；2002 年北京國際數學家大會更直接以趙爽弦圖作為大會會徽！今天我們動手一摺、一剪、一平移，親眼見證 <strong>a² + b² = c²</strong> 的視覺奇蹟！
+        </div>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>任務一｜動手摺出「6-8-10 趙爽弦圖」風車</span>
+            <span class="sec-tag">使用第 3 頁 14 × 14 cm 底圖操作 ☑</span>
+          </div>
+          <div class="proof-grid">
+            <div class="step-card">
+              <ul class="step-list">
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 1</span>剪下第 3 頁 <strong>14.0 × 14.0 cm</strong> 正方形紙，確認每條邊都被紅點分成 <strong>a = 6.0 cm</strong> 與 <strong>b = 8.0 cm</strong>。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 2</span>沿著四條綠色斜虛線，把四個角落的直角三角形<strong>向內摺起</strong>，四塊直角△就會圍出中央一個斜放的正方形！</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 3</span>用直尺實測中央斜正方形的邊長 c ＝ <span class="blank sm">10.0</span> cm，面積 c² ＝ <span class="blank sm">100</span> cm²。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 4</span>若把四個角落直角△剪下來，依 3D 模擬器 Lab 1 重新排成兩個 6×8 長方形，剩下的空白恰好是 <span class="blank sm">36</span> cm² 與 <span class="blank sm">64</span> cm² 兩個正方形！</span></li>
+              </ul>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 180 124" width="100%" height="120">
+                <rect x="4" y="4" width="172" height="116" rx="6" fill="#fff" stroke="#cbd5e1" />
+                <!-- Left: c^2 pinwheel (66x66 at x=14..80, y=24..90) -->
+                <rect x="14" y="24" width="66" height="66" fill="#fef3c7" stroke="#0f172a" stroke-width="1.2" />
+                <polygon points="14,24 42,24 14,62" fill="#a7f3d0" stroke="#047857" stroke-width="0.9" />
+                <polygon points="80,24 80,52 42,24" fill="#a7f3d0" stroke="#047857" stroke-width="0.9" />
+                <polygon points="80,90 52,90 80,52" fill="#a7f3d0" stroke="#047857" stroke-width="0.9" />
+                <polygon points="14,90 14,62 52,90" fill="#a7f3d0" stroke="#047857" stroke-width="0.9" />
+                <text x="47" y="60" font-size="10" font-weight="900" fill="#b45309" text-anchor="middle">c²</text>
+                <text x="47" y="106" font-size="7.8" font-weight="800" fill="#334155" text-anchor="middle">外弦圖：4△ ＋ c²</text>
+                <!-- Equals -->
+                <text x="90" y="60" font-size="12" font-weight="900" fill="#059669" text-anchor="middle">＝</text>
+                <!-- Right: a^2 + b^2 (66x66 at x=100..166, y=24..90), a=28, b=38 -->
+                <rect x="100" y="24" width="66" height="66" fill="#fff" stroke="#0f172a" stroke-width="1.2" />
+                <rect x="100" y="62" width="28" height="28" fill="#ffe4e6" stroke="#be123c" stroke-width="1" />
+                <rect x="128" y="24" width="38" height="38" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1" />
+                <rect x="100" y="24" width="28" height="38" fill="#a7f3d0" stroke="#047857" stroke-width="0.9" />
+                <line x1="100" y1="24" x2="128" y2="62" stroke="#047857" stroke-width="0.8" />
+                <rect x="128" y="62" width="38" height="28" fill="#a7f3d0" stroke="#047857" stroke-width="0.9" />
+                <line x1="128" y1="62" x2="166" y2="90" stroke="#047857" stroke-width="0.8" />
+                <text x="114" y="79" font-size="9.5" font-weight="900" fill="#be123c" text-anchor="middle">a²</text>
+                <text x="147" y="46" font-size="9.5" font-weight="900" fill="#1d4ed8" text-anchor="middle">b²</text>
+                <text x="133" y="106" font-size="7.8" font-weight="800" fill="#334155" text-anchor="middle">重排後：4△ ＋ a² ＋ b²</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title amber">
+            <span>任務二｜常見畢氏數（勾股數）實測與面積守恆驗算表</span>
+            <span class="sec-tag">搭配 3D 模擬器 Lab 1 &amp; Lab 2</span>
+          </div>
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:16%;">短股 a</th>
+                <th style="width:16%;">長股 b</th>
+                <th style="width:16%;">斜邊 c</th>
+                <th style="width:18%;">a² + b²</th>
+                <th style="width:16%;">c²</th>
+                <th style="width:18%;">內切圓半徑 r</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>3</td><td>4</td><td class="ans-cell">5</td><td class="ans-cell">9 + 16 = 25</td><td class="ans-cell">25</td><td class="ans-cell">(3+4−5)/2 = 1</td>
+              </tr>
+              <tr>
+                <td>6</td><td>8</td><td class="ans-cell">10</td><td class="ans-cell">36 + 64 = 100</td><td class="ans-cell">100</td><td class="ans-cell">(6+8−10)/2 = 2</td>
+              </tr>
+              <tr>
+                <td>5</td><td>12</td><td class="ans-cell">13</td><td class="ans-cell">25 + 144 = 169</td><td class="ans-cell">169</td><td class="ans-cell">(5+12−13)/2 = 2</td>
+              </tr>
+              <tr>
+                <td>8</td><td>15</td><td class="ans-cell">17</td><td class="ans-cell">64 + 225 = 289</td><td class="ans-cell">289</td><td class="ans-cell">(8+15−17)/2 = 3</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="q-list" style="margin-top:4px;">
+            <div class="q-item"><span class="q-num">Q1.</span>為什麼外弦圖中間由四條斜邊 c 圍成的四邊形一定是「正方形」，而不是普通的菱形？請用角度說明：
+              <div class="answer-line">設直角三角形兩銳角為 α 與 β（α + β = 90°）。在每條外邊的分點處構成平角 180°，故中央四邊形的每個內角皆為 180° − (α + β) = 90°，四邊皆為 c 且四角皆直角，必為正方形！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 14 摺紙證畢氏定理（趙爽弦圖與無字切割）</span>
+        <span>第 1 頁／共 4 頁（探究實作頁）</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 2 -->
+    <article id="page2" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 14｜三大經典幾何證明：弦圖代數、佩里加爾與內切圓摺證</div>
+            <div class="sheet-sub">代數展開驗證・零旋轉純平移拼圖・直角三角形內切圓公式</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>證明一｜外弦圖 vs. 內弦圖（兩種代數寫法殊途同歸！）</span>
+            <span class="sec-tag">多項式乘法公式應用</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">1.</span><strong>外弦圖法（如第 1 頁）：</strong>大正方形邊長為 (a + b)，面積 = (a + b)² ＝ a² + <span class="blank sm">2ab</span> + b²。另一方面，它由 1 個斜方 c² 與 4 個直角△組成，故 (a + b)² ＝ c² + 4 × (½ab) ＝ c² + <span class="blank sm">2ab</span>。兩邊同時消去 2ab，即得 <strong>a² + b² = c²</strong>！</div>
+            <div class="q-item"><span class="q-num">2.</span><strong>內弦圖法（趙爽原圖）：</strong>把 4 個直角△改擺在邊長 c 的正方形<strong>內部</strong>，中央會露出一個邊長為 (b − a) 的小正方形。請列出面積等式並展開化簡：
+              <div style="margin:3px 0 3px 16px;font-weight:700;">c² ＝ 4 × (½ab) ＋ (b − a)² ＝ <span class="blank sm">2ab</span> ＋ (b² − <span class="blank sm">2ab</span> + a²) ＝ <span class="blank md">a² + b²</span>！</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title amber">
+            <span>證明二｜佩里加爾 5 塊切割（1873）：為什麼完全「不用旋轉」？</span>
+            <span class="sec-tag">配合第 4 頁拼圖卡與 Lab 2</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">1.</span>剪下第 4 頁的 <strong>a²（紅色）</strong>與切成 4 塊的 <strong>b²（藍色 ①②③④）</strong>，依照「不旋轉、只做純平移」的規則拼進右側的斜邊正方形 <strong>c²</strong> 中！</div>
+            <div class="q-item"><span class="q-num">2.</span>觀察 b² 中央兩條互相垂直的切線：一條 <span class="blank sm">平行</span> 於斜邊 c，另一條 <span class="blank sm">垂直</span> 於斜邊 c；因此當這 4 塊平移到 c² 的四個角落時，它們原本在 b² 中心形成的 4 個 <strong>90° 直角</strong>正好完美卡進 c² 的四個外角，而原本 b² 的四個外角則在中央圍出一個邊長為 <span class="blank xs">a</span> 的正方形空洞，剛好容納紅色的 <strong>a²</strong>！</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title blue">
+            <span>證明三｜一摺秒證直角三角形內切圓半徑 r = (a + b − c) / 2</span>
+            <span class="sec-tag">配合 3D 模擬器 Lab 3</span>
+          </div>
+          <div class="proof-grid">
+            <div class="q-list">
+              <div class="q-item"><span class="q-num">1.</span>設直角 △ABC 中 ∠C = 90°，兩股為 a, b，斜邊為 c，內切圓半徑為 r，切三邊於 D、E、F（如右圖）。</div>
+              <div class="q-item"><span class="q-num">2.</span>因為四邊形 CDIE 三個角皆為直角且 ID = IE = r，故 CDIE 必為邊長 <span class="blank xs">r</span> 的正方形，即 CD = CE = r。</div>
+              <div class="q-item"><span class="q-num">3.</span>沿角平分線 IA 與 IB 向內摺疊，圓外一點到圓的兩切線段等長：AF ＝ AD ＝ <span class="blank sm">a − r</span>；BF ＝ BE ＝ <span class="blank sm">b − r</span>。</div>
+              <div class="q-item"><span class="q-num">4.</span>兩切線段相加恰好鋪滿整條斜邊 c：(a − r) + (b − r) ＝ c → 2r ＝ a + b − c → <strong>r ＝ <span class="blank md">(a + b − c) / 2</span></strong>！</div>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 180 124" width="100%" height="118">
+                <rect x="4" y="4" width="172" height="116" rx="6" fill="#fff" stroke="#cbd5e1" />
+                <!-- 6-8-10 right triangle: C(28,104), A(100,104), B(28,16) -> scale=11? Let's use C(34,104), A(112,104)[a=78], B(34,20)[b=84]? Exact 3:4: C(34,106), A(100,106)[a=66], B(34,18)[b=88], r=22 -->
+                <polygon points="34,106 100,106 34,18" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" />
+                <!-- r x r square -->
+                <rect x="34" y="84" width="22" height="22" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" />
+                <!-- Incircle I(56,84), r=22 -->
+                <circle cx="56" cy="84" r="22" fill="none" stroke="#0284c7" stroke-width="1.4" />
+                <line x1="100" y1="106" x2="56" y2="84" stroke="#0284c7" stroke-width="1.1" stroke-dasharray="3,2" />
+                <line x1="34" y1="18" x2="56" y2="84" stroke="#0284c7" stroke-width="1.1" stroke-dasharray="3,2" />
+                <circle cx="56" cy="84" r="2.2" fill="#0f172a" />
+                <text x="23" y="110" font-size="9" font-weight="900">C</text>
+                <text x="104" y="110" font-size="9" font-weight="900">A</text>
+                <text x="23" y="20" font-size="9" font-weight="900">B</text>
+                <text x="41" y="98" font-size="8" font-weight="900" fill="#b45309">r×r</text>
+                <text x="74" y="116" font-size="8" font-weight="800" fill="#065f46">a − r</text>
+                <text x="12" y="54" font-size="8" font-weight="800" fill="#065f46">b−r</text>
+                <text x="78" y="56" font-size="8.2" font-weight="800" fill="#be123c">斜邊 c</text>
+                <text x="135" y="42" font-size="8" font-weight="800" fill="#0369a1" text-anchor="middle">AF = a − r</text>
+                <text x="135" y="56" font-size="8" font-weight="800" fill="#0369a1" text-anchor="middle">BF = b − r</text>
+                <text x="135" y="74" font-size="8.2" font-weight="900" fill="#be123c" text-anchor="middle">a+b−2r = c</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 14 摺紙證畢氏定理（趙爽弦圖與無字切割）</span>
+        <span>第 2 頁／共 4 頁（數學證明頁）</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 3: Real-Scale 140x140mm Zhao Shuang Pinwheel Folding Sheet (6-8-10) -->
+    <article id="page3" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實作底圖 A｜100% 原尺寸「6–8–10 趙爽弦圖」摺紙底圖</div>
+            <div class="sheet-sub">140 × 140 mm 正方形（a = 6.0 cm, b = 8.0 cm, 斜邊 c = 10.0 cm）｜一摺變出 100 cm² 斜正方形</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+        <div class="tpl-note">
+          <strong>兩種玩法：</strong>① <strong>摺紙版：</strong>沿外框剪下 14×14 cm 正方形，把四個綠色直角三角形沿<strong>紅虛線（長 10.0 cm）</strong>向內摺起，立刻圍出中央面積 100 cm² 的金色正方形 <strong>c²</strong>！② <strong>剪拼版：</strong>把四個綠色△剪下，貼入虛線標示的兩個 6×8 長方形區，親眼看 c² 瞬間拆成 <strong>a² (36 cm²) ＋ b² (64 cm²)</strong>！
+        </div>
+      </div>
+
+      <div class="tpl-wrap">
+        <svg viewBox="0 0 174 174" width="174mm" height="174mm" xmlns="http://www.w3.org/2000/svg">
+          <!-- Outer 140x140 square: x=17..157, y=17..157 -->
+          <rect x="17" y="17" width="140" height="140" fill="#fef3c7" stroke="#0f172a" stroke-width="0.8" />
+
+          <!-- Four congruent 6-8-10 right triangles (green tint) -->
+          <!-- Top-left: (17,17)-(97,17)-(17,77) [horiz=80, vert=60] -->
+          <polygon points="17,17 97,17 17,77" fill="#d1fae5" stroke="#047857" stroke-width="0.45" />
+          <!-- Top-right: (97,17)-(157,17)-(157,97) [horiz=60, vert=80] -->
+          <polygon points="97,17 157,17 157,97" fill="#d1fae5" stroke="#047857" stroke-width="0.45" />
+          <!-- Bottom-right: (157,97)-(157,157)-(77,157) [horiz=80, vert=60] -->
+          <polygon points="157,97 157,157 77,157" fill="#d1fae5" stroke="#047857" stroke-width="0.45" />
+          <!-- Bottom-left: (77,157)-(17,157)-(17,77) [horiz=60, vert=80] -->
+          <polygon points="77,157 17,157 17,77" fill="#d1fae5" stroke="#047857" stroke-width="0.45" />
+
+          <!-- Faint blue reference dashed lines showing rearranged a^2 (60x60) & b^2 (80x80) -->
+          <line x1="77" y1="17" x2="77" y2="157" stroke="#94a3b8" stroke-width="0.4" stroke-dasharray="2.5,2" />
+          <line x1="17" y1="97" x2="157" y2="97" stroke="#94a3b8" stroke-width="0.4" stroke-dasharray="2.5,2" />
+
+          <!-- Bold Red Fold Lines enclosing central c^2 (100x100 mm) -->
+          <polygon points="97,17 157,97 77,157 17,77" fill="none" stroke="#e11d48" stroke-width="1.05" stroke-dasharray="3.5,1.6" />
+
+          <!-- Re-stroke crisp outer square -->
+          <rect x="17" y="17" width="140" height="140" fill="none" stroke="#0f172a" stroke-width="0.85" />
+
+          <!-- Corner right angle marks -->
+          <rect x="17" y="17" width="4" height="4" fill="none" stroke="#047857" stroke-width="0.5" />
+          <rect x="153" y="17" width="4" height="4" fill="none" stroke="#047857" stroke-width="0.5" />
+          <rect x="153" y="153" width="4" height="4" fill="none" stroke="#047857" stroke-width="0.5" />
+          <rect x="17" y="153" width="4" height="4" fill="none" stroke="#047857" stroke-width="0.5" />
+
+          <!-- Split dots -->
+          <circle cx="97" cy="17" r="1.4" fill="#e11d48" />
+          <circle cx="157" cy="97" r="1.4" fill="#e11d48" />
+          <circle cx="77" cy="157" r="1.4" fill="#e11d48" />
+          <circle cx="17" cy="77" r="1.4" fill="#e11d48" />
+
+          <!-- Center label -->
+          <text x="87" y="83" font-size="7.5" font-weight="900" fill="#b45309" text-anchor="middle">c² = 100 cm²</text>
+          <text x="87" y="92" font-size="3.4" font-weight="800" fill="#92400e" text-anchor="middle">（斜邊 c = 10.0 cm，四角皆 90°）</text>
+
+          <!-- Triangle labels -->
+          <text x="41" y="38" font-size="3.4" font-weight="800" fill="#065f46" text-anchor="middle">△1 (24 cm²)</text>
+          <text x="136" y="48" font-size="3.4" font-weight="800" fill="#065f46" text-anchor="middle">△2 (24 cm²)</text>
+          <text x="133" y="142" font-size="3.4" font-weight="800" fill="#065f46" text-anchor="middle">△3 (24 cm²)</text>
+          <text x="38" y="132" font-size="3.4" font-weight="800" fill="#065f46" text-anchor="middle">△4 (24 cm²)</text>
+
+          <!-- Outer dimension labels -->
+          <text x="57" y="13.5" font-size="3.4" font-weight="800" fill="#0f172a" text-anchor="middle">b = 8.0 cm</text>
+          <text x="127" y="13.5" font-size="3.4" font-weight="800" fill="#be123c" text-anchor="middle">a = 6.0 cm</text>
+          <text x="47" y="163.5" font-size="3.4" font-weight="800" fill="#be123c" text-anchor="middle">a = 6.0 cm</text>
+          <text x="117" y="163.5" font-size="3.4" font-weight="800" fill="#0f172a" text-anchor="middle">b = 8.0 cm</text>
+          <text x="12" y="47" font-size="3.3" font-weight="800" fill="#be123c" text-anchor="middle" transform="rotate(-90,12,47)">a = 6.0 cm</text>
+          <text x="12" y="117" font-size="3.3" font-weight="800" fill="#0f172a" text-anchor="middle" transform="rotate(-90,12,117)">b = 8.0 cm</text>
+          <text x="162.5" y="57" font-size="3.3" font-weight="800" fill="#0f172a" text-anchor="middle" transform="rotate(90,162.5,57)">b = 8.0 cm</text>
+          <text x="162.5" y="127" font-size="3.3" font-weight="800" fill="#be123c" text-anchor="middle" transform="rotate(90,162.5,127)">a = 6.0 cm</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="tips-grid" style="margin-bottom:5px;">
+          <div class="tips-box">
+            <strong>📐 面積總帳驗算：</strong>大正方形 (6+8)² = <strong>196 cm²</strong>；四塊直角△ = 4 × 24 = <strong>96 cm²</strong>；中央斜正方形 c² = 196 − 96 = <strong>100 cm²</strong>，正好等於 6² + 8² = 36 + 64！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印 100% 校準尺（實長 5.0 cm）</div>
+            <svg viewBox="0 0 56 11" width="56mm" height="11mm">
+              <line x1="3" y1="6.5" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" />
+              <line x1="3" y1="3" x2="3" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="3" y="10" font-size="2.6" text-anchor="middle">0</text>
+              <line x1="13" y1="4" x2="13" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="13" y="10" font-size="2.6" text-anchor="middle">1</text>
+              <line x1="23" y1="4" x2="23" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="23" y="10" font-size="2.6" text-anchor="middle">2</text>
+              <line x1="33" y1="4" x2="33" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="33" y="10" font-size="2.6" text-anchor="middle">3</text>
+              <line x1="43" y1="4" x2="43" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="43" y="10" font-size="2.6" text-anchor="middle">4</text>
+              <line x1="53" y1="3" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="53" y="10" font-size="2.6" text-anchor="middle">5cm</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="sheet-footer">
+          <span>摺紙裡的數學世界｜UNIT 14 實作底圖 A（6-8-10 趙爽弦圖）</span>
+          <span>第 3 頁／共 4 頁（100% 原尺寸列印）</span>
+        </footer>
+      </div>
+    </article>
+
+    <!-- PAGE 4: Real-Scale Perigal 5-Piece Zero-Rotation Dissection Puzzle -->
+    <article id="page4" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實作底圖 B｜佩里加爾「5 塊零旋轉」無字拼圖卡（3–4–5 比例）</div>
+            <div class="sheet-sub">100% 原尺寸｜a = 4.50 cm（a² = 20.25 cm²）、b = 6.00 cm（b² = 36.00 cm²）、c = 7.50 cm（c² = 56.25 cm²）</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+        <div class="tpl-note">
+          <strong>挑戰規則（嚴禁旋轉！）：</strong>剪下左側<strong>藍色 b² 的 4 塊拼片（①②③④）</strong>與<strong>紅色 a² 的 1 塊正方形（⑤）</strong>，保持每塊拼片上<strong>箭頭 ↑ 永遠朝正上方（0° 旋轉）</strong>，只用「純平移」把它們嚴絲合縫塞滿右側 <strong>c² 目標框</strong>！
+        </div>
+      </div>
+
+      <div class="tpl-wrap">
+        <svg viewBox="0 0 174 174" width="174mm" height="174mm" xmlns="http://www.w3.org/2000/svg">
+          <!-- b^2 (60x60 at x=8..68, y=8..68, center=(38,38)) -->
+          <rect x="8" y="8" width="60" height="60" fill="#dbeafe" stroke="#0f172a" stroke-width="0.8" />
+          <!-- Exact orthogonal cuts: (8,15.5)-(68,60.5) and (60.5,8)-(15.5,68) -->
+          <line x1="8" y1="15.5" x2="68" y2="60.5" stroke="#1d4ed8" stroke-width="0.85" />
+          <line x1="60.5" y1="8" x2="15.5" y2="68" stroke="#1d4ed8" stroke-width="0.85" />
+          <circle cx="38" cy="38" r="1.2" fill="#0f172a" />
+          <text x="34" y="22" font-size="3.8" font-weight="900" fill="#1e3a8a" text-anchor="middle">① ↑</text>
+          <text x="55" y="34" font-size="3.8" font-weight="900" fill="#1e3a8a" text-anchor="middle">② ↑</text>
+          <text x="42" y="56" font-size="3.8" font-weight="900" fill="#1e3a8a" text-anchor="middle">③ ↑</text>
+          <text x="20" y="44" font-size="3.8" font-weight="900" fill="#1e3a8a" text-anchor="middle">④ ↑</text>
+          <text x="38" y="73.5" font-size="3.2" font-weight="800" fill="#1d4ed8" text-anchor="middle">b² = 6.0 × 6.0 cm（剪開 4 塊）</text>
+
+          <!-- a^2 (45x45 at x=8..53, y=84..129) -->
+          <rect x="8" y="84" width="45" height="45" fill="#ffe4e6" stroke="#0f172a" stroke-width="0.8" />
+          <text x="30.5" y="105" font-size="4.4" font-weight="900" fill="#be123c" text-anchor="middle">⑤ ↑</text>
+          <text x="30.5" y="112" font-size="3.1" font-weight="800" fill="#be123c" text-anchor="middle">a² = 4.5 × 4.5 cm</text>
+
+          <!-- Right-triangle key info top-right (x=78..168, y=8..52) -->
+          <rect x="78" y="8" width="90" height="44" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.55" />
+          <text x="83" y="16" font-size="3.3" font-weight="900" fill="#0f172a">💡 佩里加爾平移小提示：</text>
+          <text x="83" y="23" font-size="2.9" fill="#334155">• 拼片 ①②③④ 在 b² 中心交會的 4 個 90°</text>
+          <text x="83" y="29" font-size="2.9" fill="#334155">  直角，平移後會分別卡進 c² 的 4 個外角！</text>
+          <text x="83" y="36" font-size="2.9" fill="#334155">• 中央自動留出一個正正方方的 4.5×4.5 cm</text>
+          <text x="83" y="42" font-size="2.9" fill="#be123c" font-weight="800">  空洞，把紅色 ⑤ 直接滑進去就完工！</text>
+          <text x="83" y="48.5" font-size="2.8" fill="#047857" font-weight="800">★ 檢驗：20.25 + 36.00 = 56.25 (= 7.50²)</text>
+
+          <!-- Target tilted c^2 (75x75 mm): V_top(109,64), V_right(169,109), V_bot(124,169), V_left(64,124) -->
+          <polygon points="109,64 169,109 124,169 64,124" fill="#fefce8" stroke="#059669" stroke-width="1.05" />
+          <!-- Faint center hint square a x a (45x45) centered at (116.5, 116.5): x=94..139, y=94..139 -->
+          <rect x="94" y="94" width="45" height="45" fill="none" stroke="#fda4af" stroke-width="0.45" stroke-dasharray="2.5,2" />
+          <text x="116.5" y="114" font-size="5.5" font-weight="900" fill="#047857" text-anchor="middle">目標框 c²</text>
+          <text x="116.5" y="121.5" font-size="3.4" font-weight="800" fill="#047857" text-anchor="middle">邊長 7.50 cm</text>
+          <text x="116.5" y="128" font-size="2.8" fill="#64748b" text-anchor="middle">（請把 ①②③④⑤ 零旋轉滑入）</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="tips-grid" style="margin-bottom:5px;">
+          <div class="tips-box">
+            <strong>✂️ 課堂實作趣聞：</strong>這張切割圖正是 1873 年英國業餘數學家亨利・佩里加爾（Henry Perigal）引以為傲的傑作——他甚至要求把這張 5 塊分割圖刻在自己的墓碑上！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印 100% 校準尺（實長 5.0 cm）</div>
+            <svg viewBox="0 0 56 11" width="56mm" height="11mm">
+              <line x1="3" y1="6.5" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" />
+              <line x1="3" y1="3" x2="3" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="3" y="10" font-size="2.6" text-anchor="middle">0</text>
+              <line x1="13" y1="4" x2="13" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="13" y="10" font-size="2.6" text-anchor="middle">1</text>
+              <line x1="23" y1="4" x2="23" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="23" y="10" font-size="2.6" text-anchor="middle">2</text>
+              <line x1="33" y1="4" x2="33" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="33" y="10" font-size="2.6" text-anchor="middle">3</text>
+              <line x1="43" y1="4" x2="43" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="43" y="10" font-size="2.6" text-anchor="middle">4</text>
+              <line x1="53" y1="3" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="53" y="10" font-size="2.6" text-anchor="middle">5cm</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="sheet-footer">
+          <span>摺紙裡的數學世界｜UNIT 14 實作底圖 B（佩里加爾 5 塊無字拼圖卡）</span>
+          <span>第 4 頁／共 4 頁（100% 原尺寸列印）</span>
+        </footer>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    const btnStudent = document.getElementById('btnStudent');
+    const btnTeacher = document.getElementById('btnTeacher');
+    const selScope = document.getElementById('selScope');
+    const pages = { p1: document.getElementById('page1'), p2: document.getElementById('page2'), p3: document.getElementById('page3'), p4: document.getElementById('page4') };
+    function setMode(teacher) {
+      document.body.classList.toggle('show-answers', teacher);
+      btnStudent.classList.toggle('active', !teacher);
+      btnTeacher.classList.toggle('active', teacher);
+    }
+    btnStudent.addEventListener('click', () => setMode(false));
+    btnTeacher.addEventListener('click', () => setMode(true));
+    function applyScope() {
+      const v = selScope.value;
+      pages.p1.classList.toggle('hidden-page', !(v === 'all' || v === 'ws'));
+      pages.p2.classList.toggle('hidden-page', !(v === 'all' || v === 'ws'));
+      pages.p3.classList.toggle('hidden-page', !(v === 'all' || v === 'tpl' || v === 'p3'));
+      pages.p4.classList.toggle('hidden-page', !(v === 'all' || v === 'tpl' || v === 'p4'));
+    }
+    selScope.addEventListener('change', applyScope);
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+  </script>
+<script>
+(()=>{
+ const wrap=document.querySelector('.pages-wrap'),buttons=document.querySelectorAll('.paper-tools button')
+ let full=false
+ function size(){
+  wrap.style.setProperty('--paper-scale',full?1:Math.min(1,(wrap.clientWidth-6)/(210*96/25.4)))
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(full))))
+  if(!full)wrap.scrollLeft=0
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const pages=[...wrap.querySelectorAll('.sheet')].filter(p=>p.offsetHeight)
+  const current=pages.find(p=>p.getBoundingClientRect().bottom>60)
+  const y=current?.getBoundingClientRect().top
+  full=!!i;size()
+  if(current)window.scrollBy(0,current.getBoundingClientRect().top-y)
+ })
+ window.addEventListener('resize',size);size()
+})()
+</script></body>
+</html>

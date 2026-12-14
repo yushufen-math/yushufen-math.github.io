@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>正四面體 × 正六面體 3D 摺紙互動學習器（先學會摺紙・再理解證明）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    :root[data-theme="light"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --primary-fg: #ffffff;
+      --accent: #0d9488;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --success: #059669;
+      --canvas-bg: #eef2f7;
+      --canvas-grad: radial-gradient(circle at 50% 35%, #ffffff 0%, #e2e8f0 100%);
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --content: #1e293b;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #f97316;
+      --primary-hover: #fb923c;
+      --primary-fg: #ffffff;
+      --accent: #2dd4bf;
+      --blue: #3b82f6;
+      --purple: #a78bfa;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --success: #34d399;
+      --canvas-bg: #0f172a;
+      --canvas-grad: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    button { font-family: inherit; cursor: pointer; }
+    input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--primary); }
+    input[type="checkbox"] { cursor: pointer; accent-color: var(--primary); width: 15px; height: 15px; flex-shrink: 0; }
+
+    .app { max-width: 1420px; margin: 0 auto; padding: 10px 14px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+
+    /* Header */
+    .header { padding: 10px 15px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #ea580c, #d97706);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 16px; flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28);
+    }
+    .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .title-row h1 { font-size: 17.5px; font-weight: 900; letter-spacing: -0.01em; }
+    .badge {
+      font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+      background: var(--primary); color: #fff;
+    }
+    .subtitle { font-size: 12px; color: var(--muted); }
+
+    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .phase-switch {
+      display: inline-flex; padding: 3px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--content); gap: 3px;
+    }
+    .phase-btn {
+      padding: 6px 12px; border-radius: 7px; border: none;
+      font-size: 13px; font-weight: 800; background: transparent; color: var(--fg);
+      transition: all 0.15s;
+    }
+    .phase-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25); }
+    .phase-btn.theory.active { background: var(--purple); box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25); }
+
+    .tool-btn {
+      padding: 6px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Stage Bar */
+    .stage-bar {
+      padding: 8px 14px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .bar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mission-tabs {
+      display: inline-flex; padding: 3px; border-radius: 9px;
+      background: var(--content); border: 1px solid var(--border); gap: 3px;
+    }
+    .mission-btn {
+      padding: 5px 11px; border-radius: 6px; border: none;
+      font-size: 12.5px; font-weight: 800; background: transparent; color: var(--muted);
+      transition: all 0.15s;
+    }
+    .mission-btn.active { background: #0f766e; color: #fff; }
+    .mission-btn.cube.active { background: #2563eb; color: #fff; }
+
+    .net-tabs {
+      display: inline-flex; padding: 3px; border-radius: 9px;
+      background: var(--content); border: 1px solid var(--border); gap: 3px;
+    }
+    .net-btn {
+      padding: 5px 10px; border-radius: 6px; border: none;
+      font-size: 12px; font-weight: 800; background: transparent; color: var(--muted);
+      transition: all 0.15s;
+    }
+    .net-btn.active { background: #ea580c; color: #fff; }
+
+    .mantra-pill {
+      background: linear-gradient(135deg, rgba(234, 88, 12, 0.12), rgba(217, 119, 6, 0.1));
+      border: 1px solid rgba(234, 88, 12, 0.32);
+      border-radius: 10px; padding: 8px 11px;
+      font-size: 13.5px; font-weight: 900; color: var(--primary);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .stage-steps-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .stage-btn {
+      padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+      transition: all 0.15s; white-space: nowrap;
+    }
+    .stage-btn:hover { border-color: var(--primary); }
+    .stage-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .stage-btn.theory-btn.active { background: var(--purple); border-color: var(--purple); }
+
+    .movie-btn {
+      padding: 6px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 800;
+      border: none; background: linear-gradient(135deg, #059669, #0d9488); color: #fff;
+      box-shadow: 0 2px 7px rgba(5, 150, 105, 0.25); flex-shrink: 0;
+    }
+    .movie-btn.playing { background: linear-gradient(135deg, #d97706, #ea580c); }
+
+    /* Main Grid */
+    .main-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+    @media (min-width: 1024px) { .main-grid { grid-template-columns: minmax(0, 1fr) 410px; } }
+
+    .canvas-card { overflow: hidden; display: flex; flex-direction: column; }
+    .stage-banner {
+      padding: 9px 14px; background: var(--content); border-bottom: 1px solid var(--border);
+      font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .stage-banner .hint { font-weight: 800; }
+    .stage-banner .meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); font-size: 12px; }
+
+    .canvas-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 11;
+      min-height: 390px; max-height: 74vh;
+      background: var(--canvas-grad);
+    }
+
+    .canvas-hud-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; gap: 8px; flex-wrap: wrap;
+    }
+    .hud-pill {
+      pointer-events: auto;
+      background: color-mix(in srgb, var(--card) 86%, transparent);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12px; font-weight: 700; color: var(--fg);
+      display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+    .cam-btns { display: inline-flex; gap: 4px; pointer-events: auto; }
+    .cam-btn {
+      padding: 4px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 88%, transparent);
+      backdrop-filter: blur(6px); color: var(--fg);
+    }
+    .cam-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .canvas-hud-bottom {
+      position: absolute; bottom: 10px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; gap: 8px; flex-wrap: wrap;
+    }
+    .legend {
+      pointer-events: auto;
+      background: color-mix(in srgb, var(--card) 86%, transparent);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 9px; padding: 4px 10px;
+      font-size: 11.5px; color: var(--muted);
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+    .leg-line { width: 18px; height: 0; border-top: 2.5px dashed #2563eb; display: inline-block; }
+    .leg-line.mtn { border-top-style: dotted; border-top-color: #dc2626; }
+    .leg-line.ref { border-top-style: solid; border-top-color: #059669; }
+
+    /* Playback Bar under Canvas */
+    .playbar {
+      padding: 10px 14px; border-top: 1px solid var(--border);
+      background: var(--content);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .play-ctrl { display: flex; align-items: center; gap: 6px; }
+    .pbtn {
+      padding: 6px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+    }
+    .pbtn:hover { border-color: var(--primary); color: var(--primary); }
+    .pbtn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .slider-wrap { flex: 1; min-width: 170px; display: flex; align-items: center; gap: 9px; }
+    .slider-label { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .slider-val { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 800; min-width: 38px; text-align: right; }
+
+    /* Sidebar Panel */
+    .side-card { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .step-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .step-kicker {
+      display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px;
+      border-radius: 999px; background: rgba(234, 88, 12, 0.12); color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .step-kicker.purple { background: rgba(124, 58, 237, 0.14); color: var(--purple); }
+    .step-kicker.teal { background: rgba(13, 148, 136, 0.14); color: var(--accent); }
+    .step-title { font-size: 17px; font-weight: 900; line-height: 1.3; }
+    .step-desc { font-size: 13.5px; color: var(--fg); line-height: 1.65; }
+
+    .tip-box {
+      background: var(--content); border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px; padding: 10px 12px; font-size: 12.8px; line-height: 1.6;
+    }
+    .tip-box.warn { border-left-color: var(--warn); }
+    .tip-box.purple { border-left-color: var(--purple); }
+    .tip-box strong { display: block; margin-bottom: 2px; font-size: 13px; }
+
+    /* Swatches */
+    .swatch-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .swatch {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+    }
+    .swatch.active { border-color: var(--fg); transform: scale(1.12); }
+
+    /* Theory Controls */
+    .ctrl-section {
+      background: var(--content); border: 1px solid var(--border);
+      border-radius: 11px; padding: 11px 12px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .ctrl-title { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .choice-btn {
+      padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      transition: all 0.15s;
+    }
+    .choice-btn:hover { border-color: var(--purple); }
+    .choice-btn.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+    .status-banner {
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 800;
+      border: 1px solid transparent;
+    }
+    .status-banner.ok { background: rgba(5, 150, 105, 0.12); color: var(--success); border-color: rgba(5, 150, 105, 0.35); }
+    .status-banner.flat { background: rgba(217, 119, 6, 0.12); color: var(--warn); border-color: rgba(217, 119, 6, 0.35); }
+    .status-banner.bad { background: rgba(220, 38, 38, 0.12); color: var(--danger); border-color: rgba(220, 38, 38, 0.35); }
+
+    /* Matrix Table for Only 5 Solids */
+    table.mini-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.mini-tbl th, table.mini-tbl td {
+      border: 1px solid var(--border); padding: 4px 5px; text-align: center;
+    }
+    table.mini-tbl th { background: var(--content); font-weight: 800; }
+    table.mini-tbl td.cell-btn { cursor: pointer; font-weight: 700; transition: all 0.12s; }
+    table.mini-tbl td.cell-btn:hover { filter: brightness(0.95); }
+    table.mini-tbl td.cell-ok { background: rgba(5, 150, 105, 0.12); color: var(--success); }
+    table.mini-tbl td.cell-flat { background: rgba(217, 119, 6, 0.11); color: var(--warn); }
+    table.mini-tbl td.cell-bad { background: rgba(220, 38, 38, 0.08); color: var(--danger); }
+    table.mini-tbl td.cell-sel { outline: 2.5px solid var(--purple); outline-offset: -2px; }
+
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+    }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+      padding: 7px 6px; text-align: center;
+    }
+    .stat-box .num { font-size: 19px; font-weight: 900; line-height: 1.15; }
+    .stat-box .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    .formula-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; font-size: 13px; line-height: 1.65;
+    }
+    .formula-box .eq {
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 15px; font-weight: 700; color: var(--purple);
+      text-align: center; margin: 4px 0;
+    }
+    .chk-row { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; font-weight: 700; }
+    .chk-row label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+
+    .step-nav { display: flex; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .nav-btn {
+      flex: 1; padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 800;
+      border: 1px solid var(--border); background: var(--content); color: var(--fg);
+    }
+    .nav-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .nav-btn.next { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .nav-btn.next:hover:not(:disabled) { opacity: 0.92; color: #fff; }
+    .nav-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="card header">
+      <div class="brand">
+        <div class="brand-icon">立</div>
+        <div>
+          <div class="title-row">
+            <h1>正四面體 × 正六面體 3D 摺紙互動學習器</h1>
+            <span class="badge">UNIT 05・單張展開圖直覺版</span>
+          </div>
+          <div class="subtitle">先看 1 張展開圖 3 步摺出正四面體與正六面體，再揭曉唯有五種、尤拉公式與 1:3 體積切割！</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="phase-switch" role="tablist">
+          <button id="btnPhaseFold" class="phase-btn active">✋ 第一篇：純操作摺紙</button>
+          <button id="btnPhaseTheory" class="phase-btn theory">📐 第二篇：數學探究</button>
+        </div>
+        <button id="btnSound" class="tool-btn" title="切換摺紙摩擦與壓摺音效">🔊 音效：開</button>
+        <button id="btnTheme" class="tool-btn" title="切換亮色白板或暗色投影">🌙 暗色投影</button>
+        <a class="tool-btn" href="./worksheet.html">🖨️ 學習單</a>
+        <a class="tool-btn" href="./index.html">🏠 首頁</a>
+      <a class="tool-btn" href="../index.html">📚 總目錄</a>
+      </div>
+    </header>
+
+    <!-- Stage / Step Selector Bar -->
+    <section class="card stage-bar">
+      <div class="bar-left" id="stageBarLeft"></div>
+      <div id="stageBarRight">
+        <button id="btnMovie" class="movie-btn">▶ 一鏡到底播放</button>
+      </div>
+    </section>
+
+    <!-- Main Content Grid -->
+    <main class="main-grid">
+      <!-- Left: 3D Canvas Stage -->
+      <section class="card canvas-card">
+        <div class="stage-banner">
+          <span class="hint" id="bannerHint">拖曳畫布可 360° 自由旋轉 3D 模型・滾輪縮放視角</span>
+          <span class="meta" id="bannerMeta">3D 互動視角</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="stageCanvas"></canvas>
+
+          <div class="canvas-hud-top">
+            <div class="hud-pill" id="hudStatus">正四面體｜步驟 1 / 3</div>
+            <div class="cam-btns">
+              <button class="cam-btn" id="camTop">俯視</button>
+              <button class="cam-btn" id="camIso">立體</button>
+              <button class="cam-btn" id="camReset">重置</button>
+            </div>
+          </div>
+
+          <div class="canvas-hud-bottom">
+            <div class="legend" id="canvasLegend">
+              <span class="leg-item"><span class="leg-line"></span>內部谷摺線（向內折）</span>
+              <span class="leg-item"><span class="leg-line" style="border-top-color:#d97706;"></span>黃色黏貼瓣（收在內部）</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Playback & Fold Slider -->
+        <div class="playbar" id="playbar">
+          <div class="play-ctrl">
+            <button id="btnPlayStep" class="pbtn primary">▶ 播放本步</button>
+            <button id="btnReplayStep" class="pbtn">↺ 重播</button>
+          </div>
+          <div class="slider-wrap">
+            <span class="slider-label" id="sliderLabel">翻摺進度</span>
+            <input type="range" id="foldSlider" min="0" max="100" value="100" />
+            <span class="slider-val" id="sliderVal">100%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Instructional & Inquiry Panel -->
+      <aside class="card side-card" id="sidePanel"></aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      /* =======================================================================
+         1. Offline Web Audio Origami Sound Synthesizer
+      ======================================================================= */
+      let audioCtx = null;
+      let soundOn = true;
+
+      function ensureAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playPaperRustle(duration = 0.22, pitch = 1400) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const len = Math.floor(ctx.sampleRate * duration);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = Math.sin((i / len) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * env * 0.28;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(pitch * 0.7, now);
+        bp.frequency.exponentialRampToValueAtTime(pitch * 1.4, now + duration);
+        bp.Q.value = 1.6;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + duration * 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        src.connect(bp);
+        bp.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(now);
+      }
+
+      function playCreaseSnap() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.07);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      /* =======================================================================
+         2. 3D Vector & Rotation Math Helpers
+      ======================================================================= */
+      const V3 = {
+        add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+        sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+        scale: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+        dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+        cross: (a, b) => [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0]
+        ],
+        len: (a) => Math.hypot(a[0], a[1], a[2]),
+        norm: (a) => {
+          const l = Math.hypot(a[0], a[1], a[2]) || 1;
+          return [a[0] / l, a[1] / l, a[2] / l];
+        },
+        lerp: (a, b, t) => [
+          a[0] + (b[0] - a[0]) * t,
+          a[1] + (b[1] - a[1]) * t,
+          a[2] + (b[2] - a[2]) * t
+        ]
+      };
+
+      // Rodrigues rotation of point P around axis line through A with unit direction U by angle rad
+      function rotateAroundAxis(P, A, U, rad) {
+        const v = V3.sub(P, A);
+        const c = Math.cos(rad);
+        const s = Math.sin(rad);
+        const uDotV = V3.dot(U, v);
+        const uCrossV = V3.cross(U, v);
+        return [
+          A[0] + v[0] * c + uCrossV[0] * s + U[0] * uDotV * (1 - c),
+          A[1] + v[1] * c + uCrossV[1] * s + U[1] * uDotV * (1 - c),
+          A[2] + v[2] * c + uCrossV[2] * s + U[2] * uDotV * (1 - c)
+        ];
+      }
+
+      function easeInOut(t) {
+        t = Math.max(0, Math.min(1, t));
+        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      }
+
+      /* =======================================================================
+         3. App State & Curated Washi Paper Palettes
+      ======================================================================= */
+      const WASHI_PALETTES = [
+        { name: '抹茶綠', front: '#fffdf7', back: '#10b981', accent: '#047857' },
+        { name: '珊瑚橘', front: '#fffdf7', back: '#f97316', accent: '#c2410c' },
+        { name: '晴空藍', front: '#fffdf7', back: '#3b82f6', accent: '#1d4ed8' },
+        { name: '櫻花粉', front: '#fffdf7', back: '#ec4899', accent: '#be185d' },
+        { name: '山吹黃', front: '#fffdf7', back: '#eab308', accent: '#a16207' }
+      ];
+
+      const CUBE_FACE_COLORS = [
+        { front: '#ef4444', back: '#fecaca', name: '紅' }, // +Z
+        { front: '#ef4444', back: '#fecaca', name: '紅' }, // -Z
+        { front: '#3b82f6', back: '#bfdbfe', name: '藍' }, // +X
+        { front: '#3b82f6', back: '#bfdbfe', name: '藍' }, // -X
+        { front: '#eab308', back: '#fef08a', name: '黃' }, // +Y
+        { front: '#eab308', back: '#fef08a', name: '黃' }  // -Y
+      ];
+
+      const state = {
+        phase: 'fold',          // 'fold' | 'theory'
+        mission: 'tet',         // 'tet' (3 steps) | 'cube' (3 steps)
+        tetNetType: 'big',      // 'big' | 'strip'
+        cubeNetType: 'cross',   // 'cross' | 'stair'
+        stepIdx: 0,             // 0..2
+        theoryTab: 0,           // 0: Only 5, 1: Euler, 2: Inscribed 1:3
+        t: 1,                   // 0..1 progress slider
+        playing: false,
+        moviePlaying: false,
+        paletteIdx: 0,
+        // Camera spherical angles (yaw, pitch, zoom)
+        yaw: 0.0,
+        pitch: 0.25,
+        zoom: 1.0,
+        targetYaw: 0.0,
+        targetPitch: 0.25,
+        // Theory Lab 1: Only 5 Solids
+        polyP: 3,
+        polyQ: 3,
+        // Theory Lab 2: Euler Solid Explorer
+        eulerSolid: 'tet',      // 'tet' | 'cube' | 'oct' | 'dod' | 'ico'
+        showV: true,
+        showE: true,
+        showF: true,
+        // Theory Lab 3: Inscribed 1:3 Cut
+        showCubeWire: true,
+        showCorners: true,
+        showInnerTet: true
+      };
+
+      /* =======================================================================
+         4. Curriculum Content Definitions (Single-Sheet Net 3-Step Folding!)
+      ======================================================================= */
+      const TET_STEPS = [
+        {
+          short: '1. 認識展開圖',
+          mantra: '一句口訣：4 面全等正△・3 條藍線・3 片黃瓣！',
+          title: '步驟 1｜認識正四面體單張展開圖（僅有的 2 種！）',
+          desc: '正四面體是結構最精簡的柏拉圖立體，在數學上恰好只有「大三角形型」與「四連長條型」這 2 種展開圖！用剪刀沿外框剪下後，先把 3 條藍色內部摺線與 3 片黃色黏貼瓣全部朝同一側預壓摺痕。',
+          tip: '尤拉邊瓣定理初登場：正四面體有 V = 4 頂點、E = 6 稜、F = 4 面。展開圖必有 F − 1 = 3 條內部摺線，剩餘 E − (F − 1) = V − 1 = 3 條接縫，故恰好只需要 3 片黏貼瓣！',
+          cam: { yaw: 0.0, pitch: 0.22 }
+        },
+        {
+          short: '2. 沿 3 條線立體摺起',
+          mantra: '一句口訣：3 條藍線全向內折・尖端自然靠攏！',
+          title: '步驟 2｜沿 3 條藍線同步向內谷摺，立體成形！',
+          desc: '拖曳下方「立體摺起」滑桿！只要將 3 條藍色內部摺線同步向內折起，原本攤平在桌面的 4 片正三角形就會立刻合圍起來——直到相鄰兩面二面角收緊至精準的 arccos(1/3) ≈ 70.5°！',
+          tip: '切換上方「大三角形型／長條型」親自比較：兩種展開圖長得完全不同，但 3 條藍線都構成 4 個面的「生成樹」，向內摺起後保證合體成一模一樣的正四面體！',
+          cam: { yaw: -0.58, pitch: 0.56 }
+        },
+        {
+          short: '3. 邊瓣黏合完工',
+          mantra: '一句口訣：3 片黃瓣收內側黏緊・V = 4 完工！',
+          title: '步驟 3｜3 片黃色黏貼瓣收在內側黏合・完工！',
+          desc: '將 3 片黃色黏貼瓣全部收進模型內部，塗少許白膠或貼雙面膠與對邊貼合壓緊（完全不外露！）——一顆邊長精準 4.33 cm、四面如鏡般平整的正四面體立刻完工！',
+          tip: '成品檢核：頂點 V = 4（V₁～V₄）、稜邊 E = 6、面 F = 4，每頂點匯集 3 個正三角形（3×60° = 180°）。請妥善保存，下單元將與同邊長 4.33 cm 正八面體合體密鋪空間！',
+          cam: { yaw: -0.64, pitch: 0.48 }
+        }
+      ];
+
+      const CUBE_STEPS = [
+        {
+          short: '1. 認識展開圖',
+          mantra: '一句口訣：6 面正方形・5 條藍線・7 片黃瓣！',
+          title: '步驟 1｜認識正六面體單張展開圖（11 種之經典 2 款）',
+          desc: '正六面體（正立方體）在數學上共有 11 種不同展開圖（跟正八面體竟然一樣多！）。沿實線外框剪下第 4 頁底圖後，先拿直尺壓住 5 條藍色內部摺線與 7 片黃色邊瓣，全部朝同一面預壓摺痕。',
+          tip: '尤拉邊瓣定理驗證：正六面體 V = 8、E = 12、F = 6，展開圖必有 F − 1 = 5 條內部摺線，剩餘 E − 5 = V − 1 = 7 條接縫，故恰好需要 7 片黏貼瓣！',
+          cam: { yaw: 0.0, pitch: 0.24 }
+        },
+        {
+          short: '2. 沿 5 條線立體摺起',
+          mantra: '一句口訣：5 條藍線全折 90°・自動蓋上盒蓋！',
+          title: '步驟 2｜沿 5 條藍線全向內折 90°，立體箱成形！',
+          desc: '拖曳下方「立體摺起」滑桿！所有 5 條藍色摺線都向內折成精準直角 90°：四周 4 片牆面豎起後，最後一片盒蓋自然扣上——你還能切換上方「十字型／階梯型」，直觀比較兩種展開圖如何折出同一顆正立方體！',
+          tip: '空間直覺訓練：在十字型展開圖上，相隔一格的兩個正方形摺起來後必為「對面」（平行且不相交）；試著在階梯型展開圖上也找出 3 組對面！',
+          cam: { yaw: -0.62, pitch: 0.54 }
+        },
+        {
+          short: '3. 邊瓣黏合完工',
+          mantra: '一句口訣：7 片黃瓣收內側黏緊・V = 8 完工！',
+          title: '步驟 3｜7 片黃色黏貼瓣收在內側黏合・完工！',
+          desc: '將 7 片黃色黏貼瓣全部藏進立方體內側，依序黏好四面垂直側稜，最後蓋上盒蓋壓緊——一顆邊長精準 3.60 cm、直角筆直俐落的正六面體立刻大功告成！',
+          tip: '成品檢核：頂點 V = 8（V₁～V₈）、稜邊 E = 12、面 F = 6，每頂點匯集 3 個正方形（3×90° = 270°）。準備好進入第二篇，親眼見證正四面體如何藏在這顆立方體裡（體積比 1:3）！',
+          cam: { yaw: -0.66, pitch: 0.46 }
+        }
+      ];
+
+      const PLATONIC_INFO = {
+        tet: { name: '正四面體', p: 3, q: 3, V: 4, E: 6, F: 4, faceName: '正三角形', angle: 60, note: '自對偶立體・每頂點 3×60° = 180°' },
+        cube: { name: '正六面體（正立方體）', p: 4, q: 3, V: 8, E: 12, F: 6, faceName: '正方形', angle: 90, note: '與正八面體互為對偶・每頂點 3×90° = 270°' },
+        oct: { name: '正八面體（UNIT 06 預告）', p: 3, q: 4, V: 6, E: 12, F: 8, faceName: '正三角形', angle: 60, note: '與正六面體互為對偶・每頂點 4×60° = 240°' },
+        dod: { name: '正十二面體（UNIT 07 預告）', p: 5, q: 3, V: 20, E: 30, F: 12, faceName: '正五邊形', angle: 108, note: '與正二十面體互為對偶・每頂點 3×108° = 324°' },
+        ico: { name: '正二十面體（UNIT 07 預告）', p: 3, q: 5, V: 12, E: 30, F: 20, faceName: '正三角形', angle: 60, note: '與正十二面體互為對偶・每頂點 5×60° = 300°' }
+      };
+
+      /* =======================================================================
+         5. Lightweight 3D Software Renderer (Painter's Algorithm + Lighting)
+      ======================================================================= */
+      const canvas = document.getElementById('stageCanvas');
+      const ctx = canvas.getContext('2d');
+      let W = 800, H = 560, DPR = 1;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(320, rect.width);
+        H = Math.max(320, rect.height);
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+      }
+
+      function worldToCam(p) {
+        // Rotate around Z (yaw), then around X (pitch) — Z is up!
+        const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+        const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+        // First yaw around Z
+        const x1 = p[0] * cy - p[1] * sy;
+        const y1 = p[0] * sy + p[1] * cy;
+        const z1 = p[2];
+        // Then tilt camera pitch: map (x1, y1, z1) so pitch=0 is top-down (looking down -Z), pitch=pi/2 is side view
+        // Wait: let's define pitch=0 looking down -Z (so paper on XY plane is viewed face-on!),
+        // and pitch=0.5..1.2 tilting to 3D oblique view!
+        const y2 = y1 * cp - z1 * sp;
+        const z2 = y1 * sp + z1 * cp;
+        return [x1, y2, z2];
+      }
+
+      function project(p) {
+        const c = worldToCam(p);
+        const camDist = 6.2;
+        const persp = camDist / Math.max(0.8, camDist - c[2]);
+        const scale = Math.min(W, H) * 0.25 * state.zoom * persp;
+        return {
+          x: W * 0.5 + c[0] * scale,
+          y: H * 0.5 - c[1] * scale,
+          z: c[2],
+          scale
+        };
+      }
+
+      function shadeHex(color, factor) {
+        let r = 128, g = 128, b = 128;
+        if (color.startsWith('#')) {
+          const n = parseInt(color.slice(1), 16);
+          r = (n >> 16) & 255;
+          g = (n >> 8) & 255;
+          b = n & 255;
+        } else {
+          const m = color.match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+          if (m) { r = +m[1]; g = +m[2]; b = +m[3]; }
+        }
+        r = Math.min(255, Math.max(0, Math.round(r * factor)));
+        g = Math.min(255, Math.max(0, Math.round(g * factor)));
+        b = Math.min(255, Math.max(0, Math.round(b * factor)));
+        return `rgb(${r},${g},${b})`;
+      }
+
+      // Draw queue for proper z-sorting
+      class Scene3D {
+        constructor() { this.items = []; }
+        addPoly(pts, opts = {}) {
+          const proj = pts.map(project);
+          const camPts = pts.map(worldToCam);
+          // Normal in camera space for backface & shading
+          const e1 = V3.sub(camPts[1], camPts[0]);
+          const e2 = V3.sub(camPts[2] || camPts[1], camPts[0]);
+          const n = V3.norm(V3.cross(e1, e2));
+          const facingFront = n[2] >= 0;
+          const nn = facingFront ? n : V3.scale(n, -1);
+          const lightDir = V3.norm([0.35, 0.55, 0.85]);
+          const diff = Math.max(0, V3.dot(nn, lightDir));
+          const shade = 0.72 + 0.34 * diff;
+
+          let zSum = 0;
+          for (const cp of camPts) zSum += cp[2];
+          const zAvg = zSum / camPts.length + (opts.zBias || 0);
+
+          const baseColor = opts.doubleSided
+            ? (facingFront ? (opts.frontColor || '#fffdf7') : (opts.backColor || '#10b981'))
+            : (opts.color || opts.frontColor || '#3b82f6');
+
+          this.items.push({
+            kind: 'poly',
+            z: zAvg,
+            proj,
+            fill: opts.noShade ? baseColor : shadeHex(baseColor, shade),
+            alpha: opts.alpha !== undefined ? opts.alpha : 1,
+            stroke: opts.stroke || 'rgba(15,23,42,0.45)',
+            lineWidth: opts.lineWidth || 1.2
+          });
+        }
+        addLine(a, b, opts = {}) {
+          const pa = project(a), pb = project(b);
+          const zAvg = (pa.z + pb.z) * 0.5 + (opts.zBias || 0.03);
+          this.items.push({
+            kind: 'line',
+            z: zAvg,
+            pa, pb,
+            color: opts.color || '#2563eb',
+            width: opts.width || 2.2,
+            dash: opts.dash || null,
+            arrow: !!opts.arrow
+          });
+        }
+        addPoint(p, opts = {}) {
+          const pp = project(p);
+          this.items.push({
+            kind: 'point',
+            z: pp.z + (opts.zBias || 0.06),
+            pp,
+            r: opts.r || 5,
+            color: opts.color || '#ea580c',
+            stroke: opts.stroke || '#ffffff',
+            label: opts.label || ''
+          });
+        }
+        addLabel(p, text, opts = {}) {
+          const pp = project(p);
+          this.items.push({
+            kind: 'label',
+            z: pp.z + (opts.zBias || 0.08),
+            pp,
+            text,
+            color: opts.color || '#0f172a',
+            bg: opts.bg || 'rgba(255,255,255,0.85)',
+            size: opts.size || 12
+          });
+        }
+        render() {
+          this.items.sort((a, b) => a.z - b.z);
+          for (const it of this.items) {
+            if (it.kind === 'poly') {
+              ctx.save();
+              ctx.globalAlpha = it.alpha;
+              ctx.beginPath();
+              ctx.moveTo(it.proj[0].x, it.proj[0].y);
+              for (let i = 1; i < it.proj.length; i++) ctx.lineTo(it.proj[i].x, it.proj[i].y);
+              ctx.closePath();
+              ctx.fillStyle = it.fill;
+              ctx.fill();
+              if (it.stroke && it.lineWidth > 0) {
+                ctx.strokeStyle = it.stroke;
+                ctx.lineWidth = it.lineWidth;
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+              }
+              ctx.restore();
+            } else if (it.kind === 'line') {
+              ctx.save();
+              ctx.beginPath();
+              if (it.dash) ctx.setLineDash(it.dash);
+              ctx.moveTo(it.pa.x, it.pa.y);
+              ctx.lineTo(it.pb.x, it.pb.y);
+              ctx.strokeStyle = it.color;
+              ctx.lineWidth = it.width;
+              ctx.lineCap = 'round';
+              ctx.stroke();
+              if (it.arrow) {
+                const ang = Math.atan2(it.pb.y - it.pa.y, it.pb.x - it.pa.x);
+                const hl = 9;
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.moveTo(it.pb.x, it.pb.y);
+                ctx.lineTo(it.pb.x - hl * Math.cos(ang - 0.45), it.pb.y - hl * Math.sin(ang - 0.45));
+                ctx.lineTo(it.pb.x - hl * Math.cos(ang + 0.45), it.pb.y - hl * Math.sin(ang + 0.45));
+                ctx.closePath();
+                ctx.fillStyle = it.color;
+                ctx.fill();
+              }
+              ctx.restore();
+            } else if (it.kind === 'point') {
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(it.pp.x, it.pp.y, it.r, 0, Math.PI * 2);
+              ctx.fillStyle = it.color;
+              ctx.fill();
+              ctx.lineWidth = 1.8;
+              ctx.strokeStyle = it.stroke;
+              ctx.stroke();
+              if (it.label) {
+                ctx.font = '800 12px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillStyle = it.color;
+                ctx.fillText(it.label, it.pp.x, it.pp.y - it.r - 3);
+              }
+              ctx.restore();
+            } else if (it.kind === 'label') {
+              ctx.save();
+              ctx.font = `800 ${it.size}px "Noto Sans TC", sans-serif`;
+              const m = ctx.measureText(it.text);
+              const padX = 6, padY = 3;
+              const bw = m.width + padX * 2, bh = it.size + padY * 2;
+              if (it.bg) {
+                ctx.fillStyle = it.bg;
+                ctx.beginPath();
+                ctx.roundRect(it.pp.x - bw / 2, it.pp.y - bh / 2, bw, bh, 5);
+                ctx.fill();
+              }
+              ctx.fillStyle = it.color;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(it.text, it.pp.x, it.pp.y + 0.5);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      /* =======================================================================
+         6. Phase 1: Single-Sheet Net 3D Folding Engine (Tetrahedron & Cube)
+      ======================================================================= */
+      function makeTrapezoidFlap(P, Q, insidePt, w, inset) {
+        const e = V3.sub(Q, P);
+        const eU = V3.norm(e);
+        const mid = V3.scale(V3.add(P, Q), 0.5);
+        let out = V3.sub(mid, insidePt);
+        out = V3.sub(out, V3.scale(eU, V3.dot(out, eU)));
+        out = V3.norm(out);
+        return {
+          hinge: [P, Q],
+          pts: [
+            P, Q,
+            V3.add(V3.sub(Q, V3.scale(eU, inset)), V3.scale(out, w)),
+            V3.add(V3.add(P, V3.scale(eU, inset)), V3.scale(out, w))
+          ]
+        };
+      }
+
+      function polyCentroid(pts) {
+        let s = [0, 0, 0];
+        for (const p of pts) s = V3.add(s, p);
+        return V3.scale(s, 1 / pts.length);
+      }
+
+      function foldAndRenderNet(sc, nodes, rootId, targetFold, captionFlat, targetDegLabel, accentColor) {
+        const pal = WASHI_PALETTES[state.paletteIdx];
+        const t = easeInOut(state.t);
+        const step = state.stepIdx;
+
+        const byId = {};
+        nodes.forEach(n => {
+          byId[n.id] = {
+            id: n.id,
+            parent: n.parent,
+            hinge: n.hinge ? n.hinge.map(p => p.slice()) : null,
+            pts: n.pts.map(p => p.slice()),
+            label: n.label,
+            flaps: n.flaps.map(f => ({ hinge: f.hinge.map(p => p.slice()), pts: f.pts.map(p => p.slice()) })),
+            normal: [0, 0, 1],
+            children: []
+          };
+        });
+        nodes.forEach(n => { if (n.parent) byId[n.parent].children.push(n.id); });
+
+        const foldRad = step === 0 ? 0 : (step === 1 ? t * targetFold : targetFold);
+        const flapFoldRad = step === 0
+          ? t * 0.35
+          : (step === 1 ? 0.35 + t * (targetFold - 0.35) : targetFold * (1 + 0.12 * t));
+
+        function rotateSubtree(nodeId, A, U, rad) {
+          const nd = byId[nodeId];
+          const R = p => rotateAroundAxis(p, A, U, rad);
+          nd.pts = nd.pts.map(R);
+          if (nd.hinge) nd.hinge = nd.hinge.map(R);
+          nd.flaps.forEach(f => {
+            f.hinge = f.hinge.map(R);
+            f.pts = f.pts.map(R);
+          });
+          nd.normal = V3.norm(rotateAroundAxis(nd.normal, [0, 0, 0], U, rad));
+          nd.children.forEach(cid => rotateSubtree(cid, A, U, rad));
+        }
+
+        function foldPreOrder(nodeId) {
+          const nd = byId[nodeId];
+          nd.children.forEach(cid => {
+            const ch = byId[cid];
+            if (foldRad > 0.0001) {
+              const A = ch.hinge[0], B = ch.hinge[1];
+              let U = V3.norm(V3.sub(B, A));
+              const chCen = polyCentroid(ch.pts);
+              if (V3.dot(V3.cross(U, V3.sub(chCen, A)), nd.normal) < 0) U = V3.scale(U, -1);
+              rotateSubtree(cid, A, U, foldRad);
+            }
+            foldPreOrder(cid);
+          });
+        }
+        foldPreOrder(rootId);
+
+        Object.values(byId).forEach(nd => {
+          nd.flaps.forEach(f => {
+            const A = f.hinge[0], B = f.hinge[1];
+            let U = V3.norm(V3.sub(B, A));
+            const fCen = V3.scale(V3.add(f.pts[2], f.pts[3]), 0.5);
+            if (V3.dot(V3.cross(U, V3.sub(fCen, A)), nd.normal) < 0) U = V3.scale(U, -1);
+            f.pts = f.pts.map(p => rotateAroundAxis(p, A, U, flapFoldRad));
+          });
+        });
+
+        let sum = [0, 0, 0], cnt = 0;
+        const allNodes = Object.values(byId);
+        allNodes.forEach(nd => nd.pts.forEach(p => { sum = V3.add(sum, p); cnt++; }));
+        const cen = V3.scale(sum, 1 / cnt);
+        const C = p => V3.sub(p, cen);
+
+        const faceShadeFactors = [1.0, 0.93, 1.05, 0.96, 1.02, 0.90];
+        allNodes.forEach((nd, idx) => {
+          const baseCol = shadeHex(pal.back, faceShadeFactors[idx % faceShadeFactors.length]);
+          sc.addPoly(nd.pts.map(C), {
+            doubleSided: true,
+            frontColor: pal.front,
+            backColor: baseCol,
+            stroke: 'rgba(15,23,42,0.74)',
+            lineWidth: 1.8
+          });
+
+          if (nd.hinge) {
+            sc.addLine(C(nd.hinge[0]), C(nd.hinge[1]), {
+              color: '#2563eb',
+              dash: step === 2 ? null : [6, 4],
+              width: step === 2 ? 1.8 : 2.6,
+              zBias: 0.025
+            });
+          }
+
+          const flapAlpha = step === 2 ? Math.max(0, 1 - t * 1.15) : 0.92;
+          if (flapAlpha > 0.04) {
+            nd.flaps.forEach(f => {
+              sc.addPoly(f.pts.map(C), {
+                doubleSided: true,
+                frontColor: '#fef3c7',
+                backColor: '#f59e0b',
+                alpha: flapAlpha,
+                stroke: '#b45309',
+                lineWidth: 1.35,
+                zBias: step === 2 ? -0.02 : 0.005
+              });
+            });
+          }
+
+          if (step === 0) {
+            const fc = C(polyCentroid(nd.pts));
+            sc.addLabel([fc[0], fc[1], fc[2] + 0.04], nd.label, {
+              color: accentColor, bg: 'rgba(255,255,255,0.88)', size: 12
+            });
+          }
+        });
+
+        if (step === 0) {
+          sc.addLabel([0, -1.78, 0.05], captionFlat, { color: accentColor });
+        } else if (step === 1) {
+          sc.addLabel([0, -1.55, 0], `相鄰兩面二面角：${(180 - foldRad * 180 / Math.PI).toFixed(1)}°（合體目標 ${targetDegLabel}）`, { color: accentColor, zBias: 1.5 });
+        } else if (step === 2 && t > 0.8) {
+          const uniq = [];
+          allNodes.forEach(nd => nd.pts.forEach(p => {
+            const cp = C(p);
+            if (!uniq.some(u => V3.len(V3.sub(u, cp)) < 0.14)) uniq.push(cp);
+          }));
+          uniq.forEach((v, i) => sc.addPoint(v, { color: '#0f172a', r: 5.2, label: `V${i + 1}` }));
+        }
+      }
+
+      function buildTetScene(sc) {
+        const a = 1.45;
+        const h = a * Math.sqrt(3) / 2;
+        const w = a * 0.16, ins = a * 0.14;
+        const targetFold = Math.acos(-1 / 3); // 109.4712° -> interior dihedral 70.5288°
+
+        if (state.tetNetType === 'big') {
+          // Big Triangle Net (centered on inverted F1)
+          const M1 = [-a / 2, 0, 0], M2 = [a / 2, 0, 0], M3 = [0, -h, 0];
+          const Vtop = [0, h, 0], Vbl = [-a, -h, 0], Vbr = [a, -h, 0];
+          const nodes = [
+            { id: 'F1', parent: null, hinge: null, pts: [M1, M2, M3], label: 'F₁', flaps: [] },
+            { id: 'F2', parent: 'F1', hinge: [M1, M2], pts: [M1, M2, Vtop], label: 'F₂', flaps: [makeTrapezoidFlap(M1, Vtop, M2, w, ins)] },
+            { id: 'F3', parent: 'F1', hinge: [M1, M3], pts: [Vbl, M3, M1], label: 'F₃', flaps: [makeTrapezoidFlap(Vbl, M3, M1, w, ins)] },
+            { id: 'F4', parent: 'F1', hinge: [M2, M3], pts: [M3, Vbr, M2], label: 'F₄', flaps: [makeTrapezoidFlap(M2, Vbr, M3, w, ins)] }
+          ];
+          foldAndRenderNet(sc, nodes, 'F1', targetFold, '展開圖 A：大三角形型（4 面・3 摺線・3 黏貼瓣）', '70.5°', '#0f766e');
+        } else {
+          // 4-Triangle Strip Net
+          const B0 = [0, 0, 0], B1 = [a, 0, 0], B2 = [2 * a, 0, 0];
+          const A0 = [0.5 * a, h, 0], A1 = [1.5 * a, h, 0], A2 = [2.5 * a, h, 0];
+          const nodes = [
+            { id: 'F2', parent: null, hinge: null, pts: [A0, B1, A1], label: 'F₂', flaps: [makeTrapezoidFlap(A0, A1, B1, w, ins)] },
+            { id: 'F1', parent: 'F2', hinge: [A0, B1], pts: [B0, B1, A0], label: 'F₁', flaps: [makeTrapezoidFlap(B0, B1, A0, w, ins)] },
+            { id: 'F3', parent: 'F2', hinge: [B1, A1], pts: [B1, B2, A1], label: 'F₃', flaps: [] },
+            { id: 'F4', parent: 'F3', hinge: [A1, B2], pts: [A1, B2, A2], label: 'F₄', flaps: [makeTrapezoidFlap(B2, A2, A1, w, ins)] }
+          ];
+          foldAndRenderNet(sc, nodes, 'F2', targetFold, '展開圖 B：四連長條型（4 面・3 摺線・3 黏貼瓣）', '70.5°', '#0f766e');
+        }
+      }
+
+      function buildCubeScene(sc) {
+        const a = 0.92;
+        const w = a * 0.17, ins = a * 0.14;
+        const P = (c, r) => [c * a, r * a, 0];
+        const sq = (c, r) => [P(c, r), P(c + 1, r), P(c + 1, r + 1), P(c, r + 1)];
+        const midSq = (c, r) => P(c + 0.5, r + 0.5);
+        const targetFold = Math.PI / 2; // exact 90°
+
+        if (state.cubeNetType === 'cross') {
+          // Cross Net: root F1 at (1,2), top F2 at (1,3), left F3 at (0,2), right F4 at (2,2), front F5 at (1,1), lid F6 at (1,0)
+          const nodes = [
+            { id: 'F1', parent: null, hinge: null, pts: sq(1, 2), label: 'F₁', flaps: [] },
+            {
+              id: 'F2', parent: 'F1', hinge: [P(1, 3), P(2, 3)], pts: sq(1, 3), label: 'F₂',
+              flaps: [
+                makeTrapezoidFlap(P(1, 3), P(1, 4), midSq(1, 3), w, ins),
+                makeTrapezoidFlap(P(2, 3), P(2, 4), midSq(1, 3), w, ins)
+              ]
+            },
+            {
+              id: 'F3', parent: 'F1', hinge: [P(1, 2), P(1, 3)], pts: sq(0, 2), label: 'F₃',
+              flaps: [makeTrapezoidFlap(P(0, 2), P(1, 2), midSq(0, 2), w, ins)]
+            },
+            {
+              id: 'F4', parent: 'F1', hinge: [P(2, 2), P(2, 3)], pts: sq(2, 2), label: 'F₄',
+              flaps: [makeTrapezoidFlap(P(2, 2), P(3, 2), midSq(2, 2), w, ins)]
+            },
+            { id: 'F5', parent: 'F1', hinge: [P(1, 2), P(2, 2)], pts: sq(1, 1), label: 'F₅', flaps: [] },
+            {
+              id: 'F6', parent: 'F5', hinge: [P(1, 1), P(2, 1)], pts: sq(1, 0), label: 'F₆',
+              flaps: [
+                makeTrapezoidFlap(P(1, 0), P(1, 1), midSq(1, 0), w, ins),
+                makeTrapezoidFlap(P(2, 0), P(2, 1), midSq(1, 0), w, ins),
+                makeTrapezoidFlap(P(1, 0), P(2, 0), midSq(1, 0), w, ins)
+              ]
+            }
+          ];
+          foldAndRenderNet(sc, nodes, 'F1', targetFold, '展開圖 A：經典十字型（6 面・5 摺線・7 黏貼瓣）', '90.0°', '#1d4ed8');
+        } else {
+          // Staircase Net: root F1 at (1,1), F2=(0,1), F3=(0,2), F4=(1,0), F5=(2,0), F6=(2,-1)
+          const nodes = [
+            {
+              id: 'F1', parent: null, hinge: null, pts: sq(1, 1), label: 'F₁',
+              flaps: [
+                makeTrapezoidFlap(P(1, 2), P(2, 2), midSq(1, 1), w, ins),
+                makeTrapezoidFlap(P(2, 1), P(2, 2), midSq(1, 1), w, ins)
+              ]
+            },
+            {
+              id: 'F2', parent: 'F1', hinge: [P(1, 1), P(1, 2)], pts: sq(0, 1), label: 'F₂',
+              flaps: [
+                makeTrapezoidFlap(P(0, 1), P(1, 1), midSq(0, 1), w, ins),
+                makeTrapezoidFlap(P(0, 1), P(0, 2), midSq(0, 1), w, ins)
+              ]
+            },
+            {
+              id: 'F3', parent: 'F2', hinge: [P(0, 2), P(1, 2)], pts: sq(0, 2), label: 'F₃',
+              flaps: [makeTrapezoidFlap(P(0, 3), P(1, 3), midSq(0, 2), w, ins)]
+            },
+            {
+              id: 'F4', parent: 'F1', hinge: [P(1, 1), P(2, 1)], pts: sq(1, 0), label: 'F₄',
+              flaps: [makeTrapezoidFlap(P(1, 0), P(2, 0), midSq(1, 0), w, ins)]
+            },
+            { id: 'F5', parent: 'F4', hinge: [P(2, 0), P(2, 1)], pts: sq(2, 0), label: 'F₅', flaps: [] },
+            {
+              id: 'F6', parent: 'F5', hinge: [P(2, 0), P(3, 0)], pts: sq(2, -1), label: 'F₆',
+              flaps: [makeTrapezoidFlap(P(3, -1), P(3, 0), midSq(2, -1), w, ins)]
+            }
+          ];
+          foldAndRenderNet(sc, nodes, 'F1', targetFold, '展開圖 B：對稱階梯型（6 面・5 摺線・7 黏貼瓣）', '90.0°', '#1d4ed8');
+        }
+      }
+
+      /* =======================================================================
+         8. Phase 2: Three Interactive 3D Inquiry Labs
+      ======================================================================= */
+      // Lab 1: Only 5 Platonic Solids — Exact 3D Polyhedral Angle Folding Checker
+      function buildOnlyFiveScene(sc) {
+        const p = state.polyP;
+        const q = state.polyQ;
+        const alpha = ((p - 2) * Math.PI) / p;
+        const sumDeg = q * ((p - 2) * 180) / p;
+        const t = easeInOut(state.t);
+
+        const edgeLen = p === 3 ? 1.35 : p === 4 ? 1.05 : p === 5 ? 0.82 : 0.72;
+        const gamma = (2 * Math.PI) / p;
+
+        // Build local 2D vertices of a regular p-gon starting at (0,0) with edge 0 along +X and last edge along angle alpha
+        const local2D = [[0, 0]];
+        let cx = 0, cy = 0;
+        for (let j = 0; j < p - 1; j++) {
+          cx += edgeLen * Math.cos(j * gamma);
+          cy += edgeLen * Math.sin(j * gamma);
+          local2D.push([cx, cy]);
+        }
+
+        const faceColors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+
+        if (sumDeg < 359.9) {
+          // VALID PLATONIC VERTEX! Smoothly zip the angular defect closed in 3D!
+          // Total azimuthal span interpolates from q*alpha (flat fan) to 2*PI (closed 3D cone)!
+          const totalAz = q * alpha + t * (2 * Math.PI - q * alpha);
+          const stepAz = totalAz / q;
+          // Exact cone polar angle theta from +Z axis so adjacent edges maintain EXACT angle alpha!
+          // sin(theta) = sin(alpha/2) / sin(stepAz/2)
+          const sinTh = Math.min(1, Math.sin(alpha / 2) / Math.sin(stepAz / 2));
+          const cosTh = Math.sqrt(Math.max(0, 1 - sinTh * sinTh));
+
+          // Edges radiating from apex O=(0,0, zLift) downward/outward on cone
+          const zApex = cosTh * edgeLen * 0.75;
+          const apex = [0, 0, zApex];
+          const edges = [];
+          for (let k = 0; k <= q; k++) {
+            const phi = -totalAz / 2 + k * stepAz;
+            edges.push([sinTh * Math.cos(phi), sinTh * Math.sin(phi), -cosTh]);
+          }
+
+          for (let k = 0; k < q; k++) {
+            const u = edges[k];
+            const eNext = edges[k + 1];
+            const projDot = V3.dot(eNext, u);
+            const w = V3.sub(eNext, V3.scale(u, projDot));
+            const v = V3.norm(w);
+
+            const poly3D = local2D.map(([lx, ly]) =>
+              V3.add(apex, V3.add(V3.scale(u, lx), V3.scale(v, ly)))
+            );
+            sc.addPoly(poly3D, {
+              doubleSided: true,
+              frontColor: faceColors[k % faceColors.length],
+              backColor: shadeHex(faceColors[k % faceColors.length], 0.8),
+              alpha: 0.9,
+              stroke: 'rgba(15,23,42,0.75)',
+              lineWidth: 1.8
+            });
+          }
+
+          // Highlight the angular defect gap when flat (t < 0.85)
+          if (t < 0.85) {
+            const gapMid = [Math.cos(Math.PI), Math.sin(Math.PI), 0];
+            sc.addLabel([-1.15, 0, 0.05], `角虧 ${Math.round(360 - sumDeg)}°（摺合後收緊成頂點）`, {
+              color: '#059669', bg: 'rgba(236,253,245,0.92)'
+            });
+          }
+          sc.addPoint(apex, { color: '#0f172a', r: 6, label: '立體頂點' });
+        } else if (Math.abs(sumDeg - 360) < 0.1) {
+          // FLAT TILING (sum = 360°): cannot lift into 3D!
+          for (let k = 0; k < q; k++) {
+            const phi = k * alpha;
+            const u = [Math.cos(phi), Math.sin(phi), 0];
+            const v = [-Math.sin(phi), Math.cos(phi), 0];
+            const poly3D = local2D.map(([lx, ly]) => V3.add(V3.scale(u, lx), V3.scale(v, ly)));
+            sc.addPoly(poly3D, {
+              doubleSided: true,
+              frontColor: faceColors[k % faceColors.length],
+              backColor: faceColors[k % faceColors.length],
+              alpha: 0.86,
+              stroke: 'rgba(15,23,42,0.7)',
+              lineWidth: 1.8
+            });
+          }
+          sc.addPoint([0, 0, 0.02], { color: '#d97706', r: 6.5, label: '360° 剛好鋪平！' });
+        } else {
+          // OVERLAP / IMPOSSIBLE (sum > 360°): polygons collide and overlap with red warning!
+          for (let k = 0; k < q; k++) {
+            const phi = k * alpha;
+            const zSep = k * 0.045 * (0.4 + 0.6 * t);
+            const u = [Math.cos(phi), Math.sin(phi), 0];
+            const v = [-Math.sin(phi), Math.cos(phi), 0];
+            const poly3D = local2D.map(([lx, ly]) => [
+              u[0] * lx + v[0] * ly,
+              u[1] * lx + v[1] * ly,
+              zSep
+            ]);
+            const isOverlap = (k + 1) * ((p - 2) * 180) / p > 360;
+            sc.addPoly(poly3D, {
+              doubleSided: true,
+              frontColor: isOverlap ? '#dc2626' : faceColors[k % faceColors.length],
+              backColor: '#991b1b',
+              alpha: isOverlap ? 0.68 : 0.82,
+              stroke: isOverlap ? '#fef2f2' : 'rgba(15,23,42,0.7)',
+              lineWidth: isOverlap ? 2.2 : 1.6
+            });
+          }
+          sc.addPoint([0, 0, q * 0.05], { color: '#dc2626', r: 7, label: `碰撞重疊 (${Math.round(sumDeg)}° > 360°)` });
+        }
+      }
+
+      // Exact geometry tables for all 5 Platonic solids (for Lab 2 Euler Explorer)
+      function getPlatonicMesh(key) {
+        const phi = (1 + Math.sqrt(5)) / 2;
+        if (key === 'tet') {
+          const verts = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map(v => V3.scale(V3.norm(v), 1.45));
+          const faces = [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]];
+          return { verts, faces };
+        }
+        if (key === 'cube') {
+          const s = 0.92;
+          const verts = [
+            [-s, -s, -s], [s, -s, -s], [s, s, -s], [-s, s, -s],
+            [-s, -s, s],  [s, -s, s],  [s, s, s],  [-s, s, s]
+          ];
+          const faces = [
+            [0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4],
+            [2, 3, 7, 6], [1, 2, 6, 5], [3, 0, 4, 7]
+          ];
+          return { verts, faces };
+        }
+        if (key === 'oct') {
+          const r = 1.42;
+          const verts = [[r, 0, 0], [-r, 0, 0], [0, r, 0], [0, -r, 0], [0, 0, r], [0, 0, -r]];
+          const faces = [
+            [4, 0, 2], [4, 2, 1], [4, 1, 3], [4, 3, 0],
+            [5, 2, 0], [5, 1, 2], [5, 3, 1], [5, 0, 3]
+          ];
+          return { verts, faces };
+        }
+        if (key === 'ico') {
+          const raw = [
+            [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+            [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+            [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
+          ];
+          const verts = raw.map(v => V3.scale(V3.norm(v), 1.42));
+          const faces = [
+            [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
+            [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+            [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+            [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]
+          ];
+          return { verts, faces };
+        }
+        // Dodecahedron: exact dual of icosahedron (face centroids of ico!)
+        const ico = getPlatonicMesh('ico');
+        const verts = ico.faces.map(f => {
+          const c = V3.scale(V3.add(V3.add(ico.verts[f[0]], ico.verts[f[1]]), ico.verts[f[2]]), 1 / 3);
+          return V3.scale(V3.norm(c), 1.42);
+        });
+        // Each icosahedron vertex corresponds to a pentagonal face of the dodecahedron
+        const faces = ico.verts.map((iv, vi) => {
+          const adj = [];
+          ico.faces.forEach((f, fi) => { if (f.includes(vi)) adj.push(fi); });
+          // Order the 5 face indices cyclically around iv
+          const n = V3.norm(iv);
+          const ref = Math.abs(n[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0];
+          const u = V3.norm(V3.cross(n, ref));
+          const v = V3.cross(n, u);
+          adj.sort((a, b) => {
+            const pa = verts[a], pb = verts[b];
+            return Math.atan2(V3.dot(pa, v), V3.dot(pa, u)) - Math.atan2(V3.dot(pb, v), V3.dot(pb, u));
+          });
+          return adj;
+        });
+        return { verts, faces };
+      }
+
+      // Lab 2: Euler Formula V - E + F = 2
+      function buildEulerScene(sc) {
+        const mesh = getPlatonicMesh(state.eulerSolid);
+        const faceColor = state.eulerSolid === 'tet' ? '#10b981'
+          : state.eulerSolid === 'cube' ? '#3b82f6'
+          : state.eulerSolid === 'oct' ? '#0d9488'
+          : state.eulerSolid === 'dod' ? '#8b5cf6' : '#f59e0b';
+
+        // Subtle auto-spin with slider t
+        const spin = (state.t - 1) * Math.PI * 2;
+        const rotZ = p => rotateAroundAxis(p, [0, 0, 0], [0, 0, 1], spin);
+        const verts = mesh.verts.map(rotZ);
+
+        if (state.showF) {
+          mesh.faces.forEach((f) => {
+            sc.addPoly(f.map(i => verts[i]), {
+              doubleSided: true,
+              frontColor: faceColor,
+              backColor: shadeHex(faceColor, 0.78),
+              alpha: 0.56,
+              stroke: state.showE ? 'rgba(15,23,42,0.2)' : 'rgba(15,23,42,0.55)',
+              lineWidth: 1.0
+            });
+          });
+        }
+
+        if (state.showE) {
+          const edgeSet = new Set();
+          mesh.faces.forEach((f) => {
+            for (let i = 0; i < f.length; i++) {
+              const a = f[i], b = f[(i + 1) % f.length];
+              const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+              if (!edgeSet.has(key)) {
+                edgeSet.add(key);
+                sc.addLine(verts[a], verts[b], { color: '#0f172a', width: 2.8, zBias: 0.025 });
+              }
+            }
+          });
+        }
+
+        if (state.showV) {
+          verts.forEach((v, i) => {
+            sc.addPoint(v, { color: '#ea580c', r: 5.8, label: verts.length <= 12 ? `${i + 1}` : '' });
+          });
+        }
+      }
+
+      // Lab 3: Regular Tetrahedron Inscribed in Cube (Volume Ratio 1 : 3 Explosion Cut)
+      function buildInscribedScene(sc) {
+        const s = 0.66; // cube half-side -> full cube side a = 2s (fits cleanly even at 100% explosion)
+        const explode = easeInOut(state.t) * 0.62;
+
+        // 4 Tetrahedron vertices inside cube [-s, s]^3
+        const T = [
+          [s, s, s],
+          [s, -s, -s],
+          [-s, s, -s],
+          [-s, -s, s]
+        ];
+
+        // 4 Cut-off corner right-tetrahedra: each has 1 cube corner + its 3 adjacent tetrahedron vertices!
+        const corners = [
+          { apex: [s, s, -s],   base: [T[0], T[1], T[2]], col: '#3b82f6', lbl: '角錐 1 (1/6)' },
+          { apex: [s, -s, s],   base: [T[0], T[3], T[1]], col: '#10b981', lbl: '角錐 2 (1/6)' },
+          { apex: [-s, s, s],   base: [T[0], T[2], T[3]], col: '#8b5cf6', lbl: '角錐 3 (1/6)' },
+          { apex: [-s, -s, -s], base: [T[1], T[3], T[2]], col: '#ec4899', lbl: '角錐 4 (1/6)' }
+        ];
+
+        // Outer cube reference wireframe
+        if (state.showCubeWire) {
+          const cv = [
+            [-s, -s, -s], [s, -s, -s], [s, s, -s], [-s, s, -s],
+            [-s, -s, s],  [s, -s, s],  [s, s, s],  [-s, s, s]
+          ];
+          const edges = [
+            [0,1],[1,2],[2,3],[3,0],
+            [4,5],[5,6],[6,7],[7,4],
+            [0,4],[1,5],[2,6],[3,7]
+          ];
+          edges.forEach(([i, j]) => {
+            sc.addLine(cv[i], cv[j], { color: '#64748b', width: 1.7, dash: [5, 4], zBias: -0.02 });
+          });
+        }
+
+        // Inner Regular Tetrahedron (Gold / Amber!)
+        if (state.showInnerTet) {
+          const tFaces = [
+            [T[0], T[2], T[1]],
+            [T[0], T[1], T[3]],
+            [T[0], T[3], T[2]],
+            [T[1], T[2], T[3]]
+          ];
+          tFaces.forEach((f) => {
+            sc.addPoly(f, {
+              doubleSided: true,
+              frontColor: '#f59e0b',
+              backColor: '#d97706',
+              alpha: 0.92,
+              stroke: '#78350f',
+              lineWidth: 2.2
+            });
+          });
+          // 6 Face-diagonal edges of the tetrahedron
+          const tEdges = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+          tEdges.forEach(([i, j]) => sc.addLine(T[i], T[j], { color: '#92400e', width: 2.5 }));
+          T.forEach((v, i) => sc.addPoint(v, { color: '#d97706', r: 5.5 }));
+        }
+
+        // 4 Exploding Corner Pyramids
+        if (state.showCorners) {
+          corners.forEach((c) => {
+            const dir = V3.norm(c.apex);
+            const off = V3.scale(dir, explode);
+            const A = V3.add(c.apex, off);
+            const B = c.base.map(p => V3.add(p, off));
+            const cFaces = [
+              [A, B[0], B[1]],
+              [A, B[1], B[2]],
+              [A, B[2], B[0]],
+              [B[0], B[2], B[1]]
+            ];
+            cFaces.forEach((f) => {
+              sc.addPoly(f, {
+                doubleSided: true,
+                frontColor: c.col,
+                backColor: shadeHex(c.col, 0.8),
+                alpha: explode > 0.05 ? 0.62 : 0.34,
+                stroke: 'rgba(15,23,42,0.55)',
+                lineWidth: 1.3
+              });
+            });
+            if (explode > 0.38) {
+              sc.addLabel(A, c.lbl, { color: c.col, bg: 'rgba(255,255,255,0.88)', size: 11 });
+            }
+          });
+        }
+      }
+
+      /* =======================================================================
+         9. Main Render Loop & Camera Animation
+      ======================================================================= */
+      function drawFrame() {
+        ctx.save();
+        ctx.scale(DPR, DPR);
+        ctx.clearRect(0, 0, W, H);
+
+        // Subtle table grid when viewing folding flat paper
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const sc = new Scene3D();
+
+        if (state.phase === 'fold') {
+          if (state.mission === 'tet') buildTetScene(sc);
+          else buildCubeScene(sc);
+        } else {
+          if (state.theoryTab === 0) buildOnlyFiveScene(sc);
+          else if (state.theoryTab === 1) buildEulerScene(sc);
+          else buildInscribedScene(sc);
+        }
+
+        sc.render();
+        ctx.restore();
+      }
+
+      let lastTs = 0;
+      function tick(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        // Smooth camera interpolation
+        state.yaw += (state.targetYaw - state.yaw) * Math.min(1, dt * 8);
+        state.pitch += (state.targetPitch - state.pitch) * Math.min(1, dt * 8);
+
+        // Step / Movie animation
+        if (state.playing) {
+          const speed = (state.phase === 'fold' && state.stepIdx === 1) ? 0.42 : 0.55;
+          state.t = Math.min(1, state.t + dt * speed);
+          syncSliderUI();
+          if (state.t >= 1) {
+            playCreaseSnap();
+            if (state.moviePlaying && state.phase === 'fold') {
+              const total = state.mission === 'tet' ? TET_STEPS.length : CUBE_STEPS.length;
+              if (state.stepIdx < total - 1) {
+                state.stepIdx++;
+                state.t = 0;
+                applyStepCamera();
+                renderChrome();
+                playPaperRustle(0.24, 1500);
+              } else {
+                state.playing = false;
+                state.moviePlaying = false;
+                renderChrome();
+              }
+            } else {
+              state.playing = false;
+              renderChrome();
+            }
+          }
+        }
+
+        drawFrame();
+        requestAnimationFrame(tick);
+      }
+
+      /* =======================================================================
+         10. UI Rendering & Event Bindings
+      ======================================================================= */
+      function applyStepCamera() {
+        if (state.phase === 'fold') {
+          const list = state.mission === 'tet' ? TET_STEPS : CUBE_STEPS;
+          const cam = list[state.stepIdx].cam;
+          state.targetYaw = cam.yaw;
+          state.targetPitch = cam.pitch;
+        } else {
+          if (state.theoryTab === 0) { state.targetYaw = -0.35; state.targetPitch = 0.62; }
+          else if (state.theoryTab === 1) { state.targetYaw = -0.52; state.targetPitch = 0.48; }
+          else { state.targetYaw = -0.62; state.targetPitch = 0.52; }
+        }
+      }
+
+      function syncSliderUI() {
+        const slider = document.getElementById('foldSlider');
+        const val = document.getElementById('sliderVal');
+        const pct = Math.round(state.t * 100);
+        slider.value = pct;
+        val.textContent = `${pct}%`;
+      }
+
+      function renderChrome() {
+        // Phase buttons
+        document.getElementById('btnPhaseFold').classList.toggle('active', state.phase === 'fold');
+        document.getElementById('btnPhaseTheory').classList.toggle('active', state.phase === 'theory');
+
+        // Movie button
+        const btnMovie = document.getElementById('btnMovie');
+        btnMovie.style.display = state.phase === 'fold' ? '' : 'none';
+        btnMovie.classList.toggle('playing', state.moviePlaying);
+        btnMovie.textContent = state.moviePlaying ? '⏸ 停止一鏡到底' : '▶ 一鏡到底播放';
+
+        // Play button
+        const btnPlay = document.getElementById('btnPlayStep');
+        btnPlay.textContent = state.playing ? '⏸ 暫停' : '▶ 播放動畫';
+
+        // Slider label
+        const sLbl = document.getElementById('sliderLabel');
+        if (state.phase === 'fold') {
+          sLbl.textContent = state.stepIdx === 0 ? '預壓邊瓣' : (state.stepIdx === 1 ? '立體摺起' : '邊瓣黏合');
+        } else if (state.theoryTab === 0) {
+          sLbl.textContent = '頂點摺合進度';
+        } else if (state.theoryTab === 1) {
+          sLbl.textContent = '360° 旋轉檢視';
+        } else {
+          sLbl.textContent = '切開 4 個角錐';
+        }
+
+        // Stage Bar Left
+        const left = document.getElementById('stageBarLeft');
+        if (state.phase === 'fold') {
+          const isTet = state.mission === 'tet';
+          const steps = isTet ? TET_STEPS : CUBE_STEPS;
+          const netHtml = isTet
+            ? `<div class="net-tabs">
+                <button class="net-btn ${state.tetNetType === 'big' ? 'active' : ''}" data-net="big">大三角形型</button>
+                <button class="net-btn ${state.tetNetType === 'strip' ? 'active' : ''}" data-net="strip">長條型</button>
+              </div>`
+            : `<div class="net-tabs">
+                <button class="net-btn ${state.cubeNetType === 'cross' ? 'active' : ''}" data-net="cross">十字型</button>
+                <button class="net-btn ${state.cubeNetType === 'stair' ? 'active' : ''}" data-net="stair">階梯型</button>
+              </div>`;
+
+          left.innerHTML = `
+            <div class="mission-tabs">
+              <button class="mission-btn ${isTet ? 'active' : ''}" data-mission="tet">🔺 任務 A：正四面體展開圖</button>
+              <button class="mission-btn cube ${!isTet ? 'active' : ''}" data-mission="cube">🧊 任務 B：正六面體展開圖</button>
+            </div>
+            ${netHtml}
+            <div class="stage-steps-row">
+              ${steps.map((s, i) => `<button class="stage-btn ${i === state.stepIdx ? 'active' : ''}" data-step="${i}">${s.short}</button>`).join('')}
+            </div>
+          `;
+          left.querySelectorAll('[data-mission]').forEach(b => b.addEventListener('click', () => {
+            state.mission = b.dataset.mission;
+            state.stepIdx = 0;
+            state.t = 0;
+            state.playing = true;
+            state.moviePlaying = false;
+            applyStepCamera();
+            playPaperRustle();
+            renderChrome();
+          }));
+          left.querySelectorAll('[data-net]').forEach(b => b.addEventListener('click', () => {
+            if (state.mission === 'tet') state.tetNetType = b.dataset.net;
+            else state.cubeNetType = b.dataset.net;
+            state.t = 0;
+            state.playing = true;
+            state.moviePlaying = false;
+            playPaperRustle();
+            renderChrome();
+          }));
+          left.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+            state.stepIdx = Number(b.dataset.step);
+            state.t = 0;
+            state.playing = true;
+            state.moviePlaying = false;
+            applyStepCamera();
+            playPaperRustle();
+            renderChrome();
+          }));
+
+          const cur = steps[state.stepIdx];
+          document.getElementById('hudStatus').textContent = `${isTet ? '正四面體展開圖' : '正六面體展開圖'}｜步驟 ${state.stepIdx + 1} / ${steps.length}`;
+          document.getElementById('bannerHint').textContent = cur.title;
+          document.getElementById('bannerMeta').textContent = '滑鼠拖曳旋轉 3D・滾輪縮放';
+          document.getElementById('canvasLegend').style.display = 'flex';
+        } else {
+          const tabs = ['1. 唯有五種多面角實驗', '2. 尤拉公式 V−E+F=2', '3. 正四面體內接立方體 (1:3)'];
+          left.innerHTML = `
+            <div class="stage-steps-row">
+              ${tabs.map((lbl, i) => `<button class="stage-btn theory-btn ${i === state.theoryTab ? 'active' : ''}" data-ttab="${i}">${lbl}</button>`).join('')}
+            </div>
+          `;
+          left.querySelectorAll('[data-ttab]').forEach(b => b.addEventListener('click', () => {
+            state.theoryTab = Number(b.dataset.ttab);
+            state.playing = false;
+            state.t = state.theoryTab === 2 ? 0.55 : 1;
+            applyStepCamera();
+            renderChrome();
+          }));
+
+          const names = ['唯有五種柏拉圖立體｜3D 多面角摺合檢驗器', '尤拉公式｜頂點 V、稜邊 E、面 F 透視', '空間幾何大揭秘｜正四面體與正六面體體積比 1:3'];
+          document.getElementById('hudStatus').textContent = `數學探究實驗 ${state.theoryTab + 1} / 3`;
+          document.getElementById('bannerHint').textContent = names[state.theoryTab];
+          document.getElementById('bannerMeta').textContent = '互動實驗・自由拖曳 3D 觀察';
+          document.getElementById('canvasLegend').style.display = 'none';
+        }
+
+        syncSliderUI();
+        renderSidePanel();
+      }
+
+      function renderSidePanel() {
+        const panel = document.getElementById('sidePanel');
+
+        if (state.phase === 'fold') {
+          const list = state.mission === 'tet' ? TET_STEPS : CUBE_STEPS;
+          const cur = list[state.stepIdx];
+          const isTet = state.mission === 'tet';
+
+          panel.innerHTML = `
+            <div class="step-header">
+              <div>
+                <span class="step-kicker ${isTet ? 'teal' : ''}">${isTet ? '任務 A｜單張正四面體展開圖（共 3 步）' : '任務 B｜單張正六面體展開圖（共 3 步）'}</span>
+                <h2 class="step-title">${cur.title}</h2>
+              </div>
+            </div>
+
+            <div class="mantra-pill">✨ ${cur.mantra}</div>
+
+            <p class="step-desc">${cur.desc}</p>
+
+            <div class="tip-box ${isTet ? '' : 'warn'}">
+              <strong>💡 課堂實作與數學提示</strong>
+              ${cur.tip}
+            </div>
+
+            <div class="ctrl-section">
+              <div class="ctrl-title">🎨 底圖色紙配色切換（護眼和紙色）</div>
+              <div class="swatch-row">
+                ${WASHI_PALETTES.map((p, idx) => `
+                  <button class="swatch ${idx === state.paletteIdx ? 'active' : ''}"
+                    style="background:${p.back}" title="${p.name}" data-pal="${idx}"></button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="ctrl-section">
+              <div class="ctrl-title">📦 本展開圖規格一覽（剪下即摺）</div>
+              <div class="stat-grid">
+                <div class="stat-box"><div class="num">1 張</div><div class="lbl">A4 展開底圖</div></div>
+                <div class="stat-box"><div class="num">${isTet ? '4.33 cm' : '3.60 cm'}</div><div class="lbl">成品邊長</div></div>
+                <div class="stat-box"><div class="num">${isTet ? '3 摺・3 瓣' : '5 摺・7 瓣'}</div><div class="lbl">F−1 / V−1</div></div>
+              </div>
+            </div>
+
+            <div class="step-nav">
+              <button class="nav-btn" id="btnPrev" ${state.stepIdx === 0 ? 'disabled' : ''}>← 上一步</button>
+              <button class="nav-btn next" id="btnNext">${state.stepIdx < list.length - 1 ? '下一步 →' : (isTet ? '前往任務 B：正六面體 →' : '進入第二篇：數學探究 →')}</button>
+            </div>
+          `;
+
+          panel.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('click', () => {
+            state.paletteIdx = Number(b.dataset.pal);
+            renderSidePanel();
+          }));
+          document.getElementById('btnPrev').addEventListener('click', () => {
+            if (state.stepIdx > 0) {
+              state.stepIdx--;
+              state.t = 0;
+              state.playing = true;
+              applyStepCamera();
+              playPaperRustle();
+              renderChrome();
+            }
+          });
+          document.getElementById('btnNext').addEventListener('click', () => {
+            if (state.stepIdx < list.length - 1) {
+              state.stepIdx++;
+              state.t = 0;
+              state.playing = true;
+              applyStepCamera();
+              playPaperRustle();
+              renderChrome();
+            } else if (isTet) {
+              state.mission = 'cube';
+              state.stepIdx = 0;
+              state.t = 0;
+              state.playing = true;
+              applyStepCamera();
+              playPaperRustle();
+              renderChrome();
+            } else {
+              state.phase = 'theory';
+              state.theoryTab = 0;
+              state.playing = false;
+              state.t = 1;
+              applyStepCamera();
+              renderChrome();
+            }
+          });
+          return;
+        }
+
+        // Phase 2: Theory Labs
+        if (state.theoryTab === 0) {
+          const p = state.polyP, q = state.polyQ;
+          const alpha = ((p - 2) * 180) / p;
+          const sum = q * alpha;
+          const defect = 360 - sum;
+
+          let solidName = '';
+          if (p === 3 && q === 3) solidName = '正四面體';
+          else if (p === 3 && q === 4) solidName = '正八面體';
+          else if (p === 3 && q === 5) solidName = '正二十面體';
+          else if (p === 4 && q === 3) solidName = '正六面體';
+          else if (p === 5 && q === 3) solidName = '正十二面體';
+
+          const statusCls = sum < 360 ? 'ok' : (sum === 360 ? 'flat' : 'bad');
+          const statusMsg = sum < 360
+            ? `✅ 成立！${q} × ${alpha}° = ${sum}° < 360°（角虧 ${defect}°）→ 【${solidName}】`
+            : sum === 360
+            ? `⚠️ 剛好鋪平！${q} × ${alpha}° = 360° → 只能形成「平面密鋪」，無法圍成立體！`
+            : `❌ 不可能！${q} × ${alpha}° = ${sum}° > 360° → 紙片互相碰撞重疊！`;
+
+          const pList = [3, 4, 5, 6];
+          const qList = [3, 4, 5, 6];
+
+          panel.innerHTML = `
+            <div>
+              <span class="step-kicker purple">探究實驗 1｜不等式窮舉證明</span>
+              <h2 class="step-title">為什麼宇宙中只有 5 種正多面體？</h2>
+            </div>
+
+            <div class="ctrl-section">
+              <div class="ctrl-title">① 選擇面的形狀（正 p 邊形）</div>
+              <div class="pill-group">
+                ${[[3,'正△ (60°)'],[4,'正方形 (90°)'],[5,'正五邊 (108°)'],[6,'正六邊 (120°)']].map(([val, txt]) =>
+                  `<button class="choice-btn ${p === val ? 'active' : ''}" data-p="${val}">${txt}</button>`
+                ).join('')}
+              </div>
+              <div class="ctrl-title">② 選擇每個頂點匯集的面數（q 個面，至少 3 個）</div>
+              <div class="pill-group">
+                ${qList.map(val =>
+                  `<button class="choice-btn ${q === val ? 'active' : ''}" data-q="${val}">q = ${val}</button>`
+                ).join('')}
+              </div>
+            </div>
+
+            <div class="status-banner ${statusCls}">${statusMsg}</div>
+
+            <div class="ctrl-section">
+              <div class="ctrl-title">📊 完整窮舉表（點擊任一格立即 3D 測試！）</div>
+              <table class="mini-tbl">
+                <thead>
+                  <tr><th>p \\ q</th><th>q = 3</th><th>q = 4</th><th>q = 5</th><th>q = 6</th></tr>
+                </thead>
+                <tbody>
+                  ${pList.map(pv => {
+                    const a = ((pv - 2) * 180) / pv;
+                    return `<tr><th>正${pv}邊</th>${qList.map(qv => {
+                      const s = a * qv;
+                      const cls = s < 360 ? 'cell-ok' : (s === 360 ? 'cell-flat' : 'cell-bad');
+                      const sel = (pv === p && qv === q) ? 'cell-sel' : '';
+                      const tag = (pv===3&&qv===3)?'正4':(pv===3&&qv===4)?'正8':(pv===3&&qv===5)?'正20':(pv===4&&qv===3)?'正6':(pv===5&&qv===3)?'正12':(s===360?'鋪平':'✗');
+                      return `<td class="cell-btn ${cls} ${sel}" data-cell="${pv},${qv}">${s}°<br/>${tag}</td>`;
+                    }).join('')}</tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="tip-box purple">
+              <strong>📌 凸多面角必要條件</strong>
+              正 p 邊形每個內角為 (p−2)·180°/p，每個頂點至少需 3 個面（q ≥ 3），且內角和必須嚴格小於 360°：q·(p−2)/p &lt; 2，化簡得 (p−2)(q−2) &lt; 4，整數解恰好只有 5 組！
+            </div>
+          `;
+
+          panel.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+            state.polyP = Number(b.dataset.p);
+            state.t = 0; state.playing = true;
+            playPaperRustle(0.18, 1350);
+            renderSidePanel();
+          }));
+          panel.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+            state.polyQ = Number(b.dataset.q);
+            state.t = 0; state.playing = true;
+            playPaperRustle(0.18, 1350);
+            renderSidePanel();
+          }));
+          panel.querySelectorAll('[data-cell]').forEach(td => td.addEventListener('click', () => {
+            const [pv, qv] = td.dataset.cell.split(',').map(Number);
+            state.polyP = pv; state.polyQ = qv;
+            state.t = 0; state.playing = true;
+            playPaperRustle(0.18, 1350);
+            renderSidePanel();
+          }));
+          return;
+        }
+
+        if (state.theoryTab === 1) {
+          const info = PLATONIC_INFO[state.eulerSolid];
+          panel.innerHTML = `
+            <div>
+              <span class="step-kicker purple">探究實驗 2｜拓撲不變量</span>
+              <h2 class="step-title">尤拉公式：V − E + F = 2</h2>
+            </div>
+
+            <div class="ctrl-section">
+              <div class="ctrl-title">選擇柏拉圖正多面體（點選即時透視）</div>
+              <div class="pill-group">
+                ${[['tet','正四面體'],['cube','正六面體'],['oct','正八面體'],['dod','正十二面體'],['ico','正二十面體']].map(([k, txt]) =>
+                  `<button class="choice-btn ${state.eulerSolid === k ? 'active' : ''}" data-solid="${k}">${txt}</button>`
+                ).join('')}
+              </div>
+              <div class="chk-row">
+                <label><input type="checkbox" id="chkV" ${state.showV ? 'checked' : ''} /> 顯示頂點 V</label>
+                <label><input type="checkbox" id="chkE" ${state.showE ? 'checked' : ''} /> 顯示稜邊 E</label>
+                <label><input type="checkbox" id="chkF" ${state.showF ? 'checked' : ''} /> 顯示面 F</label>
+              </div>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-box"><div class="num" style="color:#ea580c">${info.V}</div><div class="lbl">頂點數 V</div></div>
+              <div class="stat-box"><div class="num" style="color:#0f172a">${info.E}</div><div class="lbl">稜邊數 E</div></div>
+              <div class="stat-box"><div class="num" style="color:#0d9488">${info.F}</div><div class="lbl">面數 F</div></div>
+            </div>
+
+            <div class="formula-box">
+              <strong>${info.name}（${info.faceName}，每頂點 ${info.q} 邊）</strong>
+              <div class="eq">V − E + F = ${info.V} − ${info.E} + ${info.F} = 2</div>
+              <div>雙重計數驗算：</div>
+              <div>• 每條稜被 2 面共用：p·F = ${info.p}×${info.F} = ${info.p * info.F} = 2E</div>
+              <div>• 每條稜連 2 頂點：q·V = ${info.q}×${info.V} = ${info.q * info.V} = 2E</div>
+            </div>
+
+            <div class="tip-box purple">
+              <strong>🔍 單元伏筆觀察</strong>
+              ${info.note}。試著切換「正六面體」與「正八面體」，觀察它們的 V 與 F 竟然完全互換，稜邊 E 卻同樣是 12！這就是下一單元的「對偶魔法」！
+            </div>
+          `;
+
+          panel.querySelectorAll('[data-solid]').forEach(b => b.addEventListener('click', () => {
+            state.eulerSolid = b.dataset.solid;
+            playCreaseSnap();
+            renderSidePanel();
+          }));
+          document.getElementById('chkV').addEventListener('change', e => { state.showV = e.target.checked; });
+          document.getElementById('chkE').addEventListener('change', e => { state.showE = e.target.checked; });
+          document.getElementById('chkF').addEventListener('change', e => { state.showF = e.target.checked; });
+          return;
+        }
+
+        // Lab 3: Inscribed Tetrahedron in Cube (1:3 Volume Proof)
+        panel.innerHTML = `
+          <div>
+            <span class="step-kicker purple">探究實驗 3｜空間切割神招</span>
+            <h2 class="step-title">正四面體藏在正六面體裡（體積比 1 : 3）</h2>
+          </div>
+
+          <p class="step-desc">
+            在邊長為 <strong>a</strong> 的正立方體中，任選互不相鄰的 4 個頂點連線（共 6 條面對角線），竟能完美切出一個<strong>正四面體</strong>！拖曳下方「切開 4 個角錐」滑桿，親眼見證剩餘空間恰為 4 個全等直角三角錐！
+          </p>
+
+          <div class="ctrl-section">
+            <div class="ctrl-title">顯示圖層切換</div>
+            <div class="chk-row">
+              <label><input type="checkbox" id="chkCubeW" ${state.showCubeWire ? 'checked' : ''} /> 立方體外框</label>
+              <label><input type="checkbox" id="chkCorners" ${state.showCorners ? 'checked' : ''} /> 4 個角落直角三角錐</label>
+              <label><input type="checkbox" id="chkInner" ${state.showInnerTet ? 'checked' : ''} /> 內部正四面體</label>
+            </div>
+          </div>
+
+          <div class="formula-box">
+            <strong>📐 四步秒殺正四面體體積公式</strong>
+            <div>1. 立方體邊長 a，體積 = <strong>a³</strong></div>
+            <div>2. 內接正四面體邊長 L = 面對角線 = <strong>√2 · a</strong></div>
+            <div>3. 每個角落直角三角錐體積：</div>
+            <div class="eq">V角 = 1/3 × (1/2 a²) × a = 1/6 a³</div>
+            <div>4. 扣掉 4 個角落即得正四面體體積：</div>
+            <div class="eq">V正四 = a³ − 4 × (1/6 a³) = 1/3 a³</div>
+          </div>
+
+          <div class="tip-box purple">
+            <strong>🌟 高中空間幾何超級結論</strong>
+            由 a = L / √2 代回，立刻得到邊長為 L 的任意正四面體體積公式：<strong>V = (√2 / 12) L³</strong>，完全不用硬背正四面體的高！
+          </div>
+        `;
+        document.getElementById('chkCubeW').addEventListener('change', e => { state.showCubeWire = e.target.checked; });
+        document.getElementById('chkCorners').addEventListener('change', e => { state.showCorners = e.target.checked; });
+        document.getElementById('chkInner').addEventListener('change', e => { state.showInnerTet = e.target.checked; });
+      }
+
+      /* =======================================================================
+         11. Global Button & Pointer Interactions
+      ======================================================================= */
+      document.getElementById('btnPhaseFold').addEventListener('click', () => {
+        state.phase = 'fold';
+        state.playing = false;
+        state.moviePlaying = false;
+        state.t = 1;
+        applyStepCamera();
+        renderChrome();
+      });
+      document.getElementById('btnPhaseTheory').addEventListener('click', () => {
+        state.phase = 'theory';
+        state.playing = false;
+        state.moviePlaying = false;
+        state.t = state.theoryTab === 2 ? 0.55 : 1;
+        applyStepCamera();
+        renderChrome();
+      });
+
+      document.getElementById('btnSound').addEventListener('click', (e) => {
+        soundOn = !soundOn;
+        e.currentTarget.textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關';
+        if (soundOn) playCreaseSnap();
+      });
+
+      document.getElementById('btnTheme').addEventListener('click', (e) => {
+        const root = document.documentElement;
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        e.currentTarget.textContent = next === 'dark' ? '☀️ 亮色白板' : '🌙 暗色投影';
+      });
+
+      document.getElementById('btnPlayStep').addEventListener('click', () => {
+        if (state.playing) {
+          state.playing = false;
+          state.moviePlaying = false;
+        } else {
+          if (state.t >= 0.99) state.t = 0;
+          state.playing = true;
+          playPaperRustle(0.22, 1450);
+        }
+        renderChrome();
+      });
+
+      document.getElementById('btnReplayStep').addEventListener('click', () => {
+        state.t = 0;
+        state.playing = true;
+        state.moviePlaying = false;
+        playPaperRustle(0.22, 1450);
+        renderChrome();
+      });
+
+      document.getElementById('btnMovie').addEventListener('click', () => {
+        if (state.moviePlaying) {
+          state.moviePlaying = false;
+          state.playing = false;
+        } else {
+          state.stepIdx = 0;
+          state.t = 0;
+          state.playing = true;
+          state.moviePlaying = true;
+          applyStepCamera();
+          playPaperRustle(0.25, 1500);
+        }
+        renderChrome();
+      });
+
+      document.getElementById('foldSlider').addEventListener('input', (e) => {
+        state.playing = false;
+        state.moviePlaying = false;
+        state.t = Number(e.target.value) / 100;
+        syncSliderUI();
+        document.getElementById('btnPlayStep').textContent = '▶ 播放動畫';
+      });
+
+      document.getElementById('camTop').addEventListener('click', () => {
+        state.targetYaw = 0;
+        state.targetPitch = 0.05;
+      });
+      document.getElementById('camIso').addEventListener('click', () => {
+        state.targetYaw = -0.58;
+        state.targetPitch = 0.52;
+      });
+      document.getElementById('camReset').addEventListener('click', () => {
+        state.zoom = 1.0;
+        applyStepCamera();
+      });
+
+      // Pointer drag for 360° 3D rotation
+      let dragging = false, lastX = 0, lastY = 0;
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        state.targetYaw += dx * 0.01;
+        state.targetPitch = Math.max(-1.45, Math.min(1.45, state.targetPitch + dy * 0.01));
+        state.yaw = state.targetYaw;
+        state.pitch = state.targetPitch;
+      });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointercancel', () => { dragging = false; });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.zoom = Math.max(0.55, Math.min(1.85, state.zoom * (e.deltaY > 0 ? 0.93 : 1.07)));
+      }, { passive: false });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Init
+      resizeCanvas();
+      applyStepCamera();
+      renderChrome();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

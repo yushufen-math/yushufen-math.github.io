@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>銳角三等分摺紙互動教學網（阿部恒摺紙法・高一數學探究）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 50%, #f0fdfa 100%);
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .container {
+      max-width: 900px;
+      width: 100%;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .lead {
+      font-size: 15px;
+      color: #475569;
+      max-width: 640px;
+      margin: 0 auto;
+      line-height: 1.65;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 24px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px rgba(37, 99, 235, 0.14);
+      border-color: #93c5fd;
+    }
+    .icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+    .icon.blue { background: #eff6ff; color: #2563eb; }
+    .icon.teal { background: #f0fdfa; color: #0f766e; }
+    .card h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.65;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .cta.teal { background: #0f766e; }
+    footer {
+      text-align: center;
+      margin-top: 26px;
+      font-size: 12.5px;
+      color: #64748b;
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <main class="container">
+    <div style="display:flex;justify-content:flex-start;margin-bottom:14px;"><a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;border:1px solid #cbd5e1;background:rgba(255,255,255,0.92);color:#0f172a;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 8px rgba(15,23,42,0.06);">← 課程總目錄</a><a href="../student.html#u3" style="margin-left:6px;background:#174997;color:white;padding:10px;border-radius:10px;font-size:14px;text-decoration:none">單元小測驗 →</a></div>
+    <header class="hero">
+      <div class="pill">高一數學探究與實作・摺紙幾何教學資源</div>
+      <h1>銳角三等分摺紙互動教學網</h1>
+      <p class="lead">
+        破解古希臘尺規作圖三大難題！先用一張雙面色紙透過<strong>真實 3D 曲面六步摺紙動畫</strong>直觀學會阿部恒（Hisashi Abe）三等分角法，再透過<strong>五步全等證明</strong>與<strong>高一三角比學習單</strong>深入探究背後原理。
+      </p>
+    </header>
+
+    <section class="grid">
+      <a class="card" href="./simulator.html">
+        <div>
+          <div class="icon blue">🧊</div>
+          <h2>3D 摺紙動態教學模擬器</h2>
+          <p>
+            第一篇以真實 3D 彎曲色紙、一鏡到底六步動畫與逼真摺紙音效帶學生學會怎麼摺；第二篇提供互動公理六挑戰、五步全等幾何證明（RHS／SAS）與雙拋物線公切線三次方程解析。
+          </p>
+          <div class="tags">
+            <span class="tag">真實 3D 曲面摺紙</span>
+            <span class="tag">一鏡到底 6 步動畫</span>
+            <span class="tag">離線摺紙音效</span>
+            <span class="tag">五步全等證明</span>
+          </div>
+        </div>
+        <div class="cta">進入 3D 互動模擬器 ➜</div>
+      </a>
+
+      <a class="card" href="./worksheet.html">
+        <div>
+          <div class="icon teal">🖨️</div>
+          <h2>高一探究學習單與 15 cm 底圖</h2>
+          <p>
+            四頁 A4 精準原比例列印版：正面六步實作檢核與實測表格，背面五步填空證明、高一三角比邊界計算與鈍角延伸，附兩款 15×15 cm 可剪裁實體摺紙底圖（60° 經典版＋自由角版）與一鍵紅字教師解答版。
+          </p>
+          <div class="tags">
+            <span class="tag">A4 雙面學習單</span>
+            <span class="tag">學生版／紅字教師版</span>
+            <span class="tag">15×15 cm 實體底圖</span>
+            <span class="tag">一鍵列印 PDF</span>
+          </div>
+        </div>
+        <div class="cta teal">開啟學習單與底圖 ➜</div>
+      </a>
+    </section>
+
+    <footer>
+      阿部恒（Hisashi Abe）銳角三等分摺紙法｜課堂白板投影・學生自學・A4 實體列印完全離線可用
+    </footer>
+  </main>
+</body>
+</html>

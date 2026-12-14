@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 08｜A4 紙的白銀比例 √2 與黃金矩形 φ 互動教學網</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 45%, #fefce8 100%);
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .container { max-width: 940px; width: 100%; }
+    .hero { text-align: center; margin-bottom: 24px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 14px; border-radius: 999px;
+      background: #e0f2fe; color: #0369a1;
+      font-size: 13px; font-weight: 800; margin-bottom: 11px;
+      border: 1px solid #bae6fd;
+    }
+    h1 { font-size: clamp(24px, 4vw, 35px); font-weight: 900; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .lead { font-size: 15px; color: #475569; max-width: 710px; margin: 0 auto; line-height: 1.68; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 18px; margin-top: 22px; }
+    .card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px;
+      text-decoration: none; color: inherit; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(2, 132, 199, 0.15); border-color: #7dd3fc; }
+    .icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; margin-bottom: 12px;
+    }
+    .icon.sky { background: #e0f2fe; color: #0284c7; }
+    .icon.amber { background: #fef3c7; color: #d97706; }
+    .card h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: #475569; line-height: 1.65; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: #f1f5f9; color: #334155; }
+    .cta {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff;
+    }
+    .cta.amber { background: linear-gradient(135deg, #d97706, #ea580c); }
+
+    .material-bar {
+      margin-top: 18px; background: #ffffff; border: 1px solid #e2e8f0;
+      border-radius: 14px; padding: 13px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13px; color: #334155;
+    }
+    .material-bar strong { color: #0f172a; }
+    footer { text-align: center; margin-top: 22px; font-size: 12.5px; color: #64748b; }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <main class="container">
+    <div style="display:flex;justify-content:flex-start;margin-bottom:14px;"><a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;border:1px solid #cbd5e1;background:rgba(255,255,255,0.92);color:#0f172a;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 8px rgba(15,23,42,0.06);">← 課程總目錄</a><a href="../student.html#u8" style="margin-left:6px;background:#174997;color:white;padding:10px;border-radius:10px;font-size:14px;text-decoration:none">單元小測驗 →</a></div>
+    <header class="hero">
+      <div class="pill">✦ 摺紙裡的數學世界・UNIT 08・國二～高一數學探究與實作</div>
+      <h1>A4 紙的白銀比例 √2 與黃金矩形 φ</h1>
+      <p class="lead">
+        每天都在用的 A4 影印紙，為什麼對半剪成 A5 後長寬比竟然完全不變？先用 <strong>1 張 A4 紙</strong>免量角器驗證 <strong>√2 相似定律</strong>與摺出<strong>正八邊形</strong>，再用 <strong>1 張正方形色紙</strong> 4 步摺出精準 <strong>黃金矩形（φ ≈ 1.618）</strong>與黃金螺線！
+      </p>
+    </header>
+
+    <section class="grid">
+      <a class="card" href="./simulator.html">
+        <div>
+          <div class="icon sky">📄</div>
+          <h2>3D 實體摺紙與無理數比例學習器</h2>
+          <p>
+            第一篇以 3D 翻摺動畫示範「A4 紙驗證 √2 與 4 步摺出正八邊形」與「正方形免尺規 4 步摺出黃金矩形」；第二篇提供「ISO A0～A6 無限對切實驗」「白銀比例 √2 vs 黃金比例 φ 螺線對決」與「tan 22.5° = √2 − 1 正八邊形面積驗證」！
+          </p>
+          <div class="tags">
+            <span class="tag">A4 紙 4 步正八邊形</span>
+            <span class="tag">正方形 4 步黃金矩形</span>
+            <span class="tag">ISO A0–A6 面積等比</span>
+            <span class="tag">黃金螺線互動動畫</span>
+          </div>
+        </div>
+        <div class="cta">進入 3D 互動學習器 ➜</div>
+      </a>
+
+      <a class="card" href="./worksheet.html">
+        <div>
+          <div class="icon amber">🖨️</div>
+          <h2>A4 探究學習單與 100% 原比例摺線底圖</h2>
+          <p>
+            四頁式 A4 課堂學習單：第 1–2 頁涵蓋實作檢核、A0–A6 規格推算、白銀比例 √2 唯一性證明、tan 22.5° = √2 − 1 與黃金矩形 φ 嚴謹推導；第 3–4 頁附 A4 比例正八邊形底圖與 15×15 cm 黃金矩形螺線底圖，支援紅字教師解答版切換。
+          </p>
+          <div class="tags">
+            <span class="tag">A4 雙面探究學習單</span>
+            <span class="tag">學生版／紅字教師版</span>
+            <span class="tag">正八邊形精準摺線底圖</span>
+            <span class="tag">15cm 黃金矩形底圖</span>
+          </div>
+        </div>
+        <div class="cta amber">開啟學習單與底圖 ➜</div>
+      </a>
+    </section>
+
+    <section class="material-bar">
+      <div><strong>📦 課堂材料準備：</strong>隨手可得的 <strong>A4 影印紙 1 張</strong> ＋ <strong>15 × 15 cm 正方形色紙 1 張</strong>（免剪刀免膠水即可體驗核心摺法！）</div>
+      <div>核心無理數：<strong>√2 ≈ 1.414</strong>｜<strong>tan 22.5° = √2 − 1</strong>｜<strong>φ = (1 + √5)/2 ≈ 1.618</strong></div>
+    </section>
+
+    <footer>
+      摺紙裡的數學世界｜UNIT 08：A4 白銀比例 √2 × 黃金矩形 φ｜課堂投影與離線列印完全可用
+    </footer>
+  </main>
+</body>
+</html>

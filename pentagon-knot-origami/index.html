@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 10｜一條紙帶打結變「正五邊形」與黃金五芒星</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      background: linear-gradient(135deg, #fffbeb 0%, #f8fafc 45%, #f5f3ff 100%);
+      color: #0f172a; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+    }
+    .container { max-width: 940px; width: 100%; }
+    .hero { text-align: center; margin-bottom: 24px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 999px; background: #fef3c7; color: #b45309; font-size: 13px; font-weight: 800; margin-bottom: 11px; border: 1px solid #fde68a; }
+    h1 { font-size: clamp(24px, 4vw, 35px); font-weight: 900; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .lead { font-size: 15px; color: #475569; max-width: 710px; margin: 0 auto; line-height: 1.68; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 18px; margin-top: 22px; }
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px;
+      text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.06); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(217,119,6,0.16); border-color: #fcd34d; }
+    .icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px; }
+    .icon.gold { background: #fef3c7; color: #b45309; }
+    .icon.violet { background: #f5f3ff; color: #7c3aed; }
+    .card h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: #475569; line-height: 1.65; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: #f1f5f9; color: #334155; }
+    .cta { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 700; background: linear-gradient(135deg, #d97706, #ea580c); color: #fff; }
+    .cta.violet { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+    .material-bar { margin-top: 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 13px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: #334155; }
+    .material-bar strong { color: #0f172a; }
+    footer { text-align: center; margin-top: 22px; font-size: 12.5px; color: #64748b; }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <main class="container">
+    <div style="display:flex;justify-content:flex-start;margin-bottom:14px;"><a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;border:1px solid #cbd5e1;background:rgba(255,255,255,0.92);color:#0f172a;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 8px rgba(15,23,42,0.06);">← 課程總目錄</a><a href="../student.html#u10" style="margin-left:6px;background:#174997;color:white;padding:10px;border-radius:10px;font-size:14px;text-decoration:none">單元小測驗 →</a></div>
+    <header class="hero">
+      <div class="pill">✦ 摺紙裡的數學世界・UNIT 10・國二～高一超人氣魔術幾何課</div>
+      <h1>一條紙帶打結變「正五邊形」與黃金五芒星</h1>
+      <p class="lead">
+        不用量角器、不用圓規，只拿一條長紙帶打一個普通的<strong>單結</strong>輕輕拉平——竟然自動誕生內角精準 <strong>108°</strong> 的正五邊形！舉起來對光透視，裡面更藏著閃耀的<strong>黃金五芒星</strong>，捏一下還能膨脹成童年最愛的<strong>3D 立體幸運星</strong>！
+      </p>
+    </header>
+
+    <section class="grid">
+      <a class="card" href="./simulator.html">
+        <div>
+          <div class="icon gold">⭐</div>
+          <h2>3D 紙帶打結與黃金五芒星學習器</h2>
+          <p>
+            第一篇以 3D 動態展示「紙帶繞結 → 拉緊壓平正五邊形 → 對光透視五芒星 → 展開解密 72° 等腰梯形」；第二篇帶來「對光透視黃金比例測量儀」「36°–72°–72° 黃金三角形相似證明」與「3D 立體幸運星一鍵膨脹」！
+          </p>
+          <div class="tags">
+            <span class="tag">單結拉平變正五邊形</span>
+            <span class="tag">對光透視黃金五芒星</span>
+            <span class="tag">36°–72°–72° 相似證明</span>
+            <span class="tag">3D 立體幸運星膨脹</span>
+          </div>
+        </div>
+        <div class="cta">進入 3D 互動學習器 ➜</div>
+      </a>
+
+      <a class="card" href="./worksheet.html">
+        <div>
+          <div class="icon violet">🖨️</div>
+          <h2>A4 探究學習單與 6 條精準紙帶底圖</h2>
+          <p>
+            四頁式 A4 課堂學習單：第 1–2 頁引導紙帶實測驗算 d/s = φ、證明 72° 等腰梯形與黃金三角形推導 cos 36° = φ/2；第 3 頁直接附上 <strong>6 條 2.2 × 20.5 cm 精準剪裁紙帶</strong>（含 72° 輔助線與自由打結款），第 4 頁附大型黃金五芒星實測圖！
+          </p>
+          <div class="tags">
+            <span class="tag">A4 雙面探究學習單</span>
+            <span class="tag">學生版／紅字教師版</span>
+            <span class="tag">6 條即剪打結紙帶</span>
+            <span class="tag">大型五芒星實測圖</span>
+          </div>
+        </div>
+        <div class="cta violet">開啟學習單與底圖 ➜</div>
+      </a>
+    </section>
+
+    <section class="material-bar">
+      <div><strong>📦 課堂材料準備：</strong>列印第 3 頁剪下 <strong>2.2 × 20.5 cm 長紙帶</strong>（或直接沿 A4 紙長邊裁出寬 2.5 cm 紙條即可，免膠水！）</div>
+      <div>核心數值：<strong>內角 108°</strong>｜<strong>d / s = φ ≈ 1.618</strong>｜<strong>cos 36° = φ / 2</strong></div>
+    </section>
+
+    <footer>
+      摺紙裡的數學世界｜UNIT 10：紙帶打結正五邊形 × 黃金五芒星 × 立體幸運星｜課堂投影與離線列印完全可用
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>圓錐曲線摺紙三合一探究學習單與底圖（拋物線・橢圓・雙曲線）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      line-height: 1.44;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Sticky Screen Toolbar */
+    .toolbar {
+      position: sticky; top: 0; z-index: 50;
+      background: #ffffff; border-bottom: 1px solid #cbd5e1;
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tlabel { font-size: 12px; font-weight: 700; color: #475569; }
+    .tbtn {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .tbtn:hover { background: #f1f5f9; }
+    .tbtn.active { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+    .tbtn.print-btn { background: #0f766e; color: #ffffff; border-color: #0f766e; }
+    .tbtn.print-btn:hover { background: #115e59; }
+    select.tselect {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f8fafc; font-size: 13px; font-weight: 600; color: #0f172a;
+      font-family: inherit; cursor: pointer;
+    }
+
+    .pages-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 18px; padding: 20px 12px 40px;
+      overflow-x: auto;
+    }
+
+    /* A4 Sheet */
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      padding: 11mm 13mm 10mm;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .sheet-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 4px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .sheet-title { font-size: 16.5pt; font-weight: 800; letter-spacing: 0.4px; color: #0f172a; }
+    .sheet-sub { font-size: 8.6pt; color: #475569; margin-top: 1px; }
+    .student-meta { display: flex; gap: 9px; font-size: 9pt; font-weight: 600; white-space: nowrap; }
+    .meta-line { display: inline-block; border-bottom: 1px solid #334155; min-width: 38px; text-align: center; }
+    .meta-line.name { min-width: 62px; }
+
+    .section { margin-bottom: 7px; }
+    .sec-title {
+      font-size: 10.5pt; font-weight: 800; color: #0f172a;
+      background: #f1f5f9; border-left: 4px solid #2563eb;
+      padding: 2px 8px; margin-bottom: 4.5px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sec-title.amber { border-left-color: #d97706; }
+    .sec-title.emerald { border-left-color: #059669; }
+    .sec-title.rose { border-left-color: #e11d48; }
+    .sec-title.violet { border-left-color: #7c3aed; }
+    .sec-tag { font-size: 8.2pt; font-weight: 600; color: #475569; }
+
+    .act-grid {
+      display: grid;
+      grid-template-columns: 1.28fr 1fr;
+      gap: 9px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .step-list { list-style: none; font-size: 9pt; display: flex; flex-direction: column; gap: 3px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 5px; }
+    .chk-box {
+      display: inline-block; width: 11px; height: 11px;
+      border: 1.3px solid #334155; border-radius: 2px;
+      margin-top: 3px; flex-shrink: 0;
+    }
+    .diagram-box {
+      border: 1px solid #cbd5e1; border-radius: 7px;
+      padding: 3px 5px 2px; background: #fafafa; text-align: center;
+    }
+    .diagram-caption { font-size: 7.8pt; color: #475569; }
+
+    /* Tables */
+    table.data-tbl {
+      width: 100%; border-collapse: collapse; font-size: 8.7pt; margin: 3.5px 0 4px;
+    }
+    table.data-tbl th, table.data-tbl td {
+      border: 1px solid #475569; padding: 3px 5px; text-align: center;
+    }
+    table.data-tbl th { background: #f8fafc; font-weight: 700; }
+    table.data-tbl td { height: 20px; }
+
+    table.summary-tbl {
+      width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-top: 3px;
+    }
+    table.summary-tbl th, table.summary-tbl td {
+      border: 1px solid #475569; padding: 3.5px 5px; text-align: center; vertical-align: middle;
+    }
+    table.summary-tbl th { background: #f1f5f9; font-weight: 800; }
+    table.summary-tbl td.row-head { background: #f8fafc; font-weight: 700; width: 17%; }
+
+    /* Blanks & Teacher Key */
+    .blank {
+      display: inline-block; border-bottom: 1.1px solid #334155;
+      min-width: 50px; text-align: center; padding: 0 3px;
+      font-weight: 700; color: transparent; vertical-align: baseline;
+    }
+    .blank.xs { min-width: 26px; }
+    .blank.sm { min-width: 36px; }
+    .blank.lg { min-width: 96px; }
+
+    .answer-line {
+      border-bottom: 1px dashed #64748b; min-height: 17px;
+      margin-top: 1.5px; padding: 0.5px 4px; font-size: 8.7pt; font-weight: 600; color: transparent;
+    }
+    .ans-inline { color: transparent; font-weight: 700; }
+
+    body.show-answers .blank,
+    body.show-answers .answer-line,
+    body.show-answers .ans-inline { color: #dc2626 !important; }
+    body.show-answers .teacher-badge { display: inline-block; }
+    .teacher-badge {
+      display: none; font-size: 8.5pt; font-weight: 800; color: #dc2626;
+      border: 1.4px solid #dc2626; border-radius: 4px; padding: 0 5px; margin-left: 6px;
+    }
+
+    .proof-box {
+      background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 6px;
+      padding: 4.5px 8px; font-size: 8.9pt; display: flex; flex-direction: column; gap: 3px;
+    }
+    .math-eq {
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 9.8pt; font-weight: 600;
+    }
+
+    .challenge-list {
+      font-size: 8.9pt; padding-left: 17px; display: flex; flex-direction: column; gap: 5px;
+    }
+
+    .sheet-footer {
+      border-top: 1px solid #cbd5e1; padding-top: 3.5px; font-size: 7.8pt;
+      color: #64748b; display: flex; justify-content: space-between;
+    }
+
+    /* Template Pages (3, 4, 5) */
+    .template-wrap {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between; padding: 3mm 0 2mm;
+    }
+    .template-svg-box { display: flex; align-items: center; justify-content: center; width: 100%; }
+    .tips-grid {
+      width: 100%; display: grid; grid-template-columns: 1.3fr 1fr; gap: 8mm;
+      align-items: end; border-top: 1px dashed #94a3b8; padding-top: 3.5mm;
+    }
+    .tips-box { font-size: 8.7pt; color: #334155; line-height: 1.5; }
+    .tips-box strong { color: #0f172a; }
+    .ruler-box { text-align: right; }
+    .ruler-caption { font-size: 7.8pt; color: #475569; margin-bottom: 2px; }
+
+    /* Print Filtering */
+    .hidden-page { display: none !important; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #ffffff; }
+      .no-print { display: none !important; }
+      .pages-wrap { padding: 0; gap: 0; display: block; overflow: visible; }
+      .sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+      .sheet:last-of-type { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <!-- Sticky Screen Toolbar -->
+  <div class="toolbar no-print">
+    <button id="btnPrint" class="tbtn print-btn">🖨️ 一鍵列印 / 另存 PDF（A4 100%）</button>
+
+    <div class="tgroup">
+      <span class="tlabel">版本：</span>
+      <button id="btnStudent" class="tbtn active">學生空白版</button>
+      <button id="btnTeacher" class="tbtn">教師解答版（紅字）</button>
+    </div>
+
+    <div class="tgroup">
+      <span class="tlabel">列印範圍：</span>
+      <select id="selScope" class="tselect">
+        <option value="all">全部 5 頁（學習單正反面 ＋ 三款實體底圖）</option>
+        <option value="ws">只印學習單（第 1～2 頁，適合雙面影印）</option>
+        <option value="tpl">只印三款摺紙底圖（第 3～5 頁，適合印描圖紙）</option>
+        <option value="p3">只印第 3 頁（拋物線底圖）</option>
+        <option value="p4">只印第 4 頁（橢圓底圖 r = 7.5 cm）</option>
+        <option value="p5">只印第 5 頁（雙曲線底圖 r = 5.5 cm）</option>
+      </select>
+    </div>
+    <div class="tgroup"><a class="tbtn" href="./index.html" style="text-decoration:none;">🏠 首頁</a><a class="tbtn" href="../index.html" style="text-decoration:none;">📚 總目錄</a></div>
+  </div>
+
+  <div class="paper-tools" role="group" aria-label="學習單預覽比例"><button aria-pressed="true">整頁預覽</button><button aria-pressed="false">原尺寸</button></div><div class="pages-wrap">
+    <!-- ==================== PAGE 1: WORKSHEET FRONT (PARABOLA + ELLIPSE) ==================== -->
+    <article id="page1" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">摺紙裡的數學祕密——圓錐曲線三合一探究學習單<span class="teacher-badge">教師參考解答版</span></div>
+            <div class="sheet-sub">拋物線・橢圓・雙曲線 動手摺紙與幾何證明｜搭配第 3～5 頁實體比例摺紙底圖</div>
+          </div>
+          <div class="student-meta">
+            <span>班級<span class="meta-line"></span></span>
+            <span>座號<span class="meta-line"></span></span>
+            <span>姓名<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <!-- ACTIVITY 1: PARABOLA -->
+        <section class="section">
+          <div class="sec-title amber">
+            <span>活動一：摺出拋物線（基準圖形：一條直線 L）</span>
+            <span class="sec-tag">搭配第 3 頁「拋物線底圖」</span>
+          </div>
+          <div class="act-grid">
+            <ul class="step-list">
+              <li><span class="chk-box"></span><span><strong>步驟 1</strong>：沿底圖藍線（<strong>準線 L</strong>）剪齊作為紙張底邊，確認上方定點（<strong>焦點 F</strong>）。</span></li>
+              <li><span class="chk-box"></span><span><strong>步驟 2</strong>：在底邊 L 上取一個刻度點 <strong>P</strong>，將紙張往上對摺使 <strong>P 與 F 重合</strong>，壓出摺痕後攤開。</span></li>
+              <li><span class="chk-box"></span><span><strong>步驟 3</strong>：沿底邊依序摺完 <strong>15～17 個點</strong>，所有摺痕會圍出光滑的 <strong>拋物線</strong>。</span></li>
+              <li><span class="chk-box"></span><span><strong>步驟 4（測量）</strong>：挑 2 條清晰摺痕，過對應的底邊點 P 畫垂直於 L 的直線，標記它與摺痕的交點為 <strong>Q</strong>，連接 <strong>QF</strong> 並用直尺量出長度填表。</span></li>
+            </ul>
+
+            <!-- Exact Parabola SVG -->
+            <div class="diagram-box">
+              <svg viewBox="0 0 230 124" width="100%" height="104">
+                <!-- Paper subtle bg -->
+                <rect x="20" y="8" width="190" height="100" fill="#fffdf6" stroke="#cbd5e1" stroke-width="1" />
+                <!-- Directrix L (y = 108) -->
+                <line x1="20" y1="108" x2="210" y2="108" stroke="#2563eb" stroke-width="2" />
+                <!-- Parabola curve: F=(105,52), L y=108 => gap=56, vertex=(105,80), y=80-(x-105)^2/112 -->
+                <path d="M 35 36.25 Q 105 123.75 175 36.25" fill="none" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3,2" />
+                <!-- Dashed PF: P=(161,108), F=(105,52) -->
+                <line x1="161" y1="108" x2="105" y2="52" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3,3" />
+                <!-- Crease perpendicular bisector of PF: M=(133,80), passes through Q=(161,52) -->
+                <line x1="95" y1="118" x2="193" y2="20" stroke="#1d4ed8" stroke-width="1.9" />
+                <!-- Right angle at M=(133,80) -->
+                <path d="M 127 74 L 132 69 L 138 75" fill="none" stroke="#1d4ed8" stroke-width="1.1" />
+                <!-- Vertical QP (amber dashed) and horizontal QF (emerald) -->
+                <line x1="161" y1="52" x2="161" y2="108" stroke="#f59e0b" stroke-width="2.3" stroke-dasharray="4,2" />
+                <line x1="161" y1="52" x2="105" y2="52" stroke="#10b981" stroke-width="2.3" />
+                <!-- Right angle at P -->
+                <rect x="154" y="101" width="7" height="7" fill="none" stroke="#f59e0b" stroke-width="1.1" />
+                <!-- Points -->
+                <circle cx="105" cy="52" r="3.4" fill="#ef4444" />
+                <circle cx="161" cy="108" r="3.4" fill="#2563eb" />
+                <circle cx="161" cy="52" r="3.4" fill="#10b981" />
+                <!-- Labels -->
+                <text x="93" y="49" font-size="10.5" font-weight="bold" fill="#dc2626">F</text>
+                <text x="165" y="104" font-size="10.5" font-weight="bold" fill="#1d4ed8">P</text>
+                <text x="166" y="55" font-size="10.5" font-weight="bold" fill="#059669">Q</text>
+                <text x="24" y="120" font-size="8.8" font-weight="bold" fill="#1d4ed8">準線 L（紙張底邊）</text>
+                <text x="148" y="22" font-size="8.5" font-weight="bold" fill="#1d4ed8">摺痕(中垂線)</text>
+              </svg>
+              <div class="diagram-caption">摺痕是 PF 中垂線，交過 P 垂直線於 Q</div>
+            </div>
+          </div>
+
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:16%">組別</th>
+                <th style="width:28%"><i>QF</i> 長度 (cm)</th>
+                <th style="width:28%"><i>Q</i> 到準線距離 <i>QP</i> (cm)</th>
+                <th style="width:28%">比較 <i>QF</i> 與 <i>QP</i> 的關係</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>第 1 組 (Q₁)</td><td><span class="ans-inline">約 3.2</span></td><td><span class="ans-inline">約 3.2</span></td><td><span class="ans-inline">QF ＝ QP（相等）</span></td></tr>
+              <tr><td>第 2 組 (Q₂)</td><td><span class="ans-inline">約 4.8</span></td><td><span class="ans-inline">約 4.8</span></td><td><span class="ans-inline">QF ＝ QP（相等）</span></td></tr>
+            </tbody>
+          </table>
+
+          <div class="proof-box">
+            <div><strong>幾何證明</strong>：摺痕是線段 PF 的 <span class="blank">中垂</span> 線，因為 Q 在摺痕上，根據「<span class="blank">中垂線</span> 性質」可得 <span class="math-eq"><i>QF</i> ＝ <span class="blank sm">QP</span></span>。又因 QP 垂直準線 L，所以 Q 點到<strong>焦點 F</strong> 的距離恆等於到<strong>準線 L</strong> 的距離，這正是 <span class="blank">拋物線</span> 的定義！</div>
+          </div>
+        </section>
+
+        <!-- ACTIVITY 2: ELLIPSE -->
+        <section class="section" style="margin-bottom:0;">
+          <div class="sec-title emerald">
+            <span>活動二：摺出橢圓（基準圖形：一個圓，焦點 F 在圓內部）</span>
+            <span class="sec-tag">搭配第 4 頁「橢圓底圖 r = 7.5 cm」</span>
+          </div>
+          <div class="act-grid">
+            <ul class="step-list">
+              <li><span class="chk-box"></span><span><strong>步驟 1</strong>：確認圓心 <strong>O</strong>、半徑 <i>r</i> ＝ <span class="blank xs">7.5</span> cm，以及圓<strong>內部</strong>的定點 <strong>F</strong>（可用 F₁）。</span></li>
+              <li><span class="chk-box"></span><span><strong>步驟 2</strong>：任選圓周上一個刻度點 <strong>P</strong>，對摺使 <strong>P 與 F 重合</strong>，壓出摺痕後攤開。</span></li>
+              <li><span class="chk-box"></span><span><strong>步驟 3</strong>：沿圓周完成 <strong>24 個點</strong>對摺，對光欣賞中間光滑的空白邊界——<strong>橢圓</strong>！</span></li>
+              <li><span class="chk-box"></span><span><strong>步驟 4（測量）</strong>：挑 2 條清晰摺痕，還原圓周點 P 並畫出半徑 <strong>OP</strong>，標記與摺痕的交點為 <strong>Q</strong>，連接 <strong>QF</strong>，量出各段長度填表。</span></li>
+            </ul>
+
+            <!-- Exact Ellipse SVG -->
+            <div class="diagram-box">
+              <svg viewBox="0 0 230 132" width="100%" height="110">
+                <circle cx="105" cy="68" r="56" fill="#fffdf6" stroke="#334155" stroke-width="1.4" />
+                <ellipse cx="123" cy="68" rx="28" ry="21.4" fill="none" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="3,2" />
+                <!-- O=(105,68), F=(141,68) (OF=36), P at -50 deg: (141, 25.1) -> PF vertical! -->
+                <line x1="141" y1="25.1" x2="141" y2="68" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3,3" />
+                <!-- Crease horizontal at y = 46.55 -->
+                <line x1="48" y1="46.55" x2="174" y2="46.55" stroke="#1d4ed8" stroke-width="1.9" />
+                <!-- Right angle at M=(141,46.55) -->
+                <rect x="134" y="39.55" width="7" height="7" fill="none" stroke="#1d4ed8" stroke-width="1.1" />
+                <!-- Q on OP at y=46.55 => midpoint of OP: (123, 46.55) -->
+                <line x1="105" y1="68" x2="123" y2="46.55" stroke="#2563eb" stroke-width="2.4" />
+                <line x1="123" y1="46.55" x2="141" y2="25.1" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="4,2" />
+                <line x1="123" y1="46.55" x2="141" y2="68" stroke="#10b981" stroke-width="2.4" />
+                <circle cx="105" cy="68" r="3.2" fill="#475569" />
+                <circle cx="141" cy="68" r="3.4" fill="#ef4444" />
+                <circle cx="141" cy="25.1" r="3.4" fill="#2563eb" />
+                <circle cx="123" cy="46.55" r="3.4" fill="#10b981" />
+                <text x="93" y="79" font-size="10.5" font-weight="bold" fill="#0f172a">O</text>
+                <text x="146" y="76" font-size="10.5" font-weight="bold" fill="#dc2626">F</text>
+                <text x="146" y="24" font-size="10.5" font-weight="bold" fill="#1d4ed8">P</text>
+                <text x="114" y="42" font-size="10.5" font-weight="bold" fill="#059669">Q</text>
+                <text x="50" y="42" font-size="8.5" font-weight="bold" fill="#1d4ed8">摺痕(中垂線)</text>
+              </svg>
+              <div class="diagram-caption">摺痕與半徑 OP 交於 Q，QO＋QF＝r</div>
+            </div>
+          </div>
+
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:16%">組別</th>
+                <th style="width:20%">大圓半徑 <i>r</i> (cm)</th>
+                <th style="width:20%"><i>QO</i> 長度 (cm)</th>
+                <th style="width:20%"><i>QF</i> 長度 (cm)</th>
+                <th style="width:24%"><i>QO</i> ＋ <i>QF</i> (cm)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>第 1 組 (Q₁)</td><td><span class="ans-inline">7.5</span></td><td><span class="ans-inline">約 4.1</span></td><td><span class="ans-inline">約 3.4</span></td><td><span class="ans-inline">約 7.5（＝ r）</span></td></tr>
+              <tr><td>第 2 組 (Q₂)</td><td><span class="ans-inline">7.5</span></td><td><span class="ans-inline">約 2.6</span></td><td><span class="ans-inline">約 4.9</span></td><td><span class="ans-inline">約 7.5（＝ r）</span></td></tr>
+            </tbody>
+          </table>
+
+          <div class="proof-box">
+            <div><strong>幾何證明</strong>：因 Q 在 PF 的中垂線上，故 <span class="math-eq"><i>QP</i> ＝ <span class="blank sm">QF</span></span>。又 Q 在半徑 OP 上，所以：
+              <span class="math-eq" style="margin-left:4px;"><i>QO</i> ＋ <i>QF</i> ＝ <i>QO</i> ＋ <span class="blank sm">QP</span> ＝ <i>OP</i> ＝ <span class="blank xs">r</span></span>（定值！）
+            </div>
+            <div><strong>形狀觀察</strong>：點 F 越靠近圓心 O，橢圓越 <span class="blank xs">圓</span>；點 F 越靠近圓周，橢圓越 <span class="blank xs">扁</span>；若 F 與圓心 O 重合，會摺出半徑為 <span class="blank sm">r/2</span> 的同心圓。</div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>第 1 頁（正面）｜拋物線與橢圓摺紙探究</span>
+        <span>翻至背面繼續完成「雙曲線摺紙」與「三大圓錐曲線總整理」 ➜</span>
+      </footer>
+    </article>
+
+    <!-- ==================== PAGE 2: WORKSHEET BACK (HYPERBOLA + SUMMARY + CHALLENGES) ==================== -->
+    <article id="page2" class="sheet">
+      <div>
+        <header class="sheet-header" style="margin-bottom:6px;padding-bottom:3px;">
+          <div>
+            <div class="sheet-title" style="font-size:14.5pt;">圓錐曲線摺紙探究學習單（背面）<span class="teacher-badge">教師參考解答版</span></div>
+          </div>
+          <div class="sheet-sub">活動三：雙曲線摺紙　｜　活動四：三大曲線大比拚　｜　活動五：進階思考</div>
+        </header>
+
+        <!-- ACTIVITY 3: HYPERBOLA -->
+        <section class="section">
+          <div class="sec-title rose">
+            <span>活動三：摺出雙曲線（基準圖形：一個圓，焦點 F 在圓外部）</span>
+            <span class="sec-tag">搭配第 5 頁「雙曲線底圖 r = 5.5 cm」</span>
+          </div>
+          <div class="act-grid">
+            <ul class="step-list">
+              <li><span class="chk-box"></span><span><strong>步驟 1</strong>：<strong>注意！請勿剪掉圓外的紙張</strong>。確認圓心 <strong>O</strong>、半徑 <i>r</i> ＝ <span class="blank xs">5.5</span> cm，以及位在圓<strong>外部</strong>的定點 <strong>F</strong>。</span></li>
+              <li><span class="chk-box"></span><span><strong>步驟 2</strong>：將圓周上的刻度點 <strong>P</strong> 對摺，使 <strong>P 與圓外焦點 F 重合</strong>，壓出清晰摺痕後攤開。</span></li>
+              <li><span class="chk-box"></span><span><strong>步驟 3</strong>：沿圓周重複 <strong>24 次</strong>，觀察摺痕圍出左右兩支對稱曲線——<strong>雙曲線</strong>！</span></li>
+              <li><span class="chk-box"></span><span><strong>步驟 4（測量）</strong>：挑 2 條摺痕，畫出直線 OP 及其<strong>延長線</strong>交摺痕於 <strong>Q</strong>，連接 <strong>QF</strong>，量出長度填表。</span></li>
+            </ul>
+
+            <!-- Exact Hyperbola SVG: O=(68,86), r=38, F=(142,86), P=(103.2,71.8), Q=(129.1,61.3), M=(122.6,78.9) -->
+            <div class="diagram-box">
+              <svg viewBox="0 0 230 132" width="100%" height="110">
+                <rect x="8" y="6" width="214" height="120" fill="#fffdf6" stroke="#cbd5e1" stroke-width="1" />
+                <!-- Circle O=(68,86), r=38 -->
+                <circle cx="68" cy="86" r="38" fill="none" stroke="#334155" stroke-width="1.4" />
+                <!-- Dashed PF -->
+                <line x1="103.2" y1="71.8" x2="142" y2="86" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3,3" />
+                <!-- Active Crease (Perpendicular bisector of PF) passing through M=(122.6,78.9) and Q=(129.1,61.3) -->
+                <line x1="105" y1="127" x2="146" y2="15" stroke="#1d4ed8" stroke-width="1.9" />
+                <!-- Right angle at M=(122.6,78.9) -->
+                <path d="M 128.2 81.0 L 130.3 75.3 L 124.7 73.3" fill="none" stroke="#1d4ed8" stroke-width="1.1" />
+                <!-- Segment OP (blue) and extension PQ (amber dashed) -> full QO = OP + PQ -->
+                <line x1="68" y1="86" x2="103.2" y2="71.8" stroke="#2563eb" stroke-width="2.4" />
+                <line x1="103.2" y1="71.8" x2="129.1" y2="61.3" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="4,2" />
+                <!-- Segment QF (emerald) -->
+                <line x1="129.1" y1="61.3" x2="142" y2="86" stroke="#10b981" stroke-width="2.4" />
+                <!-- Faint hyperbola right branch sketch around Q -->
+                <path d="M 136 18 Q 119 72 135 124" fill="none" stroke="#e11d48" stroke-width="1.3" stroke-dasharray="3,2" />
+                <!-- Points -->
+                <circle cx="68" cy="86" r="3.2" fill="#475569" />
+                <circle cx="142" cy="86" r="3.4" fill="#ef4444" />
+                <circle cx="103.2" cy="71.8" r="3.4" fill="#2563eb" />
+                <circle cx="129.1" cy="61.3" r="3.4" fill="#10b981" />
+                <!-- Labels -->
+                <text x="56" y="96" font-size="10.5" font-weight="bold" fill="#0f172a">O</text>
+                <text x="147" y="93" font-size="10.5" font-weight="bold" fill="#dc2626">F(圓外)</text>
+                <text x="95" y="65" font-size="10.5" font-weight="bold" fill="#1d4ed8">P</text>
+                <text x="134" y="59" font-size="10.5" font-weight="bold" fill="#059669">Q</text>
+                <text x="148" y="24" font-size="8.5" font-weight="bold" fill="#1d4ed8">摺痕(中垂線)</text>
+              </svg>
+              <div class="diagram-caption">摺痕交直線 OP 延長線於 Q，|QO−QF|＝r</div>
+            </div>
+          </div>
+
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:16%">組別</th>
+                <th style="width:20%">大圓半徑 <i>r</i> (cm)</th>
+                <th style="width:20%"><i>QO</i> 長度 (cm)</th>
+                <th style="width:20%"><i>QF</i> 長度 (cm)</th>
+                <th style="width:24%">| <i>QO</i> − <i>QF</i> | (cm)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>第 1 組 (Q₁)</td><td><span class="ans-inline">5.5</span></td><td><span class="ans-inline">約 8.2</span></td><td><span class="ans-inline">約 2.7</span></td><td><span class="ans-inline">約 5.5（＝ r）</span></td></tr>
+              <tr><td>第 2 組 (Q₂)</td><td><span class="ans-inline">5.5</span></td><td><span class="ans-inline">約 3.4</span></td><td><span class="ans-inline">約 8.9</span></td><td><span class="ans-inline">約 5.5（＝ r）</span></td></tr>
+            </tbody>
+          </table>
+
+          <div class="proof-box">
+            <div><strong>幾何證明</strong>：因 Q 在 PF 的中垂線上，故 <span class="math-eq"><i>QP</i> ＝ <span class="blank sm">QF</span></span>。又因 O、P、Q 三點共線且 P 介於 O、Q 之間（或 O 介於 Q、P 之間），故：
+              <span class="math-eq" style="margin-left:4px;">| <i>QO</i> − <i>QF</i> | ＝ | <i>QO</i> − <span class="blank sm">QP</span> | ＝ <i>OP</i> ＝ <span class="blank xs">r</span></span>（距離<strong>差</strong>為定值 ⇒ <span class="blank">雙曲線</span>！）
+            </div>
+          </div>
+        </section>
+
+        <!-- ACTIVITY 4: 3-IN-1 COMPARISON TABLE -->
+        <section class="section">
+          <div class="sec-title violet">
+            <span>活動四：超級總整理——三大圓錐曲線摺紙大比拚</span>
+            <span class="sec-tag">統整完成這張對照表</span>
+          </div>
+          <table class="summary-tbl">
+            <thead>
+              <tr>
+                <th>比較項目</th>
+                <th style="width:27%">拋物線</th>
+                <th style="width:28%">橢圓</th>
+                <th style="width:28%">雙曲線</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="row-head">基準圖形</td>
+                <td>一條 <span class="blank sm">直線</span> L（準線）</td>
+                <td>一個 <span class="blank sm">圓</span>（圓心 O，半徑 r）</td>
+                <td>一個 <span class="blank sm">圓</span>（圓心 O，半徑 r）</td>
+              </tr>
+              <tr>
+                <td class="row-head">定點 F 位置</td>
+                <td>直線 L 之外</td>
+                <td>圓的 <span class="blank xs">內</span> 部</td>
+                <td>圓的 <span class="blank xs">外</span> 部</td>
+              </tr>
+              <tr>
+                <td class="row-head">共同摺紙規則</td>
+                <td colspan="3">將基準圖形上的點 <strong>P</strong> 對摺使之與定點 <strong>F</strong> 重合（每條摺痕皆為 PF 的 <span class="blank">中垂</span> 線，也是曲線的 <span class="blank sm">切</span> 線）</td>
+              </tr>
+              <tr>
+                <td class="row-head">切點 Q 位置</td>
+                <td>過 P 垂直 L 的直線與摺痕交點</td>
+                <td><span class="blank sm">半徑</span> OP 與摺痕交點</td>
+                <td>直線 OP 的 <span class="blank sm">延長線</span> 與摺痕交點</td>
+              </tr>
+              <tr>
+                <td class="row-head">距離關係定義</td>
+                <td class="math-eq"><i>QF</i> ＝ <span class="blank sm">d(Q, L)</span></td>
+                <td class="math-eq"><i>QO</i> <span class="blank xs">＋</span> <i>QF</i> ＝ <span class="blank xs">r</span></td>
+                <td class="math-eq">| <i>QO</i> <span class="blank xs">−</span> <i>QF</i> | ＝ <span class="blank xs">r</span></td>
+              </tr>
+              <tr>
+                <td class="row-head">焦點名稱</td>
+                <td>1 個焦點（<span class="blank xs">F</span>）</td>
+                <td>2 個焦點（<span class="blank sm">O、F</span>）</td>
+                <td>2 個焦點（<span class="blank sm">O、F</span>）</td>
+              </tr>
+              <tr>
+                <td class="row-head">光學反射應用</td>
+                <td>焦點射出 → <span class="blank sm">平行</span> 光（車燈、天線）</td>
+                <td>焦點 O 射出 → 匯聚至 <span class="blank sm">焦點 F</span>（回音廊）</td>
+                <td>射向焦點 O → 由焦點 F 方向發散</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ACTIVITY 5: CHALLENGES -->
+        <section class="section" style="margin-bottom:0;">
+          <div class="sec-title">
+            <span>活動五：動腦想一想（統一觀點與進階挑戰）</span>
+            <span class="sec-tag">第 3 題為高中加深選答</span>
+          </div>
+          <ol class="challenge-list">
+            <li>
+              <strong>三大曲線的驚奇連結</strong>：在橢圓與雙曲線中，基準圖形都是「圓」；如果想像這個圓的半徑越來越大、大到「趨近無限大」，圓周的一小段就會變成一條 <span class="blank sm">直線</span>，這正是 <span class="blank">拋物線</span> 的準線！原來三種摺法背後是同一個幾何原理。
+            </li>
+            <li>
+              <strong>生活觀察</strong>：為什麼手電筒的反光罩設計成「拋物面」，而醫院的體外震波碎石機設計成「橢圓面」？請用光學反射性質簡短說明：
+              <div class="answer-line">拋物面把焦點燈泡的光反射成平行光束照得更遠；橢圓面把一焦點發出的震波全部反射匯聚到另一焦點的結石上！</div>
+            </li>
+            <li>
+              <strong>⭐ 切線嚴格證明（高中進階）</strong>：以橢圓為例，在摺痕上任取異於 Q 的另一點 Q'，利用「三角不等式」說明為什麼 <i>Q'O</i> ＋ <i>Q'F</i> ＞ <i>r</i>（因此摺痕上除 Q 外其餘點皆在橢圓外部，證明摺痕即為切線）：
+              <div class="answer-line">因 Q' 在 PF 中垂線上故 Q'F ＝ Q'P；在 △OQ'P 中由三角不等式得 Q'O ＋ Q'F ＝ Q'O ＋ Q'P ＞ OP ＝ r，得證！</div>
+            </li>
+          </ol>
+        </section>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>第 2 頁（背面）｜雙曲線摺紙、三大圓錐曲線總整理與進階挑戰</span>
+        <span>搭配課堂互動模擬器可即時觀察三種曲線切換與光學反射動畫</span>
+      </footer>
+    </article>
+
+    <!-- ==================== PAGE 3: TEMPLATE 1 (PARABOLA) ==================== -->
+    <article id="page3" class="sheet">
+      <header class="sheet-header">
+        <div>
+          <div class="sheet-title" style="font-size:15.5pt;">摺紙實體底圖 ①：拋物線（準線 L ＋ 焦點 F）</div>
+          <div class="sheet-sub">請以「實際大小 100%」列印｜建議印於 A4 描圖紙，或墊於描圖紙下方透寫標記</div>
+        </div>
+        <div class="student-meta"><span>姓名<span class="meta-line name"></span></span></div>
+      </header>
+      <div class="template-wrap">
+        <div id="svgParabola" class="template-svg-box"></div>
+        <div class="tips-grid">
+          <div class="tips-box">
+            <strong>📐 拋物線摺法提醒：</strong><br/>
+            1. 沿底部藍色<strong>準線 L</strong> 剪齊（成為紙張底邊），上方矩形保留完整。<br/>
+            2. 依序將底邊 <strong>1～17 號刻度點</strong>向上對摺，使每個點剛好疊合到紅點 <strong>F</strong> 上，壓實摺痕後攤開。<br/>
+            3. 完成後對光觀察，即可看見對稱光滑的拋物線包絡線！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印比例校準尺（應精準為 <strong>8.0 cm</strong>）</div>
+            <div class="ruler-slot"></div>
+          </div>
+        </div>
+      </div>
+      <footer class="sheet-footer">
+        <span>第 3 頁｜實體比例底圖 ①：拋物線（焦準距 4.0 cm，底邊刻度間隔 1.0 cm）</span>
+        <span>列印縮放請選「100% / 實際大小」</span>
+      </footer>
+    </article>
+
+    <!-- ==================== PAGE 4: TEMPLATE 2 (ELLIPSE) ==================== -->
+    <article id="page4" class="sheet">
+      <header class="sheet-header">
+        <div>
+          <div class="sheet-title" style="font-size:15.5pt;">摺紙實體底圖 ②：橢圓（精準半徑 r ＝ 7.5 cm）</div>
+          <div class="sheet-sub">請以「實際大小 100%」列印｜含 24 等分圓周刻度、圓心 O 與兩組建議焦點 F₁／F₂</div>
+        </div>
+        <div class="student-meta"><span>姓名<span class="meta-line name"></span></span></div>
+      </header>
+      <div class="template-wrap">
+        <div id="svgEllipse" class="template-svg-box"></div>
+        <div class="tips-grid">
+          <div class="tips-box">
+            <strong>✂ 橢圓摺法提醒：</strong><br/>
+            1. 沿圓周剪下（或將描圖紙蓋在上方描出圓周、圓心 O 與焦點 F₁）。<br/>
+            2. 依序將圓周上 <strong>1～24 號刻度點</strong>對摺至同一個焦點 <strong>F₁</strong>（或選較扁的 <strong>F₂</strong>），壓實摺痕後攤開。<br/>
+            3. 完成後挑 2 條摺痕畫出半徑 OP 與切點 Q，實測 <i>QO</i> ＋ <i>QF</i> 是否等於 7.5 cm！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印比例校準尺（應精準為 <strong>8.0 cm</strong>）</div>
+            <div class="ruler-slot"></div>
+          </div>
+        </div>
+      </div>
+      <footer class="sheet-footer">
+        <span>第 4 頁｜實體比例底圖 ②：橢圓（直徑 15.0 cm、半徑 r ＝ 7.5 cm、OF₁ ＝ 4.5 cm）</span>
+        <span>列印縮放請選「100% / 實際大小」</span>
+      </footer>
+    </article>
+
+    <!-- ==================== PAGE 5: TEMPLATE 3 (HYPERBOLA) ==================== -->
+    <article id="page5" class="sheet">
+      <header class="sheet-header">
+        <div>
+          <div class="sheet-title" style="font-size:15.5pt;">摺紙實體底圖 ③：雙曲線（圓半徑 r ＝ 5.5 cm，圓外焦點 F）</div>
+          <div class="sheet-sub">請以「實際大小 100%」列印｜⚠ 摺雙曲線時「不要剪掉圓外的紙張」，保持整張紙操作</div>
+        </div>
+        <div class="student-meta"><span>姓名<span class="meta-line name"></span></span></div>
+      </header>
+      <div class="template-wrap">
+        <div id="svgHyperbola" class="template-svg-box"></div>
+        <div class="tips-grid">
+          <div class="tips-box">
+            <strong>⚠ 雙曲線摺法提醒：</strong><br/>
+            1. <strong>保留整張矩形紙張（切勿沿圓周剪下）</strong>，因為圓外需要留紙放置焦點 F 與呈現摺痕！<br/>
+            2. 依序將圓周上 <strong>1～24 號刻度點</strong>對摺到<strong>圓外紅點 F</strong> 上，壓實摺痕後攤開。<br/>
+            3. 完成 24 條摺痕後，會同時出現<strong>左右兩支對稱的雙曲線</strong>包絡線！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印比例校準尺（應精準為 <strong>8.0 cm</strong>）</div>
+            <div class="ruler-slot"></div>
+          </div>
+        </div>
+      </div>
+      <footer class="sheet-footer">
+        <span>第 5 頁｜實體比例底圖 ③：雙曲線（圓半徑 r ＝ 5.5 cm、圓心到焦點 OF ＝ 8.0 cm）</span>
+        <span>列印縮放請選「100% / 實際大小」</span>
+      </footer>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      const btnPrint = document.getElementById('btnPrint');
+      const btnStudent = document.getElementById('btnStudent');
+      const btnTeacher = document.getElementById('btnTeacher');
+      const selScope = document.getElementById('selScope');
+
+      const pages = {
+        p1: document.getElementById('page1'),
+        p2: document.getElementById('page2'),
+        p3: document.getElementById('page3'),
+        p4: document.getElementById('page4'),
+        p5: document.getElementById('page5'),
+      };
+
+      btnPrint.addEventListener('click', () => window.print());
+      btnStudent.addEventListener('click', () => {
+        document.body.classList.remove('show-answers');
+        btnStudent.classList.add('active'); btnTeacher.classList.remove('active');
+      });
+      btnTeacher.addEventListener('click', () => {
+        document.body.classList.add('show-answers');
+        btnTeacher.classList.add('active'); btnStudent.classList.remove('active');
+      });
+
+      function applyScope(val) {
+        const showMap = {
+          all: ['p1', 'p2', 'p3', 'p4', 'p5'],
+          ws: ['p1', 'p2'],
+          tpl: ['p3', 'p4', 'p5'],
+          p3: ['p3'],
+          p4: ['p4'],
+          p5: ['p5'],
+        };
+        const visible = new Set(showMap[val] || showMap.all);
+        Object.keys(pages).forEach((k) => pages[k].classList.toggle('hidden-page', !visible.has(k)));
+      }
+      selScope.addEventListener('change', () => applyScope(selScope.value));
+
+      // Inject 8.0 cm calibration ruler on pages 3, 4, 5
+      const rulerSvg = `
+        <svg width="84mm" height="12mm" viewBox="-2 0 84 12" style="display:inline-block;vertical-align:bottom;">
+          <line x1="0" y1="6" x2="80" y2="6" stroke="#0f172a" stroke-width="0.6" />
+          <g stroke="#0f172a" stroke-width="0.5">
+            <line x1="0" y1="2" x2="0" y2="9" /><line x1="10" y1="3.5" x2="10" y2="8.5" />
+            <line x1="20" y1="2.5" x2="20" y2="9" /><line x1="30" y1="3.5" x2="30" y2="8.5" />
+            <line x1="40" y1="2" x2="40" y2="9" /><line x1="50" y1="3.5" x2="50" y2="8.5" />
+            <line x1="60" y1="2.5" x2="60" y2="9" /><line x1="70" y1="3.5" x2="70" y2="8.5" />
+            <line x1="80" y1="2" x2="80" y2="9" />
+          </g>
+          <g font-size="3" font-family="sans-serif" fill="#334155" text-anchor="middle">
+            <text x="0" y="11.6">0</text><text x="20" y="11.6">2</text>
+            <text x="40" y="11.6">4</text><text x="60" y="11.6">6</text>
+            <text x="80" y="11.6">8 cm</text>
+          </g>
+        </svg>
+      `;
+      document.querySelectorAll('.ruler-slot').forEach((el) => { el.innerHTML = rulerSvg; });
+
+      // Template 1: Parabola (17 ticks every 10mm = 1cm, focus 40mm = 4.0cm above L)
+      (function () {
+        let ticks = '';
+        for (let i = 0; i < 17; i++) {
+          const x = -80 + i * 10;
+          ticks += `<line x1="${x}" y1="68" x2="${x}" y2="72" stroke="#1d4ed8" stroke-width="0.45" />`;
+          ticks += `<circle cx="${x}" cy="70" r="0.75" fill="#1d4ed8" />`;
+          ticks += `<text x="${x}" y="76" font-size="2.9" fill="#64748b" text-anchor="middle" font-family="sans-serif">${i + 1}</text>`;
+        }
+        document.getElementById('svgParabola').innerHTML = `
+          <svg width="178mm" height="178mm" viewBox="-89 -89 178 178" xmlns="http://www.w3.org/2000/svg">
+            <rect x="-84" y="-80" width="168" height="150" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-dasharray="3,2" />
+            <line x1="0" y1="-80" x2="0" y2="70" stroke="#e2e8f0" stroke-width="0.4" stroke-dasharray="2,2" />
+            <line x1="-84" y1="70" x2="84" y2="70" stroke="#1d4ed8" stroke-width="0.9" />
+            ${ticks}
+            <text x="0" y="83" font-size="3.6" font-weight="bold" fill="#1d4ed8" text-anchor="middle" font-family="sans-serif">✂ 準線 L（沿藍線剪齊作為紙張底邊，1～17 號刻度每隔 1.0 cm）</text>
+            <line x1="-3.5" y1="30" x2="3.5" y2="30" stroke="#dc2626" stroke-width="0.5" />
+            <line x1="0" y1="26.5" x2="0" y2="33.5" stroke="#dc2626" stroke-width="0.5" />
+            <circle cx="0" cy="30" r="1.5" fill="#dc2626" />
+            <text x="5" y="31.5" font-size="4.3" font-weight="bold" fill="#dc2626" font-family="sans-serif">焦點 F（距準線 4.0 cm）</text>
+          </svg>
+        `;
+      })();
+
+      // Template 2: Ellipse (r = 75 mm = 7.5 cm, 24 ticks)
+      (function () {
+        const R = 75;
+        let ticks = '';
+        for (let i = 0; i < 24; i++) {
+          const a = (i / 24) * Math.PI * 2 - Math.PI / 2;
+          const c = Math.cos(a), s = Math.sin(a);
+          ticks += `<line x1="${((R - 2.2) * c).toFixed(2)}" y1="${((R - 2.2) * s).toFixed(2)}" x2="${((R + 2.2) * c).toFixed(2)}" y2="${((R + 2.2) * s).toFixed(2)}" stroke="#475569" stroke-width="0.45" />`;
+          ticks += `<circle cx="${(R * c).toFixed(2)}" cy="${(R * s).toFixed(2)}" r="0.8" fill="#1e293b" />`;
+          ticks += `<text x="${((R + 6.2) * c).toFixed(2)}" y="${((R + 6.2) * s + 1.2).toFixed(2)}" font-size="3.1" fill="#64748b" text-anchor="middle" font-family="sans-serif">${i + 1}</text>`;
+        }
+        document.getElementById('svgEllipse').innerHTML = `
+          <svg width="178mm" height="178mm" viewBox="-89 -89 178 178" xmlns="http://www.w3.org/2000/svg">
+            <line x1="-75" y1="0" x2="75" y2="0" stroke="#e2e8f0" stroke-width="0.35" stroke-dasharray="2,2" />
+            <line x1="0" y1="-75" x2="0" y2="75" stroke="#e2e8f0" stroke-width="0.35" stroke-dasharray="2,2" />
+            <circle cx="0" cy="0" r="${R}" fill="none" stroke="#0f172a" stroke-width="0.7" />
+            ${ticks}
+            <line x1="-3.5" y1="0" x2="3.5" y2="0" stroke="#0f172a" stroke-width="0.5" />
+            <line x1="0" y1="-3.5" x2="0" y2="3.5" stroke="#0f172a" stroke-width="0.5" />
+            <circle cx="0" cy="0" r="1.2" fill="#0f172a" />
+            <text x="-5.5" y="6.5" font-size="4.2" font-weight="bold" fill="#0f172a" font-family="sans-serif">O</text>
+            <line x1="42" y1="0" x2="48" y2="0" stroke="#dc2626" stroke-width="0.45" />
+            <line x1="45" y1="-3" x2="45" y2="3" stroke="#dc2626" stroke-width="0.45" />
+            <circle cx="45" cy="0" r="1.4" fill="#dc2626" />
+            <text x="45" y="7.5" font-size="4" font-weight="bold" fill="#dc2626" text-anchor="middle" font-family="sans-serif">F₁ (標準橢圓)</text>
+            <circle cx="60" cy="0" r="1.1" fill="none" stroke="#94a3b8" stroke-width="0.55" />
+            <circle cx="60" cy="0" r="0.45" fill="#64748b" />
+            <text x="60" y="-4" font-size="3.2" fill="#64748b" text-anchor="middle" font-family="sans-serif">F₂ (較扁)</text>
+            <text x="0" y="86.5" font-size="3.4" fill="#475569" text-anchor="middle" font-family="sans-serif">✂ 圓直徑 ＝ 15.0 cm（半徑 r ＝ 7.5 cm，OF₁ ＝ 4.5 cm，OF₂ ＝ 6.0 cm）</text>
+          </svg>
+        `;
+      })();
+
+      // Template 3: Hyperbola (r = 55 mm = 5.5 cm shifted left, exterior focus at OF = 80 mm = 8.0 cm)
+      (function () {
+        const cx = -16, R = 55;
+        let ticks = '';
+        for (let i = 0; i < 24; i++) {
+          const a = (i / 24) * Math.PI * 2 - Math.PI / 2;
+          const c = Math.cos(a), s = Math.sin(a);
+          ticks += `<line x1="${(cx + (R - 2) * c).toFixed(2)}" y1="${((R - 2) * s).toFixed(2)}" x2="${(cx + (R + 2) * c).toFixed(2)}" y2="${((R + 2) * s).toFixed(2)}" stroke="#475569" stroke-width="0.45" />`;
+          ticks += `<circle cx="${(cx + R * c).toFixed(2)}" cy="${(R * s).toFixed(2)}" r="0.75" fill="#1e293b" />`;
+          ticks += `<text x="${(cx + (R + 5.6) * c).toFixed(2)}" y="${((R + 5.6) * s + 1.1).toFixed(2)}" font-size="2.9" fill="#64748b" text-anchor="middle" font-family="sans-serif">${i + 1}</text>`;
+        }
+        document.getElementById('svgHyperbola').innerHTML = `
+          <svg width="178mm" height="178mm" viewBox="-89 -89 178 178" xmlns="http://www.w3.org/2000/svg">
+            <rect x="-84" y="-78" width="168" height="156" rx="2" fill="none" stroke="#94a3b8" stroke-width="0.5" stroke-dasharray="3,2" />
+            <line x1="-80" y1="0" x2="80" y2="0" stroke="#e2e8f0" stroke-width="0.35" stroke-dasharray="2,2" />
+            <circle cx="${cx}" cy="0" r="${R}" fill="none" stroke="#0f172a" stroke-width="0.7" />
+            ${ticks}
+            <line x1="${cx - 3.5}" y1="0" x2="${cx + 3.5}" y2="0" stroke="#0f172a" stroke-width="0.5" />
+            <line x1="${cx}" y1="-3.5" x2="${cx}" y2="3.5" stroke="#0f172a" stroke-width="0.5" />
+            <circle cx="${cx}" cy="0" r="1.2" fill="#0f172a" />
+            <text x="${cx - 5.5}" y="6.5" font-size="4.2" font-weight="bold" fill="#0f172a" font-family="sans-serif">O</text>
+            <line x1="${cx + 76.5}" y1="0" x2="${cx + 83.5}" y2="0" stroke="#dc2626" stroke-width="0.5" />
+            <line x1="${cx + 80}" y1="-3.5" x2="${cx + 80}" y2="3.5" stroke="#dc2626" stroke-width="0.5" />
+            <circle cx="${cx + 80}" cy="0" r="1.5" fill="#dc2626" />
+            <text x="${cx + 80}" y="8.5" font-size="4" font-weight="bold" fill="#dc2626" text-anchor="middle" font-family="sans-serif">F (圓外焦點)</text>
+            <text x="0" y="84.5" font-size="3.3" fill="#475569" text-anchor="middle" font-family="sans-serif">⚠ 請勿剪掉圓外紙張！大圓半徑 r ＝ 5.5 cm｜圓心到焦點 OF ＝ 8.0 cm</text>
+          </svg>
+        `;
+      })();
+    })();
+  </script>
+<script>
+(()=>{
+ const wrap=document.querySelector('.pages-wrap'),buttons=document.querySelectorAll('.paper-tools button')
+ let full=false
+ function size(){
+  wrap.style.setProperty('--paper-scale',full?1:Math.min(1,(wrap.clientWidth-6)/(210*96/25.4)))
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(full))))
+  if(!full)wrap.scrollLeft=0
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const pages=[...wrap.querySelectorAll('.sheet')].filter(p=>p.offsetHeight)
+  const current=pages.find(p=>p.getBoundingClientRect().bottom>60)
+  const y=current?.getBoundingClientRect().top
+  full=!!i;size()
+  if(current)window.scrollBy(0,current.getBoundingClientRect().top-y)
+ })
+ window.addEventListener('resize',size);size()
+})()
+</script></body>
+</html>

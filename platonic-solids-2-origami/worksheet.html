@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高一數學探究學習單——柏拉圖正多面體（二）：正八面體與對偶魔法（含兩款 4.33 cm 展開圖底圖）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      line-height: 1.44;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .toolbar {
+      position: sticky; top: 0; z-index: 50;
+      background: #ffffff; border-bottom: 1px solid #cbd5e1;
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tlabel { font-size: 12px; font-weight: 700; color: #475569; }
+    .tbtn {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 700;
+      cursor: pointer; font-family: inherit; text-decoration: none;
+    }
+    .tbtn:hover { background: #f1f5f9; }
+    .tbtn.active { background: #0d9488; color: #ffffff; border-color: #0d9488; }
+    .tbtn.print-btn { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+    select.tselect {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f8fafc; font-size: 13px; font-weight: 700; color: #0f172a;
+      font-family: inherit; cursor: pointer;
+    }
+
+    .pages-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 18px; padding: 20px 12px 40px; overflow-x: auto;
+    }
+
+    .sheet {
+      width: 210mm; height: 297mm; background: #ffffff;
+      padding: 11mm 13mm 10mm;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+      display: flex; flex-direction: column; justify-content: space-between;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .sheet.hidden-page { display: none; }
+
+    .sheet-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 4.5px; margin-bottom: 6.5px;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 8px;
+    }
+    .sheet-title { font-size: 15pt; font-weight: 900; letter-spacing: 0.2px; color: #0f172a; }
+    .sheet-sub { font-size: 8.4pt; color: #475569; margin-top: 1.5px; }
+    .student-meta { display: flex; gap: 9px; font-size: 9pt; font-weight: 700; white-space: nowrap; }
+    .meta-line { display: inline-block; border-bottom: 1px solid #334155; min-width: 36px; text-align: center; }
+    .meta-line.name { min-width: 56px; }
+
+    .intro-banner {
+      background: #f0fdfa; border: 1px solid #99f6e4; border-left: 4px solid #0d9488;
+      border-radius: 6px; padding: 5.5px 9px; font-size: 8.65pt; color: #1e293b;
+      margin-bottom: 7px; line-height: 1.46;
+    }
+
+    .section { margin-bottom: 6.5px; }
+    .sec-title {
+      font-size: 10.2pt; font-weight: 800; color: #0f172a;
+      background: #f1f5f9; border-left: 4px solid #0d9488;
+      padding: 2.5px 8px; margin-bottom: 5px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sec-title.blue { border-left-color: #2563eb; }
+    .sec-title.violet { border-left-color: #7c3aed; }
+    .sec-title.amber { border-left-color: #d97706; }
+    .sec-tag { font-size: 8pt; font-weight: 600; color: #475569; }
+
+    .proof-grid { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 9px; align-items: start; }
+    .step-card {
+      border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 8px; background: #fafafa;
+    }
+    .step-list { list-style: none; font-size: 8.5pt; display: flex; flex-direction: column; gap: 3.8px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 5px; line-height: 1.42; }
+    .chk-box {
+      display: inline-block; width: 10.5px; height: 10.5px;
+      border: 1.3px solid #334155; border-radius: 2px; margin-top: 2.5px; flex-shrink: 0;
+    }
+    .step-pill {
+      display: inline-block; padding: 0 4.5px; border-radius: 4px; font-weight: 800; font-size: 7.8pt;
+      background: #e2e8f0; color: #0f172a; margin-right: 2px;
+    }
+    .step-pill.key { background: #ccfbf1; color: #0f766e; }
+
+    .diagram-box {
+      border: 1px solid #cbd5e1; border-radius: 7px;
+      padding: 5px 6px 4px; background: #fafafa; text-align: center;
+    }
+    .diagram-caption { font-size: 7.7pt; color: #475569; margin-top: 2px; font-weight: 600; }
+
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 8.3pt; margin: 4px 0 5px; }
+    table.data-tbl th, table.data-tbl td { border: 1px solid #475569; padding: 3px 4px; text-align: center; }
+    table.data-tbl th { background: #f1f5f9; font-weight: 800; }
+    table.data-tbl td { height: 21px; }
+
+    .blank {
+      display: inline-block; border-bottom: 1.1px solid #334155;
+      min-width: 38px; text-align: center; padding: 0 3px;
+      font-weight: 800; color: transparent; vertical-align: baseline;
+    }
+    .blank.xs { min-width: 22px; }
+    .blank.sm { min-width: 34px; }
+    .blank.md { min-width: 56px; }
+    .blank.lg { min-width: 82px; }
+
+    .ans-cell { color: transparent; font-weight: 800; }
+    .answer-line {
+      border-bottom: 1px dashed #64748b; min-height: 18px;
+      margin-top: 2px; padding: 1px 4px; font-size: 8.35pt; font-weight: 700; color: transparent;
+    }
+
+    body.show-answers .blank,
+    body.show-answers .ans-cell,
+    body.show-answers .answer-line { color: #dc2626 !important; }
+    body.show-answers .blank { border-bottom-color: #dc2626; }
+
+    .q-list { font-size: 8.65pt; display: flex; flex-direction: column; gap: 4.8px; }
+    .q-item { line-height: 1.48; }
+    .q-num { font-weight: 900; color: #0f766e; margin-right: 3px; }
+
+    .tpl-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 6px; }
+    .tpl-note {
+      width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+      padding: 5px 9px; font-size: 8.35pt; color: #334155; line-height: 1.46;
+    }
+    .tips-grid { width: 100%; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; align-items: center; }
+    .tips-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+      padding: 5px 8px; font-size: 8.1pt; color: #334155; line-height: 1.44;
+    }
+    .ruler-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; text-align: center; background: #fff; }
+    .ruler-caption { font-size: 7.4pt; font-weight: 700; color: #475569; margin-bottom: 1px; }
+
+    .sheet-footer {
+      border-top: 1px solid #cbd5e1; padding-top: 4px;
+      display: flex; justify-content: space-between;
+      font-size: 7.8pt; color: #64748b; font-weight: 600;
+    }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #ffffff; }
+      .toolbar { display: none !important; }
+      .pages-wrap { padding: 0; gap: 0; }
+      .sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="toolbar">
+    <div class="tgroup">
+      <span class="tlabel">版本切換：</span>
+      <button id="btnStudent" class="tbtn active">📝 學生空白版</button>
+      <button id="btnTeacher" class="tbtn">🔴 教師紅字解答版</button>
+    </div>
+    <div class="tgroup">
+      <span class="tlabel">列印範圍：</span>
+      <select id="selScope" class="tselect">
+        <option value="all">全部 4 頁（學習單 + 兩款 4.33 cm 展開圖底圖）</option>
+        <option value="ws">僅印第 1–2 頁（A4 雙面學習單）</option>
+        <option value="tpl">僅印第 3–4 頁（兩款正八面體展開圖底圖）</option>
+        <option value="p3">僅印第 3 頁（底圖 A：經典斜帶展開圖）</option>
+        <option value="p4">僅印第 4 頁（底圖 B：對稱蝶翼展開圖）</option>
+      </select>
+    </div>
+    <div class="tgroup">
+      <button id="btnPrint" class="tbtn print-btn">🖨️ 列印 / 存成 PDF</button>
+      <a class="tbtn" href="./simulator.html">💎 3D 模擬器</a>
+      <a class="tbtn" href="./index.html">🏠 首頁</a>
+      <a class="tbtn" href="../index.html">📚 總目錄</a>
+    </div>
+  </div>
+
+  <div class="paper-tools" role="group" aria-label="學習單預覽比例"><button aria-pressed="true">整頁預覽</button><button aria-pressed="false">原尺寸</button></div><div class="pages-wrap">
+    <!-- ==================== PAGE 1: Hands-on & Dual Polyhedron ==================== -->
+    <article id="page1" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">柏拉圖正多面體摺紙（二）：正八面體與對偶魔法</div>
+            <div class="sheet-sub">高中數學探究與實作｜UNIT 06（單張展開圖・3 步立體摺起版）｜2 小時課程學習單</div>
+          </div>
+          <div class="student-meta">
+            <span>班級：<span class="meta-line"></span></span>
+            <span>座號：<span class="meta-line"></span></span>
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <div class="intro-banner">
+          <strong>💎 課程任務：</strong>今天我們用<strong>「單張展開圖」</strong>直接摺出純平面<strong>正八面體</strong>！第 3、4 頁提供兩款不同造型的 100% 原比例展開圖（經典斜帶型 vs 對稱蝶翼型），邊長精準設為 <strong>4.33 cm</strong>——與上週單張正四面體完全相同，10 分鐘完成後即可現場把兩顆模型面貼面合體，驗證二面角互補與 3D 空間密鋪！
+        </div>
+
+        <!-- Section 1: Folding Checklist -->
+        <section class="section">
+          <div class="sec-title">
+            <span>任務一｜單張展開圖 3 步立體摺起實作檢核</span>
+            <span class="sec-tag">材料：第 3 或第 4 頁底圖 1 張・剪刀・口紅膠／雙面膠</span>
+          </div>
+
+          <div class="proof-grid">
+            <div class="step-card">
+              <ul class="step-list">
+                <li><span class="chk-box"></span><span><span class="step-pill key">1</span><strong>剪下並壓摺線：</strong>沿底圖外圍黑實線剪下展開圖（保留 5 片黃色邊瓣），用直尺輔助將 7 條藍虛線與 5 條邊瓣線全部壓出清晰摺痕。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill key">2</span><strong>同向向上谷摺：</strong>把 7 條內部藍色虛線「全部朝同一側向內谷摺」，8 個正三角形就會自然立起包圍成正八面體！</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill key">3</span><strong>邊瓣封口完工：</strong>在 5 片黃色邊瓣塗少量口紅膠（或貼雙面膠）收進內側貼牢，超挺的純平面正八面體立刻誕生！</span></li>
+              </ul>
+            </div>
+
+            <div class="diagram-box">
+              <svg viewBox="0 0 185 106" width="100%" xmlns="http://www.w3.org/2000/svg">
+                <text x="92" y="12" font-size="8" font-weight="800" fill="#0f766e" text-anchor="middle">正八面體共有 11 種展開圖（與正六面體相同！）</text>
+                <!-- Mini Net A (Belt) -->
+                <g transform="translate(8, 22) scale(0.42)">
+                  <g fill="#ccfbf1" stroke="#0f766e" stroke-width="2.2">
+                    <polygon points="0,48 40,48 20,14"/><polygon points="20,14 40,48 60,14"/>
+                    <polygon points="40,48 80,48 60,14"/><polygon points="60,14 80,48 100,14"/>
+                    <polygon points="80,48 120,48 100,14"/><polygon points="100,14 120,48 140,14"/>
+                    <polygon points="40,48 80,48 60,82"/><polygon points="60,14 100,14 80,-20"/>
+                  </g>
+                </g>
+                <text x="45" y="76" font-size="7.5" font-weight="800" fill="#0f766e" text-anchor="middle">A：經典斜帶型</text>
+                <!-- Mini Net B (Butterfly) -->
+                <g transform="translate(106, 22) scale(0.42)">
+                  <g fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2">
+                    <polygon points="20,14 40,48 60,14"/><polygon points="40,48 80,48 60,14"/>
+                    <polygon points="60,14 80,48 100,14"/><polygon points="80,48 120,48 100,14"/>
+                    <polygon points="40,48 80,48 60,82"/><polygon points="20,82 60,82 40,48"/>
+                    <polygon points="60,14 100,14 80,-20"/><polygon points="80,-20 120,-20 100,14"/>
+                  </g>
+                </g>
+                <text x="139" y="76" font-size="7.5" font-weight="800" fill="#1d4ed8" text-anchor="middle">B：對稱蝶翼型</text>
+                <text x="92" y="96" font-size="7.4" font-weight="700" fill="#475569" text-anchor="middle">不同形狀展開圖 → 摺出完全相同 4.33 cm 正八面體！</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="q-list" style="margin-top: 5px;">
+            <div class="q-item">
+              <span class="q-num">實測：</span>數一數你的正八面體：V = <span class="blank xs">6</span>、E = <span class="blank xs">12</span>、F = <span class="blank xs">8</span>，每頂點匯集 <span class="blank xs">4</span> 個正△（240°）。把展開圖攤平時有 7 條內部摺線，剩餘未連在一起的邊有 <span class="blank xs">5</span> 對（故恰需 5 片邊瓣）。把 UNIT 05 正四面體面貼面靠緊正八面體，相鄰兩面呈現：<span class="blank lg">完全共面（成平面）</span>！
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Dual Polyhedron & 1:6 Volume Proof -->
+        <section class="section">
+          <div class="sec-title blue">
+            <span>任務二｜對偶魔法：正六面體 ↔ 正八面體（內接體積比 1 : 6）</span>
+            <span class="sec-tag">配合 3D 模擬器實驗 1 完成</span>
+          </div>
+
+          <div class="proof-grid">
+            <div class="q-list">
+              <div class="q-item">
+                <span class="q-num">1.</span>
+                <strong>對偶定義：</strong>把一個正多面體每個面的「中心」當作新頂點，若原本兩面相鄰則連成一條新稜，所得立體稱為其<strong>對偶多面體</strong>。比較正六面體與正八面體：
+              </div>
+
+              <table class="data-tbl">
+                <thead>
+                  <tr><th>正多面體</th><th>頂點 V</th><th>稜邊 E</th><th>面數 F</th><th>(p, q)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>正六面體</strong></td><td class="ans-cell">8</td><td class="ans-cell">12</td><td class="ans-cell">6</td><td class="ans-cell">(4, 3)</td></tr>
+                  <tr><td><strong>正八面體</strong></td><td class="ans-cell">6</td><td class="ans-cell">12</td><td class="ans-cell">8</td><td class="ans-cell">(3, 4)</td></tr>
+                </tbody>
+              </table>
+
+              <div class="q-item">
+                <span class="q-num">2.</span>
+                <strong>連續變形觀察：</strong>當正六面體沿 8 個頂點切角至每條稜中點（進度 50%），會變成有 <span class="blank xs">6</span> 個正方形與 <span class="blank xs">8</span> 個正三角形的<strong>截半立方體</strong>；繼續切到底（100%）即化為<strong>正八面體</strong>！
+              </div>
+              <div class="q-item">
+                <span class="q-num">3.</span>
+                <strong>面心內接體積比 1 : 6 證明：</strong>設外接正立方體邊長為 <strong>a</strong>（體積 a³）。連接 6 個面心所得正八面體可視為上下兩個全等正四角錐：
+                <div style="margin: 2px 0 0 12px; font-weight: 700;">
+                  • 正八面體邊長 L = <span class="blank sm">(√2/2)a</span>，中央正方形截面積 S = <span class="blank sm">a²/2</span><br/>
+                  • 單一四角錐高 h = <span class="blank sm">a/2</span> ⇒ 正八面體體積 = 2 × (1/3) S h = <span class="blank sm">a³/6</span>！
+                </div>
+                因此內接正八面體與外接正六面體的體積比恰好為 <strong><span class="blank sm">1 : 6</span></strong>！
+              </div>
+            </div>
+
+            <div class="diagram-box">
+              <svg viewBox="0 0 175 155" width="100%" xmlns="http://www.w3.org/2000/svg">
+                <!-- Cube back wireframe -->
+                <g stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3,2.5" fill="none">
+                  <line x1="60" y1="22" x2="60" y2="104"/>
+                  <line x1="60" y1="104" x2="142" y2="104"/>
+                  <line x1="60" y1="104" x2="32" y2="132"/>
+                </g>
+                <!-- Inscribed Octahedron (6 face centers: Top(87,36), Bot(87,118), Left(46,77), Right(128,77), Front(73,91), Back(101,63)) -->
+                <polygon points="87,36 46,77 73,91" fill="rgba(13,148,136,0.34)" stroke="#0f766e" stroke-width="1.5"/>
+                <polygon points="87,36 73,91 128,77" fill="rgba(13,148,136,0.22)" stroke="#0f766e" stroke-width="1.5"/>
+                <polygon points="87,118 46,77 73,91" fill="rgba(13,148,136,0.28)" stroke="#0f766e" stroke-width="1.5"/>
+                <polygon points="87,118 73,91 128,77" fill="rgba(13,148,136,0.18)" stroke="#0f766e" stroke-width="1.5"/>
+                <line x1="87" y1="36" x2="101" y2="63" stroke="#0f766e" stroke-width="1.1" stroke-dasharray="2.5,2"/>
+                <line x1="87" y1="118" x2="101" y2="63" stroke="#0f766e" stroke-width="1.1" stroke-dasharray="2.5,2"/>
+                <!-- Cube front wireframe -->
+                <g stroke="#2563eb" stroke-width="1.4" fill="none">
+                  <rect x="32" y="50" width="82" height="82"/>
+                  <line x1="32" y1="50" x2="60" y2="22"/>
+                  <line x1="114" y1="50" x2="142" y2="22"/>
+                  <line x1="114" y1="132" x2="142" y2="104"/>
+                  <line x1="60" y1="22" x2="142" y2="22"/>
+                  <line x1="142" y1="22" x2="142" y2="104"/>
+                </g>
+                <!-- 6 face centers -->
+                <g fill="#ea580c" stroke="#fff" stroke-width="1">
+                  <circle cx="87" cy="36" r="3.2"/><circle cx="87" cy="118" r="3.2"/>
+                  <circle cx="46" cy="77" r="3.2"/><circle cx="128" cy="77" r="3.2"/>
+                  <circle cx="73" cy="91" r="3.2"/><circle cx="101" cy="63" r="2.8" opacity="0.7"/>
+                </g>
+                <text x="87" y="149" font-size="8" font-weight="800" fill="#0f766e" text-anchor="middle">正六面體 6 個面心連成內接正八面體</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 06：正八面體與對偶魔法（學習單正面）</span>
+        <span>第 1 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- ==================== PAGE 2: Dihedral Complement & Octet Truss ==================== -->
+    <article id="page2" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">空間幾何實戰：二面角互補 180° × 八面體桁架空間密鋪</div>
+            <div class="sheet-sub">餘弦定理求空間二面角、體積 4 倍定理與建築桁架結構分析</div>
+          </div>
+          <div class="student-meta">
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <!-- Section 3: Dihedral Angle Complementary Proof -->
+        <section class="section">
+          <div class="sec-title violet">
+            <span>任務三｜餘弦定理證明：正四面體與正八面體的二面角完美互補！</span>
+            <span class="sec-tag">配合 3D 模擬器實驗 2 剖面圖</span>
+          </div>
+
+          <div class="proof-grid">
+            <div class="q-list">
+              <div class="q-item">
+                設<strong>正四面體</strong>與<strong>正八面體</strong>的邊長皆為 <strong>L</strong>。取一條稜的中點 M，在相鄰兩正三角形面上各作高，兩條高的長度皆為 <strong>h = <span class="blank sm">(√3/2)L</span></strong>，兩高夾角即為相鄰兩面的二面角！
+              </div>
+              <div class="q-item">
+                <span class="q-num">1.</span>
+                <strong>求正四面體二面角 θ₄：</strong>剖面等腰三角形的兩腰皆為 h = (√3/2)L，底邊即為對稜長 <strong>L</strong>。由餘弦定理：
+                <div style="margin: 2px 0 0 12px; font-weight: 700;">
+                  cos θ₄ = [ (3/4)L² + (3/4)L² − <span class="blank xs">L²</span> ] / [ 2 × (3/4)L² ] = <span class="blank sm">+1/3</span> &nbsp;(θ₄ ≈ 70.53°)
+                </div>
+              </div>
+              <div class="q-item">
+                <span class="q-num">2.</span>
+                <strong>求正八面體二面角 θ₈：</strong>剖面等腰三角形的兩腰皆為 h = (√3/2)L，底邊則是赤道正方形的對角線長 <strong><span class="blank sm">√2 L</span></strong>。由餘弦定理：
+                <div style="margin: 2px 0 0 12px; font-weight: 700;">
+                  cos θ₈ = [ (3/4)L² + (3/4)L² − <span class="blank sm">2L²</span> ] / [ 2 × (3/4)L² ] = <span class="blank sm">−1/3</span> &nbsp;(θ₈ ≈ 109.47°)
+                </div>
+              </div>
+              <div class="q-item">
+                <span class="q-num">3.</span>
+                <strong>互補奇蹟結論：</strong>因為 cos θ₄ + cos θ₈ = <span class="blank xs">0</span>，且兩角皆介於 0°～180° 之間，故必有：
+                <strong>θ₄ + θ₈ = <span class="blank sm">180°</span></strong>！這完美解釋了為什麼剛才把兩顆摺紙模型面貼面靠緊時，相鄰斜面竟完全平直共面！
+              </div>
+            </div>
+
+            <div class="diagram-box">
+              <svg viewBox="0 0 175 135" width="100%" xmlns="http://www.w3.org/2000/svg">
+                <!-- Cross section showing θ4 + θ8 = 180° straight line A - M - E3 -->
+                <line x1="20" y1="108" x2="158" y2="108" stroke="#0f172a" stroke-width="1.6"/>
+                <!-- Shared leg M -> E1 slanted up-right -->
+                <line x1="88" y1="108" x2="122" y2="26" stroke="#059669" stroke-width="2.2"/>
+                <!-- Tetrahedron cross-section triangle (Right, blue) -->
+                <polygon points="88,108 158,108 122,26" fill="rgba(37,99,235,0.16)" stroke="#2563eb" stroke-width="1.4"/>
+                <!-- Octahedron cross-section triangle (Left, red) -->
+                <polygon points="88,108 20,108 122,26" fill="rgba(220,38,38,0.14)" stroke="#dc2626" stroke-width="1.4"/>
+                <!-- Angle arcs at M(88,108) -->
+                <path d="M 106 108 A 18 18 0 0 0 95 91" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+                <path d="M 95 91 A 18 18 0 0 0 70 108" fill="none" stroke="#dc2626" stroke-width="1.8"/>
+                <g font-size="8.2" font-weight="800">
+                  <text x="88" y="121" fill="#0f172a" text-anchor="middle">M（共用稜中點）</text>
+                  <text x="160" y="121" fill="#2563eb" text-anchor="end">A</text>
+                  <text x="18" y="121" fill="#dc2626">E₃</text>
+                  <text x="125" y="23" fill="#059669">E₁</text>
+                  <text x="111" y="99" fill="#1d4ed8">θ₄≈70.5°</text>
+                  <text x="48" y="96" fill="#b91c1c">θ₈≈109.5°</text>
+                  <text x="148" y="65" fill="#2563eb" font-size="7.5">對邊 L</text>
+                  <text x="52" y="61" fill="#dc2626" font-size="7.5">對角線 √2L</text>
+                </g>
+              </svg>
+              <div class="diagram-caption">過共用稜中點 M 切開：E₃–M–A 成一直線（180°）！</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Octet Truss & V8 = 4 V4 -->
+        <section class="section">
+          <div class="sec-title amber">
+            <span>任務四｜八面體桁架奇蹟：1 顆正八面體 ＋ 4 顆正四面體 ＝ 2 倍大正四面體！</span>
+            <span class="sec-tag">配合 3D 模擬器實驗 3 爆炸視圖</span>
+          </div>
+
+          <div class="q-list">
+            <div class="q-item">
+              <span class="q-num">1.</span>
+              <strong>體積 4 倍定理秒殺：</strong>如 3D 模擬器所示，取邊長為 <strong>2L</strong> 的大正四面體，從四個角落各切下一顆邊長 L 的小正四面體（共切下 <span class="blank xs">4</span> 顆），正中央剩下的立體恰為一顆邊長 L 的<strong>正八面體</strong>！
+              <div style="margin: 2px 0 0 12px; font-weight: 700;">
+                • 因為相似立體的體積比 ＝ 邊長的 <span class="blank sm">立方比</span>，所以 V<sub>大正四</sub> = 2³ · V<sub>小正四</sub> = <span class="blank sm">8</span> V₄<br/>
+                • 扣掉 4 顆角落小正四面體：V₈ = 8V₄ − 4V₄ = <strong><span class="blank sm">4</span> V₄</strong>！<br/>
+                • 結合 UNIT 05 公式 V₄ = (√2/12)L³，立刻推得邊長 L 的正八面體體積：<strong>V₈ = <span class="blank md">(√2/3) L³</span></strong>！
+              </div>
+            </div>
+            <div class="q-item">
+              <span class="q-num">2.</span>
+              <strong>為何「單獨正四面體」無法填滿 3D 空間，但「正四 ＋ 正八」卻可以？</strong>
+              <div style="margin: 2px 0 0 12px;">
+                • 若想只用正四面體繞著一條稜無縫拼滿 360°：360° ÷ 70.53° ≈ <span class="blank sm">5.10</span>（不是整數，拼 5 顆會留下一道約 <span class="blank sm">7.35°</span> 的縫隙！）。<br/>
+                • 但若改用 <strong>2 顆正四面體 ＋ 2 顆正八面體</strong> 交替環繞共用稜：2θ₄ + 2θ₈ = 2 × (<span class="blank sm">180°</span>) = <strong><span class="blank sm">360°</span></strong>，完美無縫填滿整個 3D 空間！（建築與航太界譽為「八面體桁架 Octet Truss」！）
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Bridge to Unit 07 -->
+        <section class="section">
+          <div class="sec-title">
+            <span>任務五｜延伸挑戰與下單元預告（UNIT 07：黃金比例終極殿堂）</span>
+            <span class="sec-tag">思考並簡要作答</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item">
+              <span class="q-num">1.</span>
+              <strong>外接球與內切球半徑：</strong>設正八面體邊長為 L，利用它由兩個正四角錐組成且 6 個頂點在坐標軸上，其外接球半徑 R = <span class="blank md">(√2/2)L</span>（即中心到頂點距離）；再利用等體積法 V₈ = 8 × (1/3) × S<sub>△</sub> × r，求出內切球半徑 r = <span class="blank md">(√6/6)L</span>。
+            </div>
+            <div class="q-item">
+              <span class="q-num">2.</span>
+              <strong>下單元伏筆：</strong>目前我們已集滿柏拉圖五大家族的前三顆（正四、正六、正八）。下週最終章將挑戰最後一組對偶雙雄——<strong>正十二面體（12 個正五邊形）× 正二十面體（20 個正三角形）</strong>。想想看：為什麼它們一定會跟<strong>黃金比例 φ = (1+√5)/2</strong> 有關？
+              <div class="answer-line">因為正五邊形的對角線與邊長比恰為黃金比例 φ，且正二十面體的 12 個頂點剛好由三張互相垂直的黃金矩形構成！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 06：正八面體與對偶魔法（學習單背面）</span>
+        <span>第 2 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- ==================== PAGE 3: Template A (Exact 4.33cm Classic Belt Octahedron Net) ==================== -->
+    <article id="page3" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實體底圖 A｜正八面體「經典斜帶展開圖」（單邊 4.33 cm 原比例）</div>
+            <div class="sheet-sub">列印時請選「實際大小（100%）」・沿外框剪下、7 條藍虛線同向谷摺即可完成與正四面體同邊長的正八面體！</div>
+          </div>
+        </header>
+      </div>
+
+      <div class="tpl-wrap">
+        <div class="tpl-note">
+          <strong>✂️ 3 步快速完成：</strong>① 沿外圍<strong>黑實線</strong>剪下整張展開圖（保留 5 片黃色黏貼瓣）；② 用直尺輔助，將 <strong>7 條藍色虛線</strong>與 5 條邊瓣線全部朝同一側向內壓出摺痕；③ 8 個正三角形向上捲合，將 5 片黃色邊瓣塗少許口紅膠或貼雙面膠收進內側貼牢即完工！
+        </div>
+
+        <!-- Exact 43.30 mm side-length Belt Net inside 174 x 174 mm SVG -->
+        <svg width="174mm" height="174mm" viewBox="0 0 174 174" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="166" height="166" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.4" stroke-dasharray="2,2"/>
+
+          <!-- 5 Exact Trapezoidal Glue Flaps (drawn behind faces) -->
+          <g fill="rgba(251,191,36,0.32)" stroke="#b45309" stroke-width="0.55" stroke-linejoin="round">
+            <polygon points="11.22,105.75 32.87,68.25 23.81,69.95 8.16,97.05"/>
+            <polygon points="54.52,105.75 76.17,143.25 67.11,141.55 51.46,114.45"/>
+            <polygon points="76.17,143.25 97.83,105.75 100.89,114.45 85.23,141.56"/>
+            <polygon points="76.17,68.25 97.83,30.75 88.77,32.44 73.11,59.55"/>
+            <polygon points="97.83,30.75 119.48,68.25 122.54,59.55 106.89,32.45"/>
+          </g>
+
+          <!-- 8 Exact 43.30mm Equilateral Triangle Faces (soft teal fill) -->
+          <g fill="#f0fdfa" stroke="none">
+            <polygon points="11.22,105.75 54.52,105.75 32.87,68.25"/>
+            <polygon points="32.87,68.25 54.52,105.75 76.17,68.25"/>
+            <polygon points="54.52,105.75 97.83,105.75 76.17,68.25"/>
+            <polygon points="76.17,68.25 97.83,105.75 119.48,68.25"/>
+            <polygon points="97.83,105.75 141.13,105.75 119.48,68.25"/>
+            <polygon points="119.48,68.25 141.13,105.75 162.78,68.25"/>
+            <polygon points="54.52,105.75 97.83,105.75 76.17,143.25"/>
+            <polygon points="76.17,68.25 119.48,68.25 97.83,30.75"/>
+          </g>
+
+          <!-- 7 Internal Valley Fold Creases (blue dashed) -->
+          <g stroke="#2563eb" stroke-width="0.6" stroke-dasharray="3,2">
+            <line x1="32.87" y1="68.25" x2="54.52" y2="105.75"/>
+            <line x1="54.52" y1="105.75" x2="76.17" y2="68.25"/>
+            <line x1="76.17" y1="68.25" x2="97.83" y2="105.75"/>
+            <line x1="97.83" y1="105.75" x2="119.48" y2="68.25"/>
+            <line x1="119.48" y1="68.25" x2="141.13" y2="105.75"/>
+            <line x1="54.52" y1="105.75" x2="97.83" y2="105.75"/>
+            <line x1="76.17" y1="68.25" x2="119.48" y2="68.25"/>
+          </g>
+
+          <!-- 5 Flap Hinge Lines (amber dashed) -->
+          <g stroke="#d97706" stroke-width="0.5" stroke-dasharray="2.5,1.8">
+            <line x1="11.22" y1="105.75" x2="32.87" y2="68.25"/>
+            <line x1="54.52" y1="105.75" x2="76.17" y2="143.25"/>
+            <line x1="76.17" y1="143.25" x2="97.83" y2="105.75"/>
+            <line x1="76.17" y1="68.25" x2="97.83" y2="30.75"/>
+            <line x1="97.83" y1="30.75" x2="119.48" y2="68.25"/>
+          </g>
+
+          <!-- 5 Non-Flap Outer Cut Edges (crisp black solid) -->
+          <g stroke="#0f172a" stroke-width="0.65" stroke-linecap="round">
+            <line x1="11.22" y1="105.75" x2="54.52" y2="105.75"/>
+            <line x1="97.83" y1="105.75" x2="141.13" y2="105.75"/>
+            <line x1="141.13" y1="105.75" x2="162.78" y2="68.25"/>
+            <line x1="119.48" y1="68.25" x2="162.78" y2="68.25"/>
+            <line x1="32.87" y1="68.25" x2="76.17" y2="68.25"/>
+          </g>
+
+          <!-- Face Labels -->
+          <g font-size="3.8" font-weight="800" fill="#0f766e" text-anchor="middle">
+            <text x="32.87" y="95">面 F₁</text>
+            <text x="54.52" y="82">面 F₂</text>
+            <text x="76.17" y="95">面 F₃</text>
+            <text x="97.83" y="82">面 F₄</text>
+            <text x="119.48" y="95">面 F₅</text>
+            <text x="141.13" y="82">面 F₆</text>
+            <text x="76.17" y="121">面 F₇</text>
+            <text x="97.83" y="56">面 F₈</text>
+          </g>
+
+          <text x="87" y="15" font-size="3.5" font-weight="800" fill="#0f766e" text-anchor="middle">底圖 A：經典斜帶展開圖（單邊精準 4.33 cm・同 UNIT 05 正四面體！）</text>
+          <text x="87" y="162" font-size="3.2" font-weight="700" fill="#475569" text-anchor="middle">藍虛線 ＝ 7 條內部谷摺線｜黃邊瓣 ＝ 5 片黏貼瓣（全部同向向內摺起！）</text>
+        </svg>
+
+        <div class="tips-grid">
+          <div class="tips-box">
+            <strong>💡 省力小秘訣：</strong>先拿直尺壓在藍虛線上，用原子筆背或指甲輕劃壓痕再折，成品稜線會筆直如刀削般漂亮！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">比例校正尺（實測應精準為 5.0 cm）：</div>
+            <svg width="56mm" height="11mm" viewBox="0 0 56 11" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="6" x2="53" y2="6" stroke="#0f172a" stroke-width="0.5"/>
+              <g stroke="#0f172a" stroke-width="0.45">
+                <line x1="3" y1="2.5" x2="3" y2="6"/><line x1="13" y1="3.5" x2="13" y2="6"/>
+                <line x1="23" y1="3.5" x2="23" y2="6"/><line x1="33" y1="3.5" x2="33" y2="6"/>
+                <line x1="43" y1="3.5" x2="43" y2="6"/><line x1="53" y1="2.5" x2="53" y2="6"/>
+              </g>
+              <g font-size="2.9" fill="#334155" text-anchor="middle">
+                <text x="3" y="10">0</text><text x="13" y="10">1</text><text x="23" y="10">2</text>
+                <text x="33" y="10">3</text><text x="43" y="10">4</text><text x="53" y="10">5 cm</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜底圖 A：正八面體經典斜帶展開圖（單邊 4.33 cm）</span>
+        <span>第 3 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- ==================== PAGE 4: Template B (Exact 4.33cm Symmetric Butterfly Octahedron Net) ==================== -->
+    <article id="page4" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實體底圖 B｜正八面體「對稱蝶翼展開圖」（單邊 4.33 cm 原比例）</div>
+            <div class="sheet-sub">與第 3 頁外型截然不同，但摺起來完全一模一樣！適合讓相鄰同學交換體驗正八面體的 11 種展開圖</div>
+          </div>
+        </header>
+      </div>
+
+      <div class="tpl-wrap">
+        <div class="tpl-note" style="background:#eff6ff; border-color:#bfdbfe;">
+          <strong>🦋 探究觀察任務：</strong>摺之前先猜一猜——這張蝶翼展開圖上，底部的 <strong>面 F₁</strong> 摺起來後，會跟哪幾個面相鄰？對面又是哪一個面？動手沿 7 條藍虛線同向向上谷摺驗證你的預測吧！
+        </div>
+
+        <!-- Exact 43.30 mm side-length Butterfly Net inside 174 x 174 mm SVG -->
+        <svg width="174mm" height="174mm" viewBox="0 0 174 174" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="166" height="166" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.4" stroke-dasharray="2,2"/>
+
+          <!-- 5 Exact Trapezoidal Glue Flaps -->
+          <g fill="rgba(251,191,36,0.32)" stroke="#b45309" stroke-width="0.55" stroke-linejoin="round">
+            <polygon points="32.87,143.25 76.17,143.25 70.17,150.25 38.87,150.25"/>
+            <polygon points="32.87,143.25 54.52,105.75 45.46,107.45 29.81,134.55"/>
+            <polygon points="76.17,143.25 97.83,105.75 100.89,114.45 85.23,141.56"/>
+            <polygon points="76.17,68.25 97.83,30.75 88.77,32.44 73.11,59.55"/>
+            <polygon points="119.48,68.25 141.13,30.75 144.19,39.45 128.54,66.55"/>
+          </g>
+
+          <!-- 8 Exact 43.30mm Equilateral Triangle Faces (soft blue fill) -->
+          <g fill="#eff6ff" stroke="none">
+            <polygon points="32.87,68.25 54.52,105.75 76.17,68.25"/>
+            <polygon points="54.52,105.75 97.83,105.75 76.17,68.25"/>
+            <polygon points="76.17,68.25 97.83,105.75 119.48,68.25"/>
+            <polygon points="97.83,105.75 141.13,105.75 119.48,68.25"/>
+            <polygon points="54.52,105.75 97.83,105.75 76.17,143.25"/>
+            <polygon points="32.87,143.25 76.17,143.25 54.52,105.75"/>
+            <polygon points="76.17,68.25 119.48,68.25 97.83,30.75"/>
+            <polygon points="97.83,30.75 141.13,30.75 119.48,68.25"/>
+          </g>
+
+          <!-- 7 Internal Valley Fold Creases (blue dashed) -->
+          <g stroke="#2563eb" stroke-width="0.6" stroke-dasharray="3,2">
+            <line x1="54.52" y1="105.75" x2="76.17" y2="68.25"/>
+            <line x1="76.17" y1="68.25" x2="97.83" y2="105.75"/>
+            <line x1="97.83" y1="105.75" x2="119.48" y2="68.25"/>
+            <line x1="54.52" y1="105.75" x2="97.83" y2="105.75"/>
+            <line x1="54.52" y1="105.75" x2="76.17" y2="143.25"/>
+            <line x1="76.17" y1="68.25" x2="119.48" y2="68.25"/>
+            <line x1="97.83" y1="30.75" x2="119.48" y2="68.25"/>
+          </g>
+
+          <!-- 5 Flap Hinge Lines (amber dashed) -->
+          <g stroke="#d97706" stroke-width="0.5" stroke-dasharray="2.5,1.8">
+            <line x1="32.87" y1="143.25" x2="76.17" y2="143.25"/>
+            <line x1="32.87" y1="143.25" x2="54.52" y2="105.75"/>
+            <line x1="76.17" y1="143.25" x2="97.83" y2="105.75"/>
+            <line x1="76.17" y1="68.25" x2="97.83" y2="30.75"/>
+            <line x1="119.48" y1="68.25" x2="141.13" y2="30.75"/>
+          </g>
+
+          <!-- 5 Non-Flap Outer Cut Edges (crisp black solid) -->
+          <g stroke="#0f172a" stroke-width="0.65" stroke-linecap="round">
+            <line x1="32.87" y1="68.25" x2="54.52" y2="105.75"/>
+            <line x1="32.87" y1="68.25" x2="76.17" y2="68.25"/>
+            <line x1="97.83" y1="105.75" x2="141.13" y2="105.75"/>
+            <line x1="119.48" y1="68.25" x2="141.13" y2="105.75"/>
+            <line x1="97.83" y1="30.75" x2="141.13" y2="30.75"/>
+          </g>
+
+          <!-- Face Labels -->
+          <g font-size="3.8" font-weight="800" fill="#1d4ed8" text-anchor="middle">
+            <text x="54.52" y="132">面 F₁</text>
+            <text x="54.52" y="82">面 F₂</text>
+            <text x="76.17" y="95">面 F₃</text>
+            <text x="97.83" y="82">面 F₄</text>
+            <text x="119.48" y="95">面 F₅</text>
+            <text x="119.48" y="45">面 F₆</text>
+            <text x="76.17" y="121">面 F₇</text>
+            <text x="97.83" y="56">面 F₈</text>
+          </g>
+
+          <text x="87" y="15" font-size="3.5" font-weight="800" fill="#1d4ed8" text-anchor="middle">底圖 B：對稱蝶翼展開圖（單邊精準 4.33 cm・180° 旋轉對稱！）</text>
+          <text x="87" y="164" font-size="3.2" font-weight="700" fill="#1d4ed8" text-anchor="middle">完工邊長 4.33 cm｜直接與 UNIT 05 正四面體拼合成「八面體桁架」！</text>
+        </svg>
+
+        <div class="tips-grid">
+          <div class="tips-box">
+            <strong>🎯 課堂雙體合體任務：</strong>把剛完工的正八面體放在桌上，請鄰座同學湊出 4 顆 UNIT 05 的正四面體，貼在正八面體互不相鄰的 4 個面上，親手拼出一顆<strong>邊長 2 倍（8.66 cm）的大正四面體</strong>！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">比例校正尺（實測應精準為 5.0 cm）：</div>
+            <svg width="56mm" height="11mm" viewBox="0 0 56 11" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="6" x2="53" y2="6" stroke="#0f172a" stroke-width="0.5"/>
+              <g stroke="#0f172a" stroke-width="0.45">
+                <line x1="3" y1="2.5" x2="3" y2="6"/><line x1="13" y1="3.5" x2="13" y2="6"/>
+                <line x1="23" y1="3.5" x2="23" y2="6"/><line x1="33" y1="3.5" x2="33" y2="6"/>
+                <line x1="43" y1="3.5" x2="43" y2="6"/><line x1="53" y1="2.5" x2="53" y2="6"/>
+              </g>
+              <g font-size="2.9" fill="#334155" text-anchor="middle">
+                <text x="3" y="10">0</text><text x="13" y="10">1</text><text x="23" y="10">2</text>
+                <text x="33" y="10">3</text><text x="43" y="10">4</text><text x="53" y="10">5 cm</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜底圖 B：正八面體對稱蝶翼展開圖（單邊 4.33 cm）</span>
+        <span>第 4 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      const btnPrint = document.getElementById('btnPrint');
+      const btnStudent = document.getElementById('btnStudent');
+      const btnTeacher = document.getElementById('btnTeacher');
+      const selScope = document.getElementById('selScope');
+
+      const pages = {
+        p1: document.getElementById('page1'),
+        p2: document.getElementById('page2'),
+        p3: document.getElementById('page3'),
+        p4: document.getElementById('page4')
+      };
+
+      btnPrint.addEventListener('click', () => window.print());
+
+      btnStudent.addEventListener('click', () => {
+        document.body.classList.remove('show-answers');
+        btnStudent.classList.add('active');
+        btnTeacher.classList.remove('active');
+      });
+
+      btnTeacher.addEventListener('click', () => {
+        document.body.classList.add('show-answers');
+        btnTeacher.classList.add('active');
+        btnStudent.classList.remove('active');
+      });
+
+      selScope.addEventListener('change', () => {
+        const v = selScope.value;
+        const map = {
+          all: ['p1', 'p2', 'p3', 'p4'],
+          ws: ['p1', 'p2'],
+          tpl: ['p3', 'p4'],
+          p3: ['p3'],
+          p4: ['p4']
+        };
+        const visible = new Set(map[v] || map.all);
+        Object.keys(pages).forEach(k => {
+          pages[k].classList.toggle('hidden-page', !visible.has(k));
+        });
+      });
+    })();
+  </script>
+<script>
+(()=>{
+ const wrap=document.querySelector('.pages-wrap'),buttons=document.querySelectorAll('.paper-tools button')
+ let full=false
+ function size(){
+  wrap.style.setProperty('--paper-scale',full?1:Math.min(1,(wrap.clientWidth-6)/(210*96/25.4)))
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(full))))
+  if(!full)wrap.scrollLeft=0
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const pages=[...wrap.querySelectorAll('.sheet')].filter(p=>p.offsetHeight)
+  const current=pages.find(p=>p.getBoundingClientRect().bottom>60)
+  const y=current?.getBoundingClientRect().top
+  full=!!i;size()
+  if(current)window.scrollBy(0,current.getBoundingClientRect().top-y)
+ })
+ window.addEventListener('resize',size);size()
+})()
+</script></body>
+</html>

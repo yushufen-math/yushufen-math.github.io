@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 16｜開爾文十四面體（截角八面體）3D 單張展開與空間密鋪模擬器</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    :root {
+      --bg:#081224; --panel:#0f1d36; --card:#16284a; --border:rgba(56,189,248,0.24);
+      --text:#f8fafc; --muted:#cbd5e1; --accent:#0284c7; --accent2:#fbbf24;
+    }
+    body.light-mode {
+      --bg:#f0f7ff; --panel:#ffffff; --card:#f8fafc; --border:#cbd5e1;
+      --text:#0f172a; --muted:#475569; --accent:#0284c7; --accent2:#b45309;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif; background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+    header { background:var(--panel); border-bottom:1px solid var(--border); padding:8px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; z-index:20; }
+    .brand { display:flex; align-items:center; gap:9px; font-weight:900; font-size:15px; }
+    .pill-unit { background:rgba(251,191,36,0.18); border:1px solid rgba(251,191,36,0.45); color:var(--accent2); padding:2px 9px; border-radius:999px; font-size:12px; font-weight:800; }
+    .hdr-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .hbtn { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:5px 10px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; text-decoration:none; }
+    .hbtn:hover { border-color:var(--accent2); }
+    .hbtn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .main { flex:1; display:grid; grid-template-columns:360px 1fr; min-height:0; }
+    .sidebar { background:var(--panel); border-right:1px solid var(--border); padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+    .phase-tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .ptab { padding:8px 6px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--muted); font-weight:800; font-size:13px; cursor:pointer; font-family:inherit; }
+    .ptab.active { background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border-color:transparent; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:11px 12px; }
+    .card-title { font-size:13px; font-weight:800; color:var(--accent2); margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; }
+    .step-grid { display:grid; grid-template-columns:1fr; gap:6px; }
+    .sbtn { padding:8px 10px; border-radius:9px; border:1px solid var(--border); background:var(--panel); color:var(--text); font-size:12.5px; font-weight:700; cursor:pointer; text-align:left; font-family:inherit; }
+    .sbtn.active { background:rgba(2,132,199,0.28); border-color:#fbbf24; }
+    .lab-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
+    .ltab { padding:6px 4px; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--muted); font-size:11.5px; font-weight:800; cursor:pointer; font-family:inherit; }
+    .ltab.active { background:#0284c7; color:#fff; border-color:#0284c7; }
+    .desc { font-size:12.6px; color:var(--text); line-height:1.58; }
+    .desc strong { color:var(--accent2); }
+    .ctrl-row { margin-top:8px; }
+    .ctrl-lbl { display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
+    .ctrl-lbl span:last-child { color:var(--accent2); font-weight:800; }
+    input[type=range] { width:100%; accent-color:#0284c7; cursor:pointer; }
+    .btn-row { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+    .abtn { flex:1; min-width:74px; padding:7px 8px; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--text); font-size:12px; font-weight:800; cursor:pointer; font-family:inherit; }
+    .abtn.primary { background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; border:none; }
+    .abtn.active { background:#0284c7; color:#fff; border-color:#0284c7; }
+    .metric-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+    .mbox { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:6px 8px; }
+    .mk { font-size:11px; color:var(--muted); font-weight:700; }
+    .mv { font-size:13.8px; font-weight:900; color:var(--accent2); margin-top:1px; }
+    .swatch-row { display:flex; gap:6px; margin-top:6px; }
+    .sw { width:26px; height:22px; border-radius:6px; border:2px solid transparent; cursor:pointer; }
+    .sw.active { border-color:#fff; box-shadow:0 0 0 2px #fbbf24; }
+    .stage { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+    canvas { width:100%; height:100%; display:block; cursor:grab; }
+    canvas:active { cursor:grabbing; }
+    .hud-top { position:absolute; top:12px; left:14px; background:rgba(8,18,36,0.82); backdrop-filter:blur(6px); border:1px solid rgba(56,189,248,0.3); color:#f8fafc; padding:6px 12px; border-radius:10px; font-size:12.5px; font-weight:700; pointer-events:none; }
+    body.light-mode .hud-top { background:rgba(255,255,255,0.9); color:#0f172a; border-color:#cbd5e1; }
+    .hud-bot { position:absolute; bottom:12px; right:14px; background:rgba(8,18,36,0.76); border:1px solid rgba(56,189,248,0.25); color:#e2e8f0; padding:5px 10px; border-radius:8px; font-size:11.5px; pointer-events:none; }
+    body.light-mode .hud-bot { background:rgba(255,255,255,0.9); color:#334155; border-color:#cbd5e1; }
+    @media (max-width:860px) {
+      .main { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+      .sidebar { max-height:44vh; border-right:none; border-bottom:1px solid var(--border); }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="pill-unit">UNIT 16</span>
+      <span>🫧 開爾文十四面體（截角八面體）3D 展開與空間密鋪模擬器</span>
+    </div>
+    <div class="hdr-actions">
+      <button id="btnResetView" class="hbtn">🔄 重設視角</button>
+      <button id="btnSfx" class="hbtn active">🔊 摺紙音效：開</button>
+      <button id="btnTheme" class="hbtn">☀️ 淺色投影模式</button>
+      <a class="hbtn" href="./worksheet.html">📄 學習單與展開圖</a>
+      <a class="hbtn" href="./index.html">🏠 首頁</a>
+      <a class="hbtn" href="../index.html">📚 總目錄</a>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="phase-tabs">
+        <button id="tabP1" class="ptab active">✂️ 階段一：單張 3 步</button>
+        <button id="tabP2" class="ptab">🔬 階段二：密鋪實驗室</button>
+      </div>
+
+      <!-- PHASE 1 -->
+      <div id="panelP1" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card">
+          <div class="card-title"><span>📋 單張 14 面花瓣展開圖手作步驟</span><span id="stepBadge">步驟 1 / 3</span></div>
+          <div class="step-grid">
+            <button class="sbtn active" data-step="0">1. 認識 14 面花瓣展開圖（6 正方＋8 正六）</button>
+            <button class="sbtn" data-step="1">2. 沿 13 條摺線立體摺起（剛體鉸鏈閉合）</button>
+            <button class="sbtn" data-step="2">3. 23 個邊瓣黏合完工（V=24, E=36, F=14）</button>
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-lbl"><span>展開圖摺合進度</span><span id="p1Val">0%</span></div>
+            <input id="p1Slider" type="range" min="0" max="100" value="0" />
+          </div>
+          <div class="btn-row">
+            <button id="btnPrev" class="abtn">◀ 上一步</button>
+            <button id="btnMovie" class="abtn primary">🎬 播放全片</button>
+            <button id="btnNext" class="abtn">下一步 ▶</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>💡 步驟教學說明</span></div>
+          <div id="stepDesc" class="desc"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>🎨 雙色搭配切換（對應學習單底圖 A / B）</span></div>
+          <div class="swatch-row">
+            <button class="sw active" data-pal="ocean" title="海藍金（底圖 A）" style="background:linear-gradient(135deg,#0284c7,#f59e0b);"></button>
+            <button class="sw" data-pal="coral" title="珊瑚翡翠（底圖 B）" style="background:linear-gradient(135deg,#e11d48,#10b981);"></button>
+            <button class="sw" data-pal="violet" title="紫水晶金" style="background:linear-gradient(135deg,#7c3aed,#fbbf24);"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHASE 2 -->
+      <div id="panelP2" style="display:none;flex-direction:column;gap:10px;">
+        <div class="lab-tabs">
+          <button class="ltab active" data-lab="0">Lab 1<br>1/3 截角</button>
+          <button class="ltab" data-lab="1">Lab 2<br>3D 密鋪</button>
+          <button class="ltab" data-lab="2">Lab 3<br>學期總覽</button>
+        </div>
+
+        <!-- Lab 1: Octahedron -> Truncated Octahedron Morph -->
+        <div id="lab0" class="card">
+          <div class="card-title"><span>🔪 正八面體 1/3 截角變形秀</span></div>
+          <p class="desc">拖動<strong>截角深度 t</strong>，從 UNIT 06 的<strong>正八面體 (t = 0)</strong> 切掉 6 個尖角：當 <strong>t = 1/3 (33.3%)</strong> 時，8 個正△變成 8 個正六邊形、6 個切口變成 6 個正方形，開爾文十四面體誕生！</p>
+          <div class="ctrl-row">
+            <div class="ctrl-lbl"><span>截角深度 t（0 ＝ 正八面體 → 1/3 ＝ 開爾文）</span><span id="l1TLbl">t = 1/3 (100%)</span></div>
+            <input id="l1T" type="range" min="0" max="100" value="100" />
+          </div>
+          <div class="metric-grid">
+            <div class="mbox"><div class="mk">面數組成</div><div id="mL1Faces" class="mv">6 正方 ＋ 8 正六</div></div>
+            <div class="mbox"><div class="mk">歐拉公式 V−E+F</div><div id="mL1Euler" class="mv">24 − 36 + 14 = 2</div></div>
+          </div>
+        </div>
+
+        <!-- Lab 2: 3D BCC Space Tiling -->
+        <div id="lab1" class="card" style="display:none;">
+          <div class="card-title"><span>🫧 體心立方（BCC）三維無縫空間密鋪</span></div>
+          <p class="desc">在 13 種阿基米德立體中，開爾文十四面體是<strong>唯一</strong>能只靠「純平移」就 100% 零縫隙填滿三維空間的立體！拖動拉桿讓外圍 8 顆晶胞滑向中央晶胞緊密咬合！</p>
+          <div class="ctrl-row">
+            <div class="ctrl-lbl"><span>晶胞間距（0% 無縫咬合 ↔ 100% 爆炸展開）</span><span id="l2SepLbl">28%</span></div>
+            <input id="l2Sep" type="range" min="0" max="100" value="28" />
+          </div>
+          <div class="btn-row">
+            <button class="abtn bcc-cnt" data-n="2">2 顆雙人咬合</button>
+            <button class="abtn bcc-cnt" data-n="5">5 顆十字群</button>
+            <button class="abtn bcc-cnt active" data-n="9">9 顆完整 BCC 晶格</button>
+          </div>
+          <div class="metric-grid">
+            <div class="mbox"><div class="mk">空間填充率</div><div class="mv" style="color:#34d399;">100.0%（零縫隙）</div></div>
+            <div class="mbox"><div class="mk">較同體積正立方體省面積</div><div class="mv">省下 11.42%！</div></div>
+          </div>
+        </div>
+
+        <!-- Lab 3: 16-Unit Semester Capstone -->
+        <div id="lab2" class="card" style="display:none;">
+          <div class="card-title"><span>🏆 16 單元學期總壓軸：表面積效率比較</span></div>
+          <p class="desc">比較「等體積 V = 1」下不同空間密鋪立體與球體的表面積！球體雖最省面積（4.836）卻無法無縫密鋪；開爾文十四面體以 <strong>5.315</strong> 寫下單一凸多面體泡沫分割的世紀傳奇！</p>
+          <div class="metric-grid">
+            <div class="mbox"><div class="mk">正立方體（等體積）</div><div class="mv">表面積 6.000</div></div>
+            <div class="mbox"><div class="mk">開爾文十四面體</div><div class="mv" style="color:#34d399;">表面積 5.315</div></div>
+            <div class="mbox"><div class="mk">理論極限（球體）</div><div class="mv">表面積 4.836</div></div>
+            <div class="mbox"><div class="mk">本學期總完成單元</div><div class="mv" style="color:#fde047;">16 / 16 單元 🎉</div></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="stage">
+      <canvas id="cv"></canvas>
+      <div id="hudTop" class="hud-top">階段一・步驟 1：認識 14 面花瓣展開圖</div>
+      <div class="hud-bot">🖱️ 左鍵拖曳旋轉 3D 視角｜滾輪縮放</div>
+    </section>
+  </div>
+
+  <script>
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+
+    let sfxOn = true, audioCtx = null;
+    function playFoldSfx(type = 'rustle') {
+      if (!sfxOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime, dur = type === 'snap' ? 0.08 : 0.14;
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random()*2 - 1) * Math.pow(1 - i/data.length, 1.8) * 0.2;
+        const src = audioCtx.createBufferSource(); src.buffer = buf;
+        const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = type === 'snap' ? 2000 : 1200;
+        const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.32, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(flt).connect(gain).connect(audioCtx.destination); src.start(now);
+      } catch (e) {}
+    }
+
+    function shadeHex(color, factor) {
+      let r = 128, g = 128, b = 128;
+      if (typeof color === 'string' && color.startsWith('#')) {
+        let h = color.slice(1);
+        if (h.length === 3) h = h.split('').map(c => c + c).join('');
+        r = parseInt(h.slice(0,2),16); g = parseInt(h.slice(2,4),16); b = parseInt(h.slice(4,6),16);
+      } else if (typeof color === 'string' && color.startsWith('rgb')) {
+        const m = color.match(/[\d.]+/g);
+        if (m && m.length >= 3) { r = +m[0]; g = +m[1]; b = +m[2]; }
+      }
+      const cl = v => Math.max(0, Math.min(255, Math.round(v * factor)));
+      return `rgb(${cl(r)},${cl(g)},${cl(b)})`;
+    }
+
+    const PALETTES = {
+      ocean:  { hex: '#0284c7', sq: '#f59e0b', back: '#fef3c7' },
+      coral:  { hex: '#10b981', sq: '#e11d48', back: '#ffe4e6' },
+      violet: { hex: '#7c3aed', sq: '#fbbf24', back: '#f3e8ff' }
+    };
+
+    const STEP_INFO = [
+      {
+        title: '階段一・步驟 1：認識 14 面花瓣展開圖',
+        desc: '這張單張展開圖由 <strong>6 個正方形＋8 個正六邊形</strong>（共 14 面）相連而成，中央為底部正方形，四瓣各接出兩枚正六邊形與一枚腰部正方形！整張只有 <strong>13 條內部摺線</strong>，剪下外框就能直接立體摺起！'
+      },
+      {
+        title: '階段一・步驟 2：沿 13 條摺線立體摺起',
+        desc: '正方形與正六邊形相接處需摺彎 <strong>54.7°</strong>（二面角 125.3°）；兩片正六邊形相接處需摺彎 <strong>70.5°</strong>（二面角 109.5°）。拖動進度條，看 14 片花瓣絲毫不差地收束鎖合！'
+      },
+      {
+        title: '階段一・步驟 3：23 個零干涉邊瓣黏合完工！',
+        desc: '全體 36 條稜邊扣除 13 條內部摺線，正好剩 <strong>23 組對接外邊</strong>！將第 3 頁 23 個梯形黏貼邊瓣塗膠粘牢，一顆精準的<strong>開爾文十四面體（V=24, E=36, F=14）</strong>就完成了！'
+      }
+    ];
+
+    const state = {
+      phase: 1, step: 0, p1Prog: 0.0, pal: 'ocean', light: false, lab: 0,
+      l1T: 1.0, l2Sep: 0.28, l2Count: 9,
+      rotX: 0.55, rotY: -0.45, zoom: 1.0, movieTimer: null
+    };
+
+    // === 3D Vector Helpers ===
+    const vAdd = (a,b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+    const vSub = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+    const vMul = (a,s) => [a[0]*s, a[1]*s, a[2]*s];
+    const vDot = (a,b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+    const vCross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const vNorm = a => { const l = Math.hypot(a[0],a[1],a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
+    function rotAxis(P, A, B, rad) {
+      const u = vNorm(vSub(B, A)), p = vSub(P, A);
+      const c = Math.cos(rad), s = Math.sin(rad), dot = vDot(p, u), cr = vCross(u, p);
+      return [
+        A[0] + p[0]*c + cr[0]*s + u[0]*dot*(1-c),
+        A[1] + p[1]*c + cr[1]*s + u[1]*dot*(1-c),
+        A[2] + p[2]*c + cr[2]*s + u[2]*dot*(1-c)
+      ];
+    }
+
+    // === Precompute Exact 14-Face CompactFlower Single-Sheet Net (Verified 24 Unique 3D Vertices!) ===
+    const NET = (() => {
+      // 24 vertices: permutations of (0, +-1, +-2)
+      const verts = [];
+      const perms = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+      for (const p of perms) for (const s1 of [-1,1]) for (const s2 of [-1,1]) {
+        const a = [0,0,0]; a[p[0]]=0; a[p[1]]=s1; a[p[2]]=2*s2; verts.push(a);
+      }
+      const faces = [];
+      const sqDefs = [[0,0,-1],[0,0,1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]];
+      for (const n of sqDefs) {
+        const vIdx = [];
+        for (let i=0;i<24;i++) if (Math.abs(vDot(verts[i], n) - 2) < 1e-6) vIdx.push(i);
+        faces.push({ type:'sq', n: vNorm(n), vIdx });
+      }
+      for (const sx of [-1,1]) for (const sy of [-1,1]) for (const sz of [-1,1]) {
+        const nr = [sx,sy,sz], vIdx = [];
+        for (let i=0;i<24;i++) if (Math.abs(vDot(verts[i], nr) - 3) < 1e-6) vIdx.push(i);
+        faces.push({ type:'hex', n: vNorm(nr), vIdx });
+      }
+      // Sort CCW viewed from outside (+n)
+      for (const f of faces) {
+        let c = [0,0,0]; for (const vi of f.vIdx) c = vAdd(c, verts[vi]);
+        c = vMul(c, 1/f.vIdx.length); f.center = c;
+        const u = vNorm(vSub(verts[f.vIdx[0]], c)), w = vCross(f.n, u);
+        f.vIdx.sort((a,b) => Math.atan2(vDot(vSub(verts[a],c),w), vDot(vSub(verts[a],c),u)) - Math.atan2(vDot(vSub(verts[b],c),w), vDot(vSub(verts[b],c),u)));
+      }
+      // Exact verified CompactFlower parent map
+      const pMap = [-1, 13, 12, 6, 8, 10,  0, 6, 0, 8, 0, 10, 0, 12];
+      const poly2d = new Array(14);
+      {
+        const rf = faces[0], u0 = vNorm(vSub(verts[rf.vIdx[1]], verts[rf.vIdx[0]])), v0 = vCross(rf.n, u0);
+        poly2d[0] = rf.vIdx.map(vi => { const d = vSub(verts[vi], rf.center); return [vDot(d,u0), vDot(d,v0)]; });
+      }
+      const q = [0], edges = [];
+      while (q.length) {
+        const u = q.shift();
+        for (let c = 0; c < 14; c++) if (pMap[c] === u) {
+          q.push(c);
+          const uV = faces[u].vIdx, cV = faces[c].vIdx;
+          let idxA = -1, idxB = -1;
+          for (let k=0;k<uV.length;k++) { const k2=(k+1)%uV.length; if (cV.includes(uV[k]) && cV.includes(uV[k2])) { idxA=k; idxB=k2; break; } }
+          const vB = uV[idxB], A2 = poly2d[u][idxA], B2 = poly2d[u][idxB];
+          const ex = A2[0]-B2[0], ey = A2[1]-B2[1], el = Math.hypot(ex, ey);
+          let dx = ex/el, dy = ey/el;
+          const cStart = cV.indexOf(vB), N = cV.length, cPts = new Array(N);
+          let cx = B2[0], cy = B2[1]; const turn = 2*Math.PI/N;
+          for (let s=0;s<N;s++) {
+            cPts[(cStart+s)%N] = [cx, cy];
+            cx += dx*el; cy += dy*el;
+            const ndx = dx*Math.cos(turn) - dy*Math.sin(turn), ndy = dx*Math.sin(turn) + dy*Math.cos(turn);
+            dx = ndx; dy = ndy;
+          }
+          poly2d[c] = cPts;
+          const bendRad = Math.acos(Math.max(-1, Math.min(1, vDot(faces[u].n, faces[c].n))));
+          edges.push({ p: u, c, A2, B2, bendRad });
+        }
+      }
+      const desc = Array.from({length:14}, (_,i) => [i]);
+      for (let i=edges.length-1; i>=0; i--) desc[edges[i].p].push(...desc[edges[i].c]);
+      return { verts, faces, poly2d, edges, desc };
+    })();
+
+    function rotPoint(p) {
+      const cy = Math.cos(state.rotY), sy = Math.sin(state.rotY);
+      const cx = Math.cos(state.rotX), sx = Math.sin(state.rotX);
+      const x1 = p[0]*cy + p[2]*sy, z1 = -p[0]*sy + p[2]*cy;
+      const y2 = p[1]*cx - z1*sx, z2 = p[1]*sx + z1*cx;
+      return [x1, y2, z2];
+    }
+    function project(p, W, H, scale) {
+      const r = rotPoint(p);
+      const d = 18.0, persp = d / (d - r[2]*0.35);
+      return { x: W*0.5 + r[0]*scale*persp, y: H*0.5 - r[1]*scale*persp, z: r[2], r };
+    }
+    function normalOf(a, b, c) {
+      return vNorm(vCross(vSub(b, a), vSub(c, a)));
+    }
+
+    function pushFace(drawList, pts, frontHex, backHex, strokeCol, backfaceCull = false) {
+      const rpts = pts.map(rotPoint);
+      const n = normalOf(rpts[0], rpts[1], rpts[2]);
+      if (backfaceCull && n[2] < -0.05) return;
+      const front = n[2] >= 0;
+      const nn = front ? n : [-n[0], -n[1], -n[2]];
+      const diff = Math.max(0.34, Math.min(1.18, 0.46 + 0.68 * Math.max(0, nn[0]*0.38 + nn[1]*0.52 + nn[2]*0.76)));
+      let zAvg = 0; for (const rp of rpts) zAvg += rp[2]; zAvg /= rpts.length;
+      drawList.push({
+        type: 'poly', pts, fill: shadeHex(front ? frontHex : backHex, diff),
+        stroke: strokeCol || 'rgba(15,23,42,0.55)', lw: 1.15, z: zAvg
+      });
+    }
+
+    // === Phase 1: Exact 14-Face Rigid Hinge-Tree Folding ===
+    function renderFoldingNet(drawList, foldFrac) {
+      const pal = PALETTES[state.pal];
+      const pts3 = NET.poly2d.map(poly => poly.map(pt => [pt[0], pt[1], 0]));
+      for (let i = NET.edges.length - 1; i >= 0; i--) {
+        const e = NET.edges[i];
+        const A3 = [e.A2[0], e.A2[1], 0], B3 = [e.B2[0], e.B2[1], 0];
+        const ang = -e.bendRad * foldFrac;
+        for (const df of NET.desc[e.c]) {
+          pts3[df] = pts3[df].map(p => rotAxis(p, A3, B3, ang));
+        }
+      }
+      // Center bounding box smoothly
+      let cx = 0, cy = 0, cz = 0, cnt = 0;
+      pts3.forEach(poly => poly.forEach(p => { cx += p[0]; cy += p[1]; cz += p[2]; cnt++; }));
+      cx /= cnt; cy /= cnt; cz /= cnt;
+      const sc = 0.56 + 0.42 * foldFrac; // Zoom in smoothly as it folds from flat net to compact 3D Kelvin cell!
+      for (let fi = 0; fi < 14; fi++) {
+        const centered = pts3[fi].map(p => [(p[0]-cx)*sc, (p[1]-cy)*sc, (p[2]-cz)*sc]);
+        const col = NET.faces[fi].type === 'sq' ? pal.sq : pal.hex;
+        pushFace(drawList, centered, col, pal.back, 'rgba(15,23,42,0.6)', false);
+      }
+    }
+
+    // === Lab 1: Regular Octahedron (t=0) -> Truncated Octahedron (t=1 -> 1/3 truncation) ===
+    function renderTruncationLab(drawList, prog) {
+      // Octahedron vertices (+-3,0,0), (0,+-3,0), (0,0,+-3). Truncation param tau in [0, 1/3]
+      const tau = (prog / 3.0); // 0 -> 1/3
+      const sc = 0.88;
+      const pal = PALETTES[state.pal];
+      const axes = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+      // 6 Square faces (shrink to point when tau=0; full squares of side sqrt(2) when tau=1/3!)
+      if (tau > 0.015) {
+        const sqNormals = [[0,0,1],[0,0,-1],[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]];
+        for (const n of sqNormals) {
+          // 4 corners on plane n·p = 3*(1-tau), the other two coords are (+-3*tau, 0) & (0, +-3*tau)
+          const u = Math.abs(n[0]) < 0.5 ? [1,0,0] : [0,1,0];
+          const v1 = vNorm(vCross(n, u)), v2 = vCross(n, v1);
+          const base = vMul(n, 3 * (1 - tau));
+          const r = 3 * tau;
+          const pts = [
+            vMul(vAdd(base, vMul(v1, r)), sc),
+            vMul(vAdd(base, vMul(v2, r)), sc),
+            vMul(vAdd(base, vMul(v1, -r)), sc),
+            vMul(vAdd(base, vMul(v2, -r)), sc)
+          ];
+          pushFace(drawList, pts, pal.sq, pal.back, 'rgba(15,23,42,0.65)', true);
+        }
+      }
+      // 8 Octant faces (triangles at tau=0 -> hexagons at tau=1/3!)
+      for (const sx of [-1,1]) for (const sy of [-1,1]) for (const sz of [-1,1]) {
+        const A = [3*sx, 0, 0], B = [0, 3*sy, 0], C = [0, 0, 3*sz];
+        const lerp = (P, Q, t) => [P[0]+(Q[0]-P[0])*t, P[1]+(Q[1]-P[1])*t, P[2]+(Q[2]-P[2])*t];
+        let poly = [
+          lerp(A, B, tau), lerp(B, A, tau),
+          lerp(B, C, tau), lerp(C, B, tau),
+          lerp(C, A, tau), lerp(A, C, tau)
+        ].map(p => vMul(p, sc));
+        // Ensure outward normal points along (sx,sy,sz)
+        const n = normalOf(poly[0], poly[1], poly[2]);
+        if (vDot(n, [sx,sy,sz]) < 0) poly.reverse();
+        pushFace(drawList, poly, pal.hex, pal.back, 'rgba(15,23,42,0.65)', true);
+      }
+      drawList.push({
+        type: 'label', p: [0, 2.85, 0.5],
+        text: prog < 0.05 ? 't = 0：正八面體（8 個正△、6 個尖頂點）' : (prog > 0.96 ? 't = 1/3：開爾文十四面體（6 正方＋8 正六）' : `截角進行中：t = ${(prog/3).toFixed(2)}`),
+        color: '#fde047', z: 5.5
+      });
+    }
+
+    // === Lab 2: 3D BCC Space Tiling (Up to 9 Interlocking Kelvin Cells!) ===
+    function renderBCCLab(drawList, count, sep) {
+      // Exact BCC center offsets for Kelvin cells of vertex coords (0, +-1, +-2):
+      // Adjacent hex-to-hex neighbors sit at (+-2, +-2, +-2)!! (Notice (2,2,2) - (0,1,2) = (2,1,0) -> exact face sharing!!)
+      const centers = [
+        [0, 0, 0],
+        [2, 2, 2], [-2, -2, -2], [2, -2, 2], [-2, 2, -2],
+        [-2, 2, 2], [2, -2, -2], [2, 2, -2], [-2, -2, 2]
+      ].slice(0, count);
+      const cellCols = [
+        { hex:'#0284c7', sq:'#f59e0b' },
+        { hex:'#10b981', sq:'#e11d48' },
+        { hex:'#8b5cf6', sq:'#fbbf24' },
+        { hex:'#0ea5e9', sq:'#f97316' },
+        { hex:'#14b8a6', sq:'#f43f5e' },
+        { hex:'#6366f1', sq:'#eab308' },
+        { hex:'#059669', sq:'#ec4899' },
+        { hex:'#3b82f6', sq:'#fb923c' },
+        { hex:'#a855f7', sq:'#34d399' }
+      ];
+      const sc = count <= 2 ? 0.62 : 0.42;
+      const spread = 1 + sep * 0.72;
+      centers.forEach((off, idx) => {
+        const pal = cellCols[idx % cellCols.length];
+        const cx = off[0]*spread*sc, cy = off[1]*spread*sc, cz = off[2]*spread*sc;
+        for (const f of NET.faces) {
+          const pts = f.vIdx.map(vi => {
+            const v = NET.verts[vi];
+            return [v[0]*sc + cx, v[1]*sc + cy, v[2]*sc + cz];
+          });
+          pushFace(drawList, pts, f.type === 'sq' ? pal.sq : pal.hex, '#1e293b', 'rgba(15,23,42,0.55)', true);
+        }
+      });
+      drawList.push({
+        type: 'label', p: [0, 3.1, 0.5],
+        text: sep < 0.05 ? '✅ 100% 零縫隙三維空間密鋪（體心立方 BCC 晶格）' : `顯示 ${count} 顆開爾文晶胞（拉到 0% 看無縫咬合！）`,
+        color: '#34d399', z: 8.0
+      });
+    }
+
+    // === Lab 3: Surface Area Efficiency Infographic ===
+    function renderCapstoneChart(W, H) {
+      ctx.fillStyle = state.light ? '#0f172a' : '#fde68a';
+      ctx.font = '900 16px "Noto Sans TC",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🏆 等體積（V = 1）空間密鋪立體之表面積比較（越低越省材料！）', W/2, 68);
+
+      const items = [
+        { name: '正四面體\n(無法獨自密鋪)', val: 7.206, col: '#94a3b8' },
+        { name: '正立方體\n(傳統方塊密鋪)', val: 6.000, col: '#f97316' },
+        { name: '正十二面體\n(無法無縫密鋪)', val: 5.312, col: '#a78bfa' },
+        { name: '★ 開爾文十四面體\n(單一立體無縫密鋪！)', val: 5.315, col: '#10b981' },
+        { name: '完美球體\n(極小面積理論下界)', val: 4.836, col: '#38bdf8' }
+      ];
+      const padL = 60, padR = 50, padT = 104, padB = 86;
+      const cw = W - padL - padR, ch = H - padT - padB;
+      const bw = Math.min(92, cw / items.length * 0.62);
+      const gap = cw / items.length;
+
+      items.forEach((it, i) => {
+        const x = padL + gap * (i + 0.5) - bw / 2;
+        const h = (it.val / 8.0) * ch;
+        const y = padT + ch - h;
+        ctx.fillStyle = it.col;
+        ctx.beginPath(); ctx.roundRect(x, y, bw, h, [8, 8, 0, 0]); ctx.fill();
+        ctx.fillStyle = state.light ? '#0f172a' : '#f8fafc';
+        ctx.font = '900 14px "Noto Sans TC",sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(it.val.toFixed(3), x + bw/2, y - 10);
+        const lines = it.name.split('\n');
+        ctx.font = '700 11.5px "Noto Sans TC",sans-serif';
+        ctx.fillStyle = state.light ? '#334155' : '#cbd5e1';
+        lines.forEach((ln, li) => ctx.fillText(ln, x + bw/2, padT + ch + 20 + li * 16));
+      });
+      ctx.strokeStyle = state.light ? '#334155' : '#64748b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(padL, padT + ch); ctx.lineTo(W - padR, padT + ch); ctx.stroke();
+
+      ctx.fillStyle = state.light ? '#047857' : '#34d399';
+      ctx.font = '800 13.5px "Noto Sans TC",sans-serif';
+      ctx.fillText('🎉 恭喜完成《摺紙裡的數學世界》全學期 16 單元探究旅程！', W/2, H - 22);
+    }
+
+    function render() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = cv.clientWidth, H = cv.clientHeight;
+      if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)) { cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = state.light ? '#f0f7ff' : '#081224';
+      ctx.fillRect(0, 0, W, H);
+
+      if (state.phase === 2 && state.lab === 2) { renderCapstoneChart(W, H); return; }
+
+      const scale = Math.min(W, H) * 0.145 * state.zoom;
+      const drawList = [];
+
+      if (state.phase === 1) {
+        renderFoldingNet(drawList, state.p1Prog);
+      } else if (state.lab === 0) {
+        renderTruncationLab(drawList, state.l1T);
+      } else {
+        renderBCCLab(drawList, state.l2Count, state.l2Sep);
+      }
+
+      drawList.sort((a, b) => a.z - b.z);
+      for (const item of drawList) {
+        if (item.type === 'poly') {
+          const pp = item.pts.map(p => project(p, W, H, scale));
+          ctx.beginPath(); ctx.moveTo(pp[0].x, pp[0].y);
+          for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i].x, pp[i].y);
+          ctx.closePath(); ctx.fillStyle = item.fill; ctx.fill();
+          ctx.strokeStyle = item.stroke; ctx.lineWidth = item.lw; ctx.stroke();
+        } else if (item.type === 'label') {
+          const p = project(item.p, W, H, scale);
+          ctx.save(); ctx.font = '800 13px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+          const tw = ctx.measureText(item.text).width;
+          ctx.fillStyle = state.light ? 'rgba(255,255,255,0.9)' : 'rgba(8,18,36,0.86)';
+          ctx.beginPath(); ctx.roundRect(p.x - tw/2 - 8, p.y - 12, tw + 16, 22, 6); ctx.fill();
+          ctx.fillStyle = state.light ? '#0f172a' : item.color;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(item.text, p.x, p.y - 1); ctx.restore();
+        }
+      }
+    }
+
+    function syncStepUI() {
+      document.querySelectorAll('.sbtn').forEach(b => b.classList.toggle('active', +b.dataset.step === state.step));
+      document.getElementById('stepBadge').textContent = `步驟 ${state.step + 1} / 3`;
+      document.getElementById('stepDesc').innerHTML = STEP_INFO[state.step].desc;
+      document.getElementById('p1Slider').value = Math.round(state.p1Prog * 100);
+      document.getElementById('p1Val').textContent = Math.round(state.p1Prog * 100) + '%';
+      updateHud();
+    }
+    function updateHud() {
+      const hud = document.getElementById('hudTop');
+      if (state.phase === 1) hud.textContent = STEP_INFO[state.step].title;
+      else hud.textContent = '階段二・' + ['Lab 1：正八面體 1/3 截角變形秀', 'Lab 2：體心立方 BCC 三維空間無縫密鋪', 'Lab 3：等體積泡沫表面積效率總結'][state.lab];
+    }
+    function stopMovie() { if (state.movieTimer) { cancelAnimationFrame(state.movieTimer); state.movieTimer = null; } document.getElementById('btnMovie').textContent = '🎬 播放全片'; }
+
+    document.getElementById('tabP1').onclick = () => {
+      stopMovie(); state.phase = 1;
+      document.getElementById('tabP1').classList.add('active'); document.getElementById('tabP2').classList.remove('active');
+      document.getElementById('panelP1').style.display = 'flex'; document.getElementById('panelP2').style.display = 'none';
+      updateHud(); render();
+    };
+    document.getElementById('tabP2').onclick = () => {
+      stopMovie(); state.phase = 2;
+      document.getElementById('tabP2').classList.add('active'); document.getElementById('tabP1').classList.remove('active');
+      document.getElementById('panelP1').style.display = 'none'; document.getElementById('panelP2').style.display = 'flex';
+      updateHud(); render();
+    };
+
+    const STEP_PROGS = [0.0, 0.58, 1.0];
+    document.querySelectorAll('.sbtn').forEach(b => b.onclick = () => {
+      stopMovie(); state.step = +b.dataset.step; state.p1Prog = STEP_PROGS[state.step];
+      playFoldSfx('rustle'); syncStepUI(); render();
+    });
+    document.getElementById('btnPrev').onclick = () => { stopMovie(); state.step = Math.max(0, state.step - 1); state.p1Prog = STEP_PROGS[state.step]; playFoldSfx('rustle'); syncStepUI(); render(); };
+    document.getElementById('btnNext').onclick = () => { stopMovie(); state.step = Math.min(2, state.step + 1); state.p1Prog = STEP_PROGS[state.step]; playFoldSfx('rustle'); syncStepUI(); render(); };
+    document.getElementById('p1Slider').oninput = e => {
+      stopMovie(); state.p1Prog = +e.target.value / 100;
+      state.step = state.p1Prog < 0.12 ? 0 : (state.p1Prog < 0.92 ? 1 : 2);
+      syncStepUI(); render();
+    };
+    document.getElementById('btnMovie').onclick = () => {
+      if (state.movieTimer) { stopMovie(); return; }
+      document.getElementById('btnMovie').textContent = '⏹ 停止播放';
+      state.step = 0; state.p1Prog = 0; syncStepUI();
+      let last = performance.now();
+      function tick(now) {
+        const dt = (now - last) / 1000; last = now;
+        state.p1Prog = Math.min(1, state.p1Prog + dt * 0.28);
+        state.step = state.p1Prog < 0.15 ? 0 : (state.p1Prog < 0.92 ? 1 : 2);
+        syncStepUI(); render();
+        if (state.p1Prog < 1) state.movieTimer = requestAnimationFrame(tick);
+        else { playFoldSfx('snap'); stopMovie(); }
+      }
+      state.movieTimer = requestAnimationFrame(tick);
+    };
+
+    document.querySelectorAll('.sw').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.sw').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); state.pal = b.dataset.pal; render();
+    });
+    document.querySelectorAll('.ltab').forEach(b => b.onclick = () => {
+      state.lab = +b.dataset.lab;
+      document.querySelectorAll('.ltab').forEach(x => x.classList.toggle('active', +x.dataset.lab === state.lab));
+      for (let k = 0; k < 3; k++) document.getElementById('lab' + k).style.display = (k === state.lab ? 'block' : 'none');
+      updateHud(); render();
+    });
+    document.getElementById('l1T').oninput = e => {
+      state.l1T = +e.target.value / 100;
+      document.getElementById('l1TLbl').textContent = state.l1T < 0.03 ? 't = 0（正八面體）' : (state.l1T > 0.97 ? 't = 1/3（開爾文）' : `t = ${(state.l1T/3).toFixed(2)}`);
+      document.getElementById('mL1Faces').textContent = state.l1T < 0.03 ? '8 個正三角形' : '6 正方 ＋ 8 正六';
+      document.getElementById('mL1Euler').textContent = state.l1T < 0.03 ? '6 − 12 + 8 = 2' : '24 − 36 + 14 = 2';
+      render();
+    };
+    document.getElementById('l2Sep').oninput = e => {
+      state.l2Sep = +e.target.value / 100;
+      document.getElementById('l2SepLbl').textContent = e.target.value + '%';
+      render();
+    };
+    document.querySelectorAll('.bcc-cnt').forEach(b => b.onclick = () => {
+      state.l2Count = +b.dataset.n;
+      document.querySelectorAll('.bcc-cnt').forEach(x => x.classList.toggle('active', +x.dataset.n === state.l2Count));
+      render();
+    });
+
+    document.getElementById('btnResetView').onclick = () => { state.rotX = 0.55; state.rotY = -0.45; state.zoom = 1.0; render(); };
+    document.getElementById('btnSfx').onclick = e => { sfxOn = !sfxOn; e.target.classList.toggle('active', sfxOn); e.target.textContent = sfxOn ? '🔊 摺紙音效：開' : '🔇 摺紙音效：關'; };
+    document.getElementById('btnTheme').onclick = e => { state.light = !state.light; document.body.classList.toggle('light-mode', state.light); e.target.textContent = state.light ? '🌙 深色教室模式' : '☀️ 淺色投影模式'; render(); };
+
+    let dragging = false, lx = 0, ly = 0;
+    cv.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      state.rotY += (e.clientX - lx) * 0.008;
+      state.rotX = Math.max(-1.4, Math.min(1.4, state.rotX + (e.clientY - ly) * 0.008));
+      lx = e.clientX; ly = e.clientY; render();
+    });
+    cv.addEventListener('pointerup', () => dragging = false);
+    cv.addEventListener('wheel', e => { e.preventDefault(); state.zoom = Math.max(0.55, Math.min(2.0, state.zoom * (e.deltaY > 0 ? 0.92 : 1.08))); render(); }, { passive: false });
+    window.addEventListener('resize', render);
+
+    syncStepUI(); render();
+  </script>
+</body>
+</html>

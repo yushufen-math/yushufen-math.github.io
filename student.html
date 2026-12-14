@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的摺紙徽章｜摺紙裡的數學世界</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="./app.js"></script>
+<style>
+*{box-sizing:border-box}body{max-width:960px;margin:auto;padding:16px;background:#f2f6fa;color:#14304b;font:16px/1.6 system-ui}h1,h2,p{margin:6px 0 12px}h1{font-size:26px}h2{font-size:21px}a,button,input{display:inline-block;min-height:46px;border:1px solid #cedde9;background:white;border-radius:12px;color:#134485;padding:10px 14px;text-decoration:none;font:inherit;font-weight:650;cursor:pointer;max-width:100%}button:hover,a:hover{border-color:#2563eb}header,article,section{padding:clamp(16px,3vw,28px);border-radius:20px;margin:14px 0;background:white}header{background:linear-gradient(125deg,#11366d,#076c70);color:white}progress{width:100%;accent-color:#ffc967;height:16px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}nav button{font-size:13px;padding:8px 2px;color:#496480}nav b{display:block;font-size:16px}nav button.done{background:#fff4d2;color:#714700}nav button[aria-current=true]{outline:3px solid #2164bd;outline-offset:-3px}#choices button{width:100%;text-align:left;margin:4px 0}#choices button.bad{background:#fff0ed;color:#913423}#choices button.good,.primary{background:#07665f;color:white}#feedback{font-weight:bold}small{display:block;margin-top:10px}#award{text-align:center;border:6px double #ae8338;padding:30px 12px;overflow-wrap:anywhere}#award strong{display:block;font:700 28px serif;margin:18px}article{scroll-margin:8px}input{width:15em}#award h2{letter-spacing:.14em;font-size:26px}
+@media print{@page{size:A4 landscape;margin:18mm}body{background:white;max-width:none;padding:0}body>*:not(#award){display:none}#award{padding:20mm;margin:0}#award h2{font-size:34px}#award strong{font-size:36px}}
+</style>
+<a href="index.html#student">← 學生探索</a>
+<header><h1>我的摺紙徽章</h1><b id="score"></b><progress max="16" aria-label="已通過單元"></progress><small id="save">進度只存在這台裝置的這個瀏覽器。共用瀏覽器會共用進度。</small></header>
+<nav aria-label="選擇單元"></nav>
+<article><b id="unit"></b><h2 id="question"></h2><div id="choices"></div><p role="status" id="feedback"></p><a id="study">回看教材</a> <button class="primary" id="next" hidden>下一個挑戰 →</button></article>
+<section hidden id="form"><label>證書姓名或暱稱 <input maxlength="18" autocomplete="off" placeholder="僅用於本次列印"></label> <button class="primary" id="print">列印或另存 PDF</button></section>
+<section hidden id="award"><b>摺 紙 裡 的 數 學 世 界</b><h2>自主學習證書</h2>恭喜<strong></strong>完成 16 個單元的數學小測驗，集滿 16 枚摺紙徽章。<p id="date"></p>◇　△　⬡　☆　◇</section>
+<style>[hidden]{display:none!important}</style>
+<script>
+const data=[["極值探索者", "正三角形的邊長變成原來的 1.2 倍，面積變成幾倍？", "1.44 倍", "1.2 倍", "2.4 倍", "相似圖形的面積比是邊長比的平方，1.2²＝1.44。"], ["等分達人", "把正方形邊長從 15 cm 改成 21 cm，芳賀摺法找到的三等分點距較近端點多遠？", "7 cm", "5 cm", "10.5 cm", "比例保持 1/3，所以新距離是 21÷3＝7 cm。"], ["分角巧手", "用阿部恒法三等分 75°，從同一起始邊量起，第二條分角線在哪裡？", "50°", "25°", "37.5°", "每份 25°，第二條線跨過兩份。"], ["曲線描繪師", "把準線上一點 P 摺到焦點 F，摺痕上的點 Q 滿足哪個條件？", "QP＝QF", "QP＝PF", "QF＝2QP", "對摺使 P 和 F 重合，摺痕是線段 PF 的中垂線。"], ["立體建築師", "正四面體每面有三條邊，組裝後共有幾條不同的邊？", "6 條", "12 條", "8 條", "每條邊由兩個面共用，所以共有 4×3÷2＝6 條。"], ["對偶偵探", "連接正八面體相鄰面的中心，形成的對偶立體有幾個頂點？", "8 個", "6 個", "12 個", "每個面心成為一個頂點，八個面心構成立方體的八個頂點。"], ["多面體解碼者", "正十二面體有 12 個五邊形面。用歐拉公式求頂點數。", "20 個", "30 個", "12 個", "邊數為 12×5÷2＝30，所以 V＝2＋30−12＝20。"], ["比例觀察家", "沿長邊中點對摺後仍與原矩形相似，原本長寬比是多少？", "√2", "2", "黃金比 φ", "設長寬比為 r，則 r＝2/r，故正值為 √2。"], ["倍立方研究員", "立方體的體積要變成兩倍，邊長應乘上多少？", "∛2", "√2", "2", "三個方向都乘 r，體積乘 r³。因此 r³＝2。"], ["五邊形巧匠", "紙帶打結形成正五邊形，每個內角幾度？", "108°", "72°", "120°", "五邊形內角和為 3×180°，平均分成五份即 108°。"], ["星形剪藝師", "剪出的規則五角星繞中心旋轉，最少轉幾度就能再次重合？", "72°", "36°", "18°", "相鄰星尖的方向相差一圈的五分之一，即 360°÷5。"], ["太空摺紙師", "三浦摺疊圖上，一條線從正面看是山摺，翻到背面看會如何？", "變成谷摺", "仍是山摺", "摺痕消失", "同一道摺痕從另一側觀察時，凸起和凹下會互換。"], ["翻花魔術師", "三面翻花做出第三種圖案時，新露出的色塊原先在哪裡？", "夾在摺層之間", "翻轉時紙張延伸出來", "來自剪掉的部分", "翻轉改變紙層的排列，讓原先藏在內部的三角形露出來。"], ["拼圖證明家", "趙爽弦圖以四個直角邊長 3、4 的三角形圍住邊長 1 的正方形。整體面積是多少？", "25", "24", "49", "四個三角形面積共 4×3×4÷2＝24，再加上中央的 1。"], ["碎形追蹤者", "一條紙帶連續對半摺 5 次，展開後有幾道不同的摺痕？", "31 道", "32 道", "16 道", "紙帶分為 2⁵＝32 段，內部的分隔線少一道。"], ["空間密鋪師", "開爾文單元的截角八面體有 6 個正方形和 8 個六邊形面。共有幾條邊？", "36 條", "72 條", "14 條", "每條邊由兩面共用，故有（6×4＋8×6）÷2＝36 條。"]], urls=["./equilateral-triangle-origami/index.html", "./square-trisection-origami/index.html", "./angle-trisection-origami/index.html", "./conic-origami/index.html", "./platonic-solids-1-origami/index.html", "./platonic-solids-2-origami/index.html", "./platonic-solids-3-origami/index.html", "./silver-golden-ratio-origami/index.html", "./doubling-cube-origami/index.html", "./pentagon-knot-origami/index.html", "./fold-and-cut-star-origami/index.html", "./miura-ori-origami/index.html", "./hexaflexagon-origami/index.html", "./pythagorean-origami/index.html", "./dragon-curve-origami/index.html", "./kelvin-cell-origami/index.html"], $=s=>document.querySelector(s)
+let i=0,earned=new Set(),key='origami.quiz.v1.'
+function unavailable(){$('#save').textContent='瀏覽器無法儲存，進度僅保留至離開此頁。'}
+function read(){
+ try{data.forEach((_,j)=>{if(localStorage.getItem(key+j)==='1')earned.add(j)})}catch{unavailable()}
+}
+read()
+data.forEach(([title],j)=>{
+ const b=document.createElement('button')
+ b.innerHTML='<b></b>'+title
+ b.onclick=()=>openUnit(j,true)
+ $('nav').append(b)
+})
+function refresh(){
+ $('progress').value=earned.size
+ $('#score').textContent='已收集 '+earned.size+' / 16 枚　·　每單元答對一題即可獲得徽章'
+ Array.from($('nav').children).forEach((b,j)=>{
+ b.classList.toggle('done',earned.has(j))
+ b.setAttribute('aria-current',String(j===i))
+ b.firstChild.textContent=(earned.has(j)?'🏅':'')+String(j+1).padStart(2,'0')
+ })
+ $('#form').hidden=$('#award').hidden=earned.size!==16
+ $('#date').textContent='列印日期　'+new Date().toLocaleDateString('zh-TW')
+}
+function openUnit(j,scroll){
+ i=j
+ location.replace('#u'+(i+1))
+ const [title,q,a,b,c,why]=data[i]
+ $('#unit').textContent='單元 '+(i+1)+'　·　'+title
+ $('#question').textContent=q
+ $('#study').href=urls[i]
+ $('#feedback').textContent=''
+ $('#next').hidden=true
+ $('#choices').replaceChildren()
+ let solved=false
+ const options=[a,b,c]
+ for(let n=2;n>0;n--){let k=Math.floor(Math.random()*(n+1));[options[k],options[n]]=[options[n],options[k]]}
+ options.forEach(answer=>{
+ const btn=document.createElement('button')
+ btn.textContent=answer
+ btn.onclick=()=>{
+ if(solved)return
+ if(answer!==a){btn.className='bad';$('#feedback').textContent='再想想看！可以回看教材後重試。';return}
+ solved=true;btn.className='good'
+ earned.add(i)
+ try{localStorage.setItem(key+i,'1')}catch{unavailable()}
+ refresh()
+ $('#feedback').textContent='答對了！獲得「'+title+'」徽章。'+why
+ $('#next').hidden=false
+ $('#next').textContent=earned.size===16?'領取證書 ↓':'下一個挑戰 →'
+ }
+ $('#choices').append(btn)
+ })
+ refresh()
+ if(scroll)$('article').scrollIntoView()
+}
+$('#next').onclick=()=>{
+ if(earned.size===16){$('input').focus();$('#form').scrollIntoView();return}
+ for(let n=1;n<=16;n++){let j=(i+n)%16;if(!earned.has(j)){openUnit(j,true);break}}
+}
+$('input').oninput=()=>$('strong').textContent=$('input').value.trim()
+$('#print').onclick=()=>{if(!$('strong').textContent){$('input').focus();$('input').placeholder='請先填寫姓名或暱稱';return}window.print()}
+const start=Number(location.hash.slice(2))-1
+openUnit(Number.isInteger(start)&&data[start]?start:Math.max(0,data.findIndex((_,j)=>!earned.has(j))),!!data[start])
+window.onstorage=()=>{read();refresh()}
+</script></html>

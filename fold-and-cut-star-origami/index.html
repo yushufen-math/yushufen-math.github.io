@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 11｜一刀剪定理（Fold-and-Cut）：一剪刀剪出五角星與任意三角形</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      background: linear-gradient(135deg, #fef2f2 0%, #f8fafc 45%, #fffbeb 100%);
+      color: #0f172a; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+    }
+    .container { max-width: 940px; width: 100%; }
+    .hero { text-align: center; margin-bottom: 24px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 999px; background: #fee2e2; color: #b91c1c; font-size: 13px; font-weight: 800; margin-bottom: 11px; border: 1px solid #fecaca; }
+    h1 { font-size: clamp(24px, 4vw, 35px); font-weight: 900; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .lead { font-size: 15px; color: #475569; max-width: 710px; margin: 0 auto; line-height: 1.68; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 18px; margin-top: 22px; }
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px;
+      text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.06); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(220,38,38,0.14); border-color: #fca5a5; }
+    .icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px; }
+    .icon.red { background: #fef2f2; color: #dc2626; }
+    .icon.amber { background: #fffbeb; color: #d97706; }
+    .card h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: #475569; line-height: 1.65; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: #f1f5f9; color: #334155; }
+    .cta { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 700; background: linear-gradient(135deg, #dc2626, #ea580c); color: #fff; }
+    .cta.amber { background: linear-gradient(135deg, #d97706, #b45309); }
+    .material-bar { margin-top: 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 13px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: #334155; }
+    .material-bar strong { color: #0f172a; }
+    footer { text-align: center; margin-top: 22px; font-size: 12.5px; color: #64748b; }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <main class="container">
+    <div style="display:flex;justify-content:flex-start;margin-bottom:14px;"><a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;border:1px solid #cbd5e1;background:rgba(255,255,255,0.92);color:#0f172a;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 8px rgba(15,23,42,0.06);">← 課程總目錄</a><a href="../student.html#u11" style="margin-left:6px;background:#174997;color:white;padding:10px;border-radius:10px;font-size:14px;text-decoration:none">單元小測驗 →</a></div>
+    <header class="hero">
+      <div class="pill">✦ 摺紙裡的數學世界・UNIT 11・MIT 經典 Fold-and-Cut 數學魔術</div>
+      <h1>一刀剪定理：一剪刀剪出五角星與任意三角形</h1>
+      <p class="lead">
+        把紙摺好後「<strong>只剪一刀直線</strong>」，展開竟然蹦出一顆完美的<strong>黃金五角星</strong>——甚至連不等邊三角形、十字架都能一刀剪出！透過 3D 模擬器親手調整下剪角度，再揭開「<strong>三角形內心與角平分線</strong>」如何讓所有邊排成一條直線！
+      </p>
+    </header>
+
+    <section class="grid">
+      <a class="card" href="./simulator.html">
+        <div>
+          <div class="icon red">✂️</div>
+          <h2>3D 一刀剪五角星與內心定理學習器</h2>
+          <p>
+            第一篇以 3D 動畫完整示範「10 層 36° 扇形摺疊 → 神奇 18° 一刀剪 → 3D 展開黃金五角星」；第二篇帶來「下剪角度 β 互動實驗（從銳星變正五邊形！）」「任意三角形內心角平分線一刀剪摺疊」與「直線骨架定理探索」！
+          </p>
+          <div class="tags">
+            <span class="tag">36° 十層摺一刀剪</span>
+            <span class="tag">下剪角 β 即時變形</span>
+            <span class="tag">三角形內心角平分線</span>
+            <span class="tag">一刀剪十字架骨架</span>
+          </div>
+        </div>
+        <div class="cta">進入 3D 互動學習器 ➜</div>
+      </a>
+
+      <a class="card" href="./worksheet.html">
+        <div>
+          <div class="icon amber">🖨️</div>
+          <h2>A4 探究學習單與三款一刀剪實體底圖</h2>
+          <p>
+            四頁式 A4 課堂學習單：第 1–2 頁涵蓋實作檢核、正弦定理推導 r<sub>in</sub>/R = sin β / sin(36°+β) 與三角形內心等距定理證明；第 3 頁附一刀剪黃金五角星精準底圖，第 4 頁一次附「一刀剪不等邊三角形」與「一刀剪十字架」實作底圖！
+          </p>
+          <div class="tags">
+            <span class="tag">A4 雙面探究學習單</span>
+            <span class="tag">學生版／紅字教師版</span>
+            <span class="tag">一刀剪五角星底圖</span>
+            <span class="tag">不等邊△與十字架底圖</span>
+          </div>
+        </div>
+        <div class="cta amber">開啟學習單與底圖 ➜</div>
+      </a>
+    </section>
+
+    <section class="material-bar">
+      <div><strong>📦 課堂材料準備：</strong>本單元 A4 實體底圖（或色紙／影印紙數張）＋ <strong>剪刀 1 把</strong>（免膠水、課堂驚呼度最高！）</div>
+      <div>核心定理：<strong>10 × 36° = 360°</strong>｜<strong>18° 下剪 ⇒ 黃金五角星</strong>｜<strong>內心三角平分線</strong></div>
+    </section>
+
+    <footer>
+      摺紙裡的數學世界｜UNIT 11：一刀剪定理（Fold-and-Cut Theorem）｜課堂投影與離線列印完全可用
+    </footer>
+  </main>
+</body>
+</html>

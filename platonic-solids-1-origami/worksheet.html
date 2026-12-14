@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高一數學探究學習單——柏拉圖正多面體（一）：正四面體 × 正六面體（含單張展開圖底圖）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: #e2e8f0;
+      color: #0f172a;
+      line-height: 1.44;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Sticky Screen Toolbar */
+    .toolbar {
+      position: sticky; top: 0; z-index: 50;
+      background: #ffffff; border-bottom: 1px solid #cbd5e1;
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tlabel { font-size: 12px; font-weight: 700; color: #475569; }
+    .tbtn {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 700;
+      cursor: pointer; font-family: inherit; text-decoration: none;
+    }
+    .tbtn:hover { background: #f1f5f9; }
+    .tbtn.active { background: #ea580c; color: #ffffff; border-color: #ea580c; }
+    .tbtn.print-btn { background: #0f766e; color: #ffffff; border-color: #0f766e; }
+    .tbtn.print-btn:hover { background: #115e59; }
+    select.tselect {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f8fafc; font-size: 13px; font-weight: 700; color: #0f172a;
+      font-family: inherit; cursor: pointer;
+    }
+
+    .pages-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 18px; padding: 20px 12px 40px;
+      overflow-x: auto;
+    }
+
+    /* A4 Sheet */
+    .sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      padding: 11mm 13mm 10mm;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .sheet.hidden-page { display: none; }
+
+    .sheet-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 4.5px;
+      margin-bottom: 6.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .sheet-title { font-size: 15pt; font-weight: 900; letter-spacing: 0.2px; color: #0f172a; }
+    .sheet-sub { font-size: 8.4pt; color: #475569; margin-top: 1.5px; }
+    .student-meta { display: flex; gap: 9px; font-size: 9pt; font-weight: 700; white-space: nowrap; }
+    .meta-line { display: inline-block; border-bottom: 1px solid #334155; min-width: 36px; text-align: center; }
+    .meta-line.name { min-width: 56px; }
+
+    .intro-banner {
+      background: #fff7ed; border: 1px solid #fed7aa; border-left: 4px solid #ea580c;
+      border-radius: 6px; padding: 5.5px 9px; font-size: 8.7pt; color: #1e293b;
+      margin-bottom: 7px; line-height: 1.46;
+    }
+
+    .section { margin-bottom: 6.5px; }
+    .sec-title {
+      font-size: 10.2pt; font-weight: 800; color: #0f172a;
+      background: #f1f5f9; border-left: 4px solid #ea580c;
+      padding: 2.5px 8px; margin-bottom: 5px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sec-title.teal { border-left-color: #0d9488; }
+    .sec-title.blue { border-left-color: #2563eb; }
+    .sec-title.violet { border-left-color: #7c3aed; }
+    .sec-tag { font-size: 8pt; font-weight: 600; color: #475569; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; align-items: start; }
+    .proof-grid { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 9px; align-items: start; }
+
+    .step-card {
+      border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 8px; background: #fafafa;
+    }
+    .step-card h3 { font-size: 9.2pt; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+    .step-list { list-style: none; font-size: 8.5pt; display: flex; flex-direction: column; gap: 3.5px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 5px; line-height: 1.4; }
+    .chk-box {
+      display: inline-block; width: 10.5px; height: 10.5px;
+      border: 1.3px solid #334155; border-radius: 2px; margin-top: 2.5px; flex-shrink: 0;
+    }
+    .step-pill {
+      display: inline-block; padding: 0 4.5px; border-radius: 4px; font-weight: 800; font-size: 7.8pt;
+      background: #e2e8f0; color: #0f172a; margin-right: 2px;
+    }
+    .step-pill.key { background: #ffedd5; color: #c2410c; }
+
+    .diagram-box {
+      border: 1px solid #cbd5e1; border-radius: 7px;
+      padding: 5px 6px 4px; background: #fafafa; text-align: center;
+    }
+    .diagram-caption { font-size: 7.8pt; color: #475569; margin-top: 2px; font-weight: 600; }
+
+    /* Tables */
+    table.data-tbl {
+      width: 100%; border-collapse: collapse; font-size: 8.3pt; margin: 4px 0 5px;
+    }
+    table.data-tbl th, table.data-tbl td {
+      border: 1px solid #475569; padding: 3px 4px; text-align: center;
+    }
+    table.data-tbl th { background: #f1f5f9; font-weight: 800; }
+    table.data-tbl td { height: 21px; }
+
+    /* Blanks & Red Teacher Key */
+    .blank {
+      display: inline-block; border-bottom: 1.1px solid #334155;
+      min-width: 38px; text-align: center; padding: 0 3px;
+      font-weight: 800; color: transparent; vertical-align: baseline;
+    }
+    .blank.xs { min-width: 22px; }
+    .blank.sm { min-width: 32px; }
+    .blank.md { min-width: 54px; }
+    .blank.lg { min-width: 84px; }
+
+    .ans-cell { color: transparent; font-weight: 800; }
+    .answer-line {
+      border-bottom: 1px dashed #64748b; min-height: 18px;
+      margin-top: 2px; padding: 1px 4px; font-size: 8.4pt; font-weight: 700; color: transparent;
+    }
+
+    body.show-answers .blank,
+    body.show-answers .ans-cell,
+    body.show-answers .answer-line {
+      color: #dc2626 !important;
+    }
+    body.show-answers .blank { border-bottom-color: #dc2626; }
+
+    .q-list { font-size: 8.7pt; display: flex; flex-direction: column; gap: 5px; }
+    .q-item { line-height: 1.5; }
+    .q-num { font-weight: 900; color: #1d4ed8; margin-right: 3px; }
+
+    /* Template Pages */
+    .tpl-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 6px;
+    }
+    .tpl-note {
+      width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+      padding: 5px 9px; font-size: 8.4pt; color: #334155; line-height: 1.46;
+    }
+    .tips-grid {
+      width: 100%; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; align-items: center;
+    }
+    .tips-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+      padding: 5px 8px; font-size: 8.1pt; color: #334155; line-height: 1.44;
+    }
+    .ruler-box {
+      border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; text-align: center; background: #fff;
+    }
+    .ruler-caption { font-size: 7.4pt; font-weight: 700; color: #475569; margin-bottom: 1px; }
+
+    .sheet-footer {
+      border-top: 1px solid #cbd5e1; padding-top: 4px;
+      display: flex; justify-content: space-between;
+      font-size: 7.8pt; color: #64748b; font-weight: 600;
+    }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #ffffff; }
+      .toolbar { display: none !important; }
+      .pages-wrap { padding: 0; gap: 0; }
+      .sheet {
+        box-shadow: none; margin: 0; page-break-after: always; break-after: page;
+      }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <!-- Screen Toolbar -->
+  <div class="toolbar">
+    <div class="tgroup">
+      <span class="tlabel">版本切換：</span>
+      <button id="btnStudent" class="tbtn active">📝 學生空白版</button>
+      <button id="btnTeacher" class="tbtn">🔴 教師紅字解答版</button>
+    </div>
+    <div class="tgroup">
+      <span class="tlabel">列印範圍：</span>
+      <select id="selScope" class="tselect">
+        <option value="all">全部 4 頁（學習單 + 兩張單張展開圖底圖）</option>
+        <option value="ws">僅印第 1–2 頁（A4 雙面學習單）</option>
+        <option value="tpl">僅印第 3–4 頁（正四面體＋正六面體展開圖底圖）</option>
+        <option value="p3">僅印第 3 頁（底圖 A：正四面體 2 款展開圖）</option>
+        <option value="p4">僅印第 4 頁（底圖 B：正六面體十字展開圖）</option>
+      </select>
+    </div>
+    <div class="tgroup">
+      <button id="btnPrint" class="tbtn print-btn">🖨️ 列印 / 存成 PDF</button>
+      <a class="tbtn" href="./simulator.html">🧊 3D 模擬器</a>
+      <a class="tbtn" href="./index.html">🏠 首頁</a>
+      <a class="tbtn" href="../index.html">📚 總目錄</a>
+    </div>
+  </div>
+
+  <div class="paper-tools" role="group" aria-label="學習單預覽比例"><button aria-pressed="true">整頁預覽</button><button aria-pressed="false">原尺寸</button></div><div class="pages-wrap">
+    <!-- ==================== PAGE 1: Hands-on & Euler Formula ==================== -->
+    <article id="page1" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">柏拉圖正多面體摺紙（一）：正四面體 × 正六面體</div>
+            <div class="sheet-sub">高中數學探究與實作｜UNIT 05（單張展開圖直覺版）｜2 小時課程學習單</div>
+          </div>
+          <div class="student-meta">
+            <span>班級：<span class="meta-line"></span></span>
+            <span>座號：<span class="meta-line"></span></span>
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <div class="intro-banner">
+          <strong>🌟 課程任務：</strong>古希臘哲學家柏拉圖認為宇宙萬物由「五個完美對稱的正多面體」構成。今天我們使用<strong>「單張展開圖直接立體摺合」</strong>：只要剪下第 3–4 頁底圖，沿藍色虛線全部同向向內谷摺、把黃色邊瓣收在內側黏緊，短短 3 步就能完成<strong>正四面體（單邊 4.33 cm）</strong>與<strong>正六面體（單邊 3.60 cm）</strong>，再透過數學證明揭開「唯有五種正多面體」、<strong>尤拉公式</strong>與<strong>1:3 空間切割</strong>的秘密！
+        </div>
+
+        <!-- Section 1: Folding Checklist -->
+        <section class="section">
+          <div class="sec-title">
+            <span>任務一｜單張展開圖 3 步摺合檢核與尤拉邊瓣規律</span>
+            <span class="sec-tag">剪下 → 沿藍線摺起 → 黃瓣黏合 ☑</span>
+          </div>
+
+          <div class="two-col">
+            <div class="step-card">
+              <h3>🔺 A. 正四面體展開圖（第 3 頁・含僅有的 2 款！）</h3>
+              <ul class="step-list">
+                <li><span class="chk-box"></span><span><span class="step-pill">1</span>沿黑實線與黃邊瓣外緣剪下（可任選「大三角形型」或「長條型」，甚至兩顆都做！）。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill key">2</span>尺壓 <strong>3 條藍虛線</strong>與 <strong>3 片黃瓣</strong>，全部朝同一面預壓摺痕後同步向上谷摺至二面角 <strong>70.5°</strong>！</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill key">3</span>把 <strong>3 片黃色黏貼瓣</strong>全部收在內側黏緊，即完成邊長 <strong>4.33 cm</strong> 的純平面正四面體！</span></li>
+              </ul>
+            </div>
+
+            <div class="step-card">
+              <h3>🧊 B. 正六面體十字展開圖（第 4 頁・11 款之經典）</h3>
+              <ul class="step-list">
+                <li><span class="chk-box"></span><span><span class="step-pill">1</span>沿外框剪下第 4 頁十字展開圖（6 個精準 3.60 cm 正方形＋7 片黃色黏貼瓣）。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill key">2</span>尺壓 <strong>5 條藍虛線</strong>與 <strong>7 片黃瓣</strong>，全部同向向內谷摺 <strong>90°</strong>，四片牆面豎起、盒蓋自動扣合！</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill key">3</span>把 <strong>7 片黃色黏貼瓣</strong>收進內側黏緊（先黏四條側稜、最後蓋上盒蓋），完成邊長 <strong>3.60 cm</strong> 立方體！</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <table class="data-tbl" style="margin-top: 6px;">
+            <thead>
+              <tr>
+                <th style="width:16%;">成品模型</th>
+                <th style="width:12%;">展開圖數</th>
+                <th style="width:15%;">底圖邊長</th>
+                <th style="width:18%;">內部藍摺線數</th>
+                <th style="width:18%;">黃色黏貼瓣數</th>
+                <th style="width:21%;">相鄰兩面二面角</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>正四面體</strong></td>
+                <td>僅 2 種</td>
+                <td>4.33 cm</td>
+                <td>F − 1 = <span class="blank xs">3</span> 條</td>
+                <td>V − 1 = <span class="blank xs">3</span> 片</td>
+                <td>arccos(1/3) ≈ <span class="blank sm">70.5°</span></td>
+              </tr>
+              <tr>
+                <td><strong>正六面體</strong></td>
+                <td>共 11 種</td>
+                <td>3.60 cm</td>
+                <td>F − 1 = <span class="blank xs">5</span> 條</td>
+                <td>V − 1 = <span class="blank xs">7</span> 片</td>
+                <td>精準直角 <span class="blank sm">90.0°</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Section 2: Euler Formula -->
+        <section class="section">
+          <div class="sec-title teal">
+            <span>任務二｜尤拉多面體公式與雙重計數探究</span>
+            <span class="sec-tag">配合 3D 模擬器實驗 2 觀察填表</span>
+          </div>
+
+          <p style="font-size: 8.6pt; margin-bottom: 4px;">
+            請實際數一數你手上的<strong>正四面體</strong>與<strong>正六面體</strong>，並搭配 3D 模擬器預覽其餘三種柏拉圖正多面體，完成下表（設每面為正 <strong>p</strong> 邊形、每頂點匯集 <strong>q</strong> 條稜）：
+          </p>
+
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>柏拉圖正多面體</th>
+                <th>面形狀 (p)</th>
+                <th>每頂點稜數 (q)</th>
+                <th>頂點數 V</th>
+                <th>稜邊數 E</th>
+                <th>面數 F</th>
+                <th>V − E + F</th>
+                <th>驗算 p·F 與 q·V</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>正四面體</strong>（本課實作）</td>
+                <td class="ans-cell">3</td>
+                <td class="ans-cell">3</td>
+                <td class="ans-cell">4</td>
+                <td class="ans-cell">6</td>
+                <td class="ans-cell">4</td>
+                <td class="ans-cell">2</td>
+                <td class="ans-cell">3×4 = 3×4 = 12 (= 2E)</td>
+              </tr>
+              <tr>
+                <td><strong>正六面體</strong>（本課實作）</td>
+                <td class="ans-cell">4</td>
+                <td class="ans-cell">3</td>
+                <td class="ans-cell">8</td>
+                <td class="ans-cell">12</td>
+                <td class="ans-cell">6</td>
+                <td class="ans-cell">2</td>
+                <td class="ans-cell">4×6 = 3×8 = 24 (= 2E)</td>
+              </tr>
+              <tr>
+                <td>正八面體（下單元預告）</td>
+                <td class="ans-cell">3</td>
+                <td class="ans-cell">4</td>
+                <td class="ans-cell">6</td>
+                <td class="ans-cell">12</td>
+                <td class="ans-cell">8</td>
+                <td class="ans-cell">2</td>
+                <td class="ans-cell">3×8 = 4×6 = 24 (= 2E)</td>
+              </tr>
+              <tr>
+                <td>正十二面體（第三單元）</td>
+                <td class="ans-cell">5</td>
+                <td class="ans-cell">3</td>
+                <td class="ans-cell">20</td>
+                <td class="ans-cell">30</td>
+                <td class="ans-cell">12</td>
+                <td class="ans-cell">2</td>
+                <td class="ans-cell">5×12 = 3×20 = 60 (= 2E)</td>
+              </tr>
+              <tr>
+                <td>正二十面體（第三單元）</td>
+                <td class="ans-cell">3</td>
+                <td class="ans-cell">5</td>
+                <td class="ans-cell">12</td>
+                <td class="ans-cell">30</td>
+                <td class="ans-cell">20</td>
+                <td class="ans-cell">2</td>
+                <td class="ans-cell">3×20 = 5×12 = 60 (= 2E)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="q-list" style="margin-top: 5px;">
+            <div class="q-item">
+              <span class="q-num">Q1.</span>
+              <strong>雙重計數規律：</strong>為什麼上表最後一欄恆滿足 <strong>p · F = 2E</strong> 且 <strong>q · V = 2E</strong>？請簡述幾何理由：
+              <div class="answer-line">每條稜邊剛好被 2 個相鄰的面共用（故 pF = 2E），且每條稜邊連接 2 個頂點（故 qV = 2E）。</div>
+            </div>
+            <div class="q-item">
+              <span class="q-num">Q2.</span>
+              <strong>對偶現象初探：</strong>比較上表「正六面體」與「正八面體」的 (V, E, F)，你發現了什麼驚人對稱？
+              <div class="answer-line">兩者的頂點數 V 與面數 F 剛好互換（8↔6），稜邊數 E 同為 12（互為對偶多面體；正十二與正二十亦同！）。</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 05：正四面體 × 正六面體（學習單正面）</span>
+        <span>第 1 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- ==================== PAGE 2: Proof of Only 5 & 1:3 Inscribed Volume ==================== -->
+    <article id="page2" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">數學證明篇：唯有五種柏拉圖立體 × 1 : 3 空間切割</div>
+            <div class="sheet-sub">結合不等式窮舉證明、空間座標與割補法推導</div>
+          </div>
+          <div class="student-meta">
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <!-- Section 3: Only 5 Platonic Solids Proof -->
+        <section class="section">
+          <div class="sec-title violet">
+            <span>任務三｜嚴謹證明：為什麼宇宙中「唯有 5 種」柏拉圖正多面體？</span>
+            <span class="sec-tag">配合 3D 模擬器實驗 1 完成</span>
+          </div>
+
+          <div class="q-list">
+            <div class="q-item">
+              <span class="q-num">Step 1.</span>
+              正多面體的每個面都是全等的正 <strong>p</strong> 邊形（p ≥ <span class="blank xs">3</span>），故單一面的一個內角為 α = <span class="blank lg">(p−2)×180°/p</span>。
+            </div>
+            <div class="q-item">
+              <span class="q-num">Step 2.</span>
+              要圍成一個封閉立體的凸頂點，每個頂點至少必須匯集 <strong>q ≥ <span class="blank xs">3</span></strong> 個面，且這些面在頂點處的內角和必須<strong>嚴格小於 <span class="blank sm">360°</span></strong>（若等於 360° 則攤成平面密鋪、若大於 360° 則互相重疊）：
+              <div style="text-align:center; font-weight:800; margin: 3px 0; font-size: 9.2pt;">
+                q × <span class="blank md">(p−2)·180°/p</span> &lt; 360° &nbsp;&nbsp;⇒&nbsp;&nbsp; q(p − 2) &lt; 2p &nbsp;&nbsp;⇒&nbsp;&nbsp; (p − 2)(q − 2) &lt; <span class="blank xs">4</span>
+              </div>
+            </div>
+            <div class="q-item">
+              <span class="q-num">Step 3.</span>
+              因為 p, q 皆為 ≥ 3 的整數，(p−2) 與 (q−2) 皆為正整數且乘積小於 4，請窮舉出所有可能的正整數解：
+            </div>
+          </div>
+
+          <table class="data-tbl" style="margin-top: 4px;">
+            <thead>
+              <tr>
+                <th>(p−2) × (q−2)</th>
+                <th>正 p 邊形（內角 α）</th>
+                <th>每頂點面數 q</th>
+                <th>頂點內角和 q·α</th>
+                <th>角虧 (360°−qα)</th>
+                <th>對應柏拉圖正多面體</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="ans-cell">1 × 1 = 1</td>
+                <td class="ans-cell">正三角形 (60°)</td>
+                <td class="ans-cell">3</td>
+                <td class="ans-cell">180°</td>
+                <td class="ans-cell">180°</td>
+                <td class="ans-cell"><strong>正四面體</strong></td>
+              </tr>
+              <tr>
+                <td class="ans-cell">1 × 2 = 2</td>
+                <td class="ans-cell">正三角形 (60°)</td>
+                <td class="ans-cell">4</td>
+                <td class="ans-cell">240°</td>
+                <td class="ans-cell">120°</td>
+                <td class="ans-cell"><strong>正八面體</strong></td>
+              </tr>
+              <tr>
+                <td class="ans-cell">1 × 3 = 3</td>
+                <td class="ans-cell">正三角形 (60°)</td>
+                <td class="ans-cell">5</td>
+                <td class="ans-cell">300°</td>
+                <td class="ans-cell">60°</td>
+                <td class="ans-cell"><strong>正二十面體</strong></td>
+              </tr>
+              <tr>
+                <td class="ans-cell">2 × 1 = 2</td>
+                <td class="ans-cell">正方形 (90°)</td>
+                <td class="ans-cell">3</td>
+                <td class="ans-cell">270°</td>
+                <td class="ans-cell">90°</td>
+                <td class="ans-cell"><strong>正六面體</strong></td>
+              </tr>
+              <tr>
+                <td class="ans-cell">3 × 1 = 3</td>
+                <td class="ans-cell">正五邊形 (108°)</td>
+                <td class="ans-cell">3</td>
+                <td class="ans-cell">324°</td>
+                <td class="ans-cell">36°</td>
+                <td class="ans-cell"><strong>正十二面體</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="font-size: 8.2pt; color: #475569;">
+            💡 順帶證明：正六邊形（p = 6）內角為 120°，即使只接 3 片就已達 3×120° = 360°（蜂巢平面密鋪），故 p ≥ 6 絕不可能圍成正多面體！
+          </p>
+        </section>
+
+        <!-- Section 4: Inscribed Tetrahedron 1:3 Proof -->
+        <section class="section">
+          <div class="sec-title blue">
+            <span>任務四｜空間幾何神招：正四面體內接於正六面體（體積比 1 : 3）</span>
+            <span class="sec-tag">配合 3D 模擬器實驗 3 爆炸視圖</span>
+          </div>
+
+          <div class="proof-grid">
+            <div class="q-list">
+              <div class="q-item">
+                如右圖，在邊長為 <strong>a</strong> 的正立方體中，選取互不相鄰的 4 個頂點 A、C、F、H 兩兩相連（共 6 條面對角線）：
+              </div>
+              <div class="q-item">
+                <span class="q-num">1.</span>
+                <strong>證明為正四面體：</strong>因為 6 條稜都是邊長 a 的正方形對角線，所以每條稜長皆等於 L = <span class="blank sm">√2 a</span>，四個面皆為全等正三角形！
+              </div>
+              <div class="q-item">
+                <span class="q-num">2.</span>
+                <strong>計算角落直角三角錐體積：</strong>立方體扣掉中央正四面體後，剩下 <span class="blank xs">4</span> 個全等的角落直角三角錐（如 B-ACF），其底面為兩股長 a 的直角三角形，高為 a，故單一角錐體積：
+                <div style="margin: 2px 0 0 14px; font-weight: 700;">
+                  V<sub>角錐</sub> = (1/3) × 底面積 × 高 = (1/3) × (<span class="blank sm">a²/2</span>) × a = <span class="blank sm">a³/6</span>
+                </div>
+              </div>
+              <div class="q-item">
+                <span class="q-num">3.</span>
+                <strong>體積比 1 : 3 結論：</strong>正四面體體積 = V<sub>立方體</sub> − 4·V<sub>角錐</sub> = a³ − 4 × (<span class="blank sm">a³/6</span>) = <span class="blank sm">a³/3</span>！因此正四面體與外接立方體的體積比恰好為 <span class="blank sm">1 : 3</span>！
+              </div>
+              <div class="q-item">
+                <span class="q-num">4.</span>
+                <strong>一舉秒殺通用公式：</strong>將 a = L / √2 代回 V = a³/3，可得任意邊長為 L 的正四面體體積公式為：
+                <strong>V = <span class="blank md">(√2/12) L³</span></strong>
+              </div>
+            </div>
+
+            <div class="diagram-box">
+              <svg viewBox="0 0 180 155" width="100%" xmlns="http://www.w3.org/2000/svg">
+                <!-- Back edges of cube (dashed) -->
+                <g stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3" fill="none">
+                  <line x1="62" y1="22" x2="62" y2="104"/>
+                  <line x1="62" y1="104" x2="146" y2="104"/>
+                  <line x1="62" y1="104" x2="34" y2="134"/>
+                </g>
+                <!-- Inscribed Tetrahedron shaded faces -->
+                <polygon points="34,52 118,134 146,22" fill="rgba(245,158,11,0.28)" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/>
+                <polygon points="34,52 62,104 118,134" fill="rgba(245,158,11,0.16)" stroke="#b45309" stroke-width="1.3" stroke-dasharray="3,2"/>
+                <line x1="62" y1="104" x2="146" y2="22" stroke="#b45309" stroke-width="1.3" stroke-dasharray="3,2"/>
+                <!-- Front edges of cube -->
+                <g stroke="#334155" stroke-width="1.5" fill="none">
+                  <rect x="34" y="52" width="84" height="82"/>
+                  <line x1="34" y1="52" x2="62" y2="22"/>
+                  <line x1="118" y1="52" x2="146" y2="22"/>
+                  <line x1="118" y1="134" x2="146" y2="104"/>
+                  <line x1="62" y1="22" x2="146" y2="22"/>
+                  <line x1="146" y1="22" x2="146" y2="104"/>
+                </g>
+                <!-- Highlight 4 tetrahedron vertices -->
+                <g fill="#ea580c" stroke="#fff" stroke-width="1.2">
+                  <circle cx="34" cy="52" r="3.6"/>
+                  <circle cx="118" cy="134" r="3.6"/>
+                  <circle cx="146" cy="22" r="3.6"/>
+                  <circle cx="62" cy="104" r="3.6"/>
+                </g>
+                <g font-size="9.5" font-weight="800" fill="#0f172a">
+                  <text x="22" y="52">A</text>
+                  <text x="122" y="143">C</text>
+                  <text x="150" y="22">F</text>
+                  <text x="48" y="103" fill="#b45309">H</text>
+                  <text x="122" y="52" fill="#2563eb">B（切角頂點）</text>
+                </g>
+              </svg>
+              <div class="diagram-caption">6 條面對角線圍出內接正四面體 ACFH</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Extension & Bridge to Unit 06 -->
+        <section class="section">
+          <div class="sec-title">
+            <span>任務五｜展開圖幾何反思與下單元預告</span>
+            <span class="sec-tag">銜接 UNIT 06 正八面體</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item">
+              <span class="q-num">1.</span>
+              <strong>尤拉黏貼瓣定理證明：</strong>任一凸多面體有 V 個頂點、E 條稜、F 個面。剪開成「單張相連展開圖」時，保留未剪斷的內部摺線剛好將 F 個面連成一棵無迴路的樹，共有 <strong>F − 1</strong> 條內部摺線。請問剩下的外圍接縫（需要幾片黏貼瓣）為何恆等於 <strong>V − 1</strong>？
+              <div class="answer-line">需黏合的稜數 ＝ 總稜數 − 內部摺線數 ＝ E − (F − 1)。由尤拉公式 V − E + F = 2 移項得 E − F = V − 2，故黏貼瓣數 ＝ (V − 2) + 1 ＝ V − 1！</div>
+            </div>
+            <div class="q-item">
+              <span class="q-num">2.</span>
+              <strong>課堂延伸思考（為 UNIT 06 暖身）：</strong>正四面體單面與下單元正八面體的單面都是邊長 <strong>4.33 cm</strong> 的全等正三角形！想想看：把這兩顆立體靠在一起時，為什麼它們竟然能無縫堆滿整個 3D 空間？
+              <div class="answer-line">下單元將實測並證明：正四面體的二面角 cosθ = 1/3（約 70.5°）與正八面體的二面角 cosφ = −1/3（約 109.5°）剛好互補（相加 = 180°）！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 05：正四面體 × 正六面體（學習單背面）</span>
+        <span>第 2 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- ==================== PAGE 3: Template A (Both Exact 4.33cm Tetrahedron Nets!) ==================== -->
+    <article id="page3" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實體底圖 A｜正四面體「單張展開圖」雙版本（單邊精準 4.33 cm）</div>
+            <div class="sheet-sub">列印請選「實際大小（100%）」・本頁一次收錄正四面體在數學上僅有的 2 種展開圖！</div>
+          </div>
+        </header>
+      </div>
+
+      <div class="tpl-wrap">
+        <div class="tpl-note">
+          <strong>✂️ 3 步超直覺操作：</strong>① 沿<strong>黑實線與黃邊瓣外緣</strong>剪下任一款展開圖（可兩顆都做來比較！）；② 拿直尺壓住 <strong>3 條藍色虛線</strong>與 <strong>3 片黃瓣</strong>，全部朝同一面預壓摺痕後同步向上谷摺；③ 把 3 片黃瓣全部收進內側黏緊，即完成邊長 <strong>4.33 cm</strong> 的正四面體（與 UNIT 06 正八面體 100% 等邊長）！
+        </div>
+
+        <!-- Exact 43.30 mm side-length Big Triangle Net (top) + 4-Triangle Strip Net (bottom) inside 174 x 174 mm SVG -->
+        <svg width="174mm" height="174mm" viewBox="0 0 174 174" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="166" height="166" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.4" stroke-dasharray="2,2"/>
+
+          <!-- ===== TOP HALF: NET A (Big Triangle Net, a = 43.30 mm) ===== -->
+          <text x="87" y="12" font-size="3.4" font-weight="800" fill="#0f766e" text-anchor="middle">展開圖 A：大三角形型（4 面・3 藍摺線・3 黃黏貼瓣・120° 旋轉對稱）</text>
+
+          <!-- 3 Exact Trapezoidal Glue Flaps (Net A) -->
+          <g fill="rgba(251,191,36,0.32)" stroke="#b45309" stroke-width="0.55" stroke-linejoin="round">
+            <polygon points="65.35,54.50 87.00,17.00 79.05,18.76 62.90,46.74"/>
+            <polygon points="108.65,54.50 130.30,92.00 132.75,84.23 116.60,56.26"/>
+            <polygon points="43.70,92.00 87.00,92.00 81.50,98.00 49.20,98.00"/>
+          </g>
+
+          <!-- 4 Exact 43.30mm Equilateral Triangles (Net A) -->
+          <g fill="#ecfdf5" stroke="none">
+            <polygon points="65.35,54.50 108.65,54.50 87.00,92.00"/>
+            <polygon points="65.35,54.50 108.65,54.50 87.00,17.00"/>
+            <polygon points="43.70,92.00 87.00,92.00 65.35,54.50"/>
+            <polygon points="87.00,92.00 130.30,92.00 108.65,54.50"/>
+          </g>
+
+          <!-- 3 Internal Valley Fold Creases (blue dashed) -->
+          <g stroke="#2563eb" stroke-width="0.6" stroke-dasharray="3,2">
+            <line x1="65.35" y1="54.50" x2="108.65" y2="54.50"/>
+            <line x1="65.35" y1="54.50" x2="87.00" y2="92.00"/>
+            <line x1="108.65" y1="54.50" x2="87.00" y2="92.00"/>
+          </g>
+
+          <!-- 3 Flap Hinge Lines (amber dashed) -->
+          <g stroke="#d97706" stroke-width="0.5" stroke-dasharray="2.5,1.8">
+            <line x1="65.35" y1="54.50" x2="87.00" y2="17.00"/>
+            <line x1="108.65" y1="54.50" x2="130.30" y2="92.00"/>
+            <line x1="43.70" y1="92.00" x2="87.00" y2="92.00"/>
+          </g>
+
+          <!-- 3 Non-Flap Outer Cut Edges (crisp black solid) -->
+          <g stroke="#0f172a" stroke-width="0.65" stroke-linecap="round">
+            <line x1="87.00" y1="17.00" x2="108.65" y2="54.50"/>
+            <line x1="43.70" y1="92.00" x2="65.35" y2="54.50"/>
+            <line x1="87.00" y1="92.00" x2="130.30" y2="92.00"/>
+          </g>
+
+          <!-- Face Labels (Net A) -->
+          <g font-size="3.8" font-weight="800" fill="#047857" text-anchor="middle">
+            <text x="87.00" y="68.5">面 F₁</text>
+            <text x="87.00" y="43.5">面 F₂</text>
+            <text x="65.35" y="81.0">面 F₃</text>
+            <text x="108.65" y="81.0">面 F₄</text>
+          </g>
+
+          <!-- Divider between Net A and Net B -->
+          <line x1="12" y1="103.5" x2="162" y2="103.5" stroke="#94a3b8" stroke-width="0.4" stroke-dasharray="2,2"/>
+
+          <!-- ===== BOTTOM HALF: NET B (4-Triangle Strip Net, a = 43.30 mm) ===== -->
+          <text x="87" y="109.5" font-size="3.4" font-weight="800" fill="#ea580c" text-anchor="middle">展開圖 B：四連長條型（4 面・3 藍摺線・3 黃黏貼瓣・與 A 摺出完全相同的立體！）</text>
+
+          <!-- 3 Exact Trapezoidal Glue Flaps (Net B) -->
+          <g fill="rgba(251,191,36,0.32)" stroke="#b45309" stroke-width="0.55" stroke-linejoin="round">
+            <polygon points="32.88,156.00 76.18,156.00 70.68,162.00 38.38,162.00"/>
+            <polygon points="54.53,118.50 97.83,118.50 92.33,112.50 60.03,112.50"/>
+            <polygon points="119.48,156.00 141.13,118.50 143.57,126.26 127.42,154.24"/>
+          </g>
+
+          <!-- 4 Exact 43.30mm Equilateral Triangles (Net B) -->
+          <g fill="#fff7ed" stroke="none">
+            <polygon points="32.88,156.00 76.18,156.00 54.53,118.50"/>
+            <polygon points="54.53,118.50 76.18,156.00 97.83,118.50"/>
+            <polygon points="76.18,156.00 119.48,156.00 97.83,118.50"/>
+            <polygon points="97.83,118.50 119.48,156.00 141.13,118.50"/>
+          </g>
+
+          <!-- 3 Internal Valley Fold Creases (blue dashed) -->
+          <g stroke="#2563eb" stroke-width="0.6" stroke-dasharray="3,2">
+            <line x1="54.53" y1="118.50" x2="76.18" y2="156.00"/>
+            <line x1="76.18" y1="156.00" x2="97.83" y2="118.50"/>
+            <line x1="97.83" y1="118.50" x2="119.48" y2="156.00"/>
+          </g>
+
+          <!-- 3 Flap Hinge Lines (amber dashed) -->
+          <g stroke="#d97706" stroke-width="0.5" stroke-dasharray="2.5,1.8">
+            <line x1="32.88" y1="156.00" x2="76.18" y2="156.00"/>
+            <line x1="54.53" y1="118.50" x2="97.83" y2="118.50"/>
+            <line x1="119.48" y1="156.00" x2="141.13" y2="118.50"/>
+          </g>
+
+          <!-- 3 Non-Flap Outer Cut Edges (crisp black solid) -->
+          <g stroke="#0f172a" stroke-width="0.65" stroke-linecap="round">
+            <line x1="32.88" y1="156.00" x2="54.53" y2="118.50"/>
+            <line x1="76.18" y1="156.00" x2="119.48" y2="156.00"/>
+            <line x1="97.83" y1="118.50" x2="141.13" y2="118.50"/>
+          </g>
+
+          <!-- Face Labels (Net B) -->
+          <g font-size="3.8" font-weight="800" fill="#c2410c" text-anchor="middle">
+            <text x="54.53" y="145.0">面 F₁</text>
+            <text x="76.18" y="132.5">面 F₂</text>
+            <text x="97.83" y="145.0">面 F₃</text>
+            <text x="119.48" y="132.5">面 F₄</text>
+          </g>
+
+          <text x="87" y="168.5" font-size="3.1" font-weight="700" fill="#475569" text-anchor="middle">藍虛線 ＝ 3 條內部谷摺線｜黃邊瓣 ＝ 3 片黏貼瓣（全部同向向內摺起！）</text>
+        </svg>
+
+        <div class="tips-grid">
+          <div class="tips-box">
+            <strong>💡 省力小秘訣：</strong>先拿直尺壓在藍虛線上，用原子筆背或指甲輕劃壓痕再折，成品稜線會筆直如刀削般漂亮！本頁含 2 顆 4.33 cm 正四面體，剛好供 UNIT 06 空間密鋪合體使用！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">比例校正尺（實測應精準為 5.0 cm）：</div>
+            <svg width="56mm" height="11mm" viewBox="0 0 56 11" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="6" x2="53" y2="6" stroke="#0f172a" stroke-width="0.5"/>
+              <g stroke="#0f172a" stroke-width="0.45">
+                <line x1="3" y1="2.5" x2="3" y2="6"/><line x1="13" y1="3.5" x2="13" y2="6"/>
+                <line x1="23" y1="3.5" x2="23" y2="6"/><line x1="33" y1="3.5" x2="33" y2="6"/>
+                <line x1="43" y1="3.5" x2="43" y2="6"/><line x1="53" y1="2.5" x2="53" y2="6"/>
+              </g>
+              <g font-size="2.9" fill="#334155" text-anchor="middle">
+                <text x="3" y="10">0</text><text x="13" y="10">1</text><text x="23" y="10">2</text>
+                <text x="33" y="10">3</text><text x="43" y="10">4</text><text x="53" y="10">5 cm</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜底圖 A：正四面體雙版本單張展開圖（單邊 4.33 cm）</span>
+        <span>第 3 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- ==================== PAGE 4: Template B (Exact 3.60cm Cross Cube Net) ==================== -->
+    <article id="page4" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實體底圖 B｜正六面體「經典十字展開圖」（單邊精準 3.60 cm）</div>
+            <div class="sheet-sub">列印請選「實際大小（100%）」・沿實線外框剪下，5 條藍虛線全折 90° 即成正立方體！</div>
+          </div>
+        </header>
+      </div>
+
+      <div class="tpl-wrap">
+        <div class="tpl-note" style="background:#eff6ff; border-color:#bfdbfe;">
+          <strong>🧊 探究觀察任務：</strong>摺之前先猜一猜——這張十字展開圖摺成立體後，<strong>面 F₁（底面）</strong>的對面是哪一面？<strong>面 F₃</strong> 的對面又是哪一面？沿 5 條藍虛線同步向內折 90° 驗證你的空間想像力！
+        </div>
+
+        <!-- Exact 36.0 mm side-length Cross Cube Net inside 174 x 174 mm SVG -->
+        <svg width="174mm" height="174mm" viewBox="0 0 174 174" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="4" width="166" height="166" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.4" stroke-dasharray="2,2"/>
+
+          <!-- 7 Exact Trapezoidal Glue Flaps (V - 1 = 8 - 1 = 7) -->
+          <g fill="rgba(251,191,36,0.32)" stroke="#b45309" stroke-width="0.55" stroke-linejoin="round">
+            <polygon points="69.00,15.00 69.00,51.00 62.80,46.00 62.80,20.00"/>
+            <polygon points="105.00,15.00 105.00,51.00 111.20,46.00 111.20,20.00"/>
+            <polygon points="33.00,87.00 69.00,87.00 64.00,93.20 38.00,93.20"/>
+            <polygon points="105.00,87.00 141.00,87.00 136.00,93.20 110.00,93.20"/>
+            <polygon points="69.00,123.00 69.00,159.00 62.80,154.00 62.80,128.00"/>
+            <polygon points="105.00,123.00 105.00,159.00 111.20,154.00 111.20,128.00"/>
+            <polygon points="69.00,159.00 105.00,159.00 100.00,165.20 74.00,165.20"/>
+          </g>
+
+          <!-- 6 Exact 36.0 x 36.0 mm Square Faces -->
+          <g fill="#eff6ff" stroke="none">
+            <rect x="69" y="15" width="36" height="36"/>
+            <rect x="33" y="51" width="36" height="36"/>
+            <rect x="69" y="51" width="36" height="36" fill="#dbeafe"/>
+            <rect x="105" y="51" width="36" height="36"/>
+            <rect x="69" y="87" width="36" height="36"/>
+            <rect x="69" y="123" width="36" height="36"/>
+          </g>
+
+          <!-- 5 Internal Valley Fold Creases (blue dashed) -->
+          <g stroke="#2563eb" stroke-width="0.6" stroke-dasharray="3,2">
+            <line x1="69" y1="51" x2="105" y2="51"/>
+            <line x1="69" y1="51" x2="69" y2="87"/>
+            <line x1="105" y1="51" x2="105" y2="87"/>
+            <line x1="69" y1="87" x2="105" y2="87"/>
+            <line x1="69" y1="123" x2="105" y2="123"/>
+          </g>
+
+          <!-- 7 Flap Hinge Lines (amber dashed) -->
+          <g stroke="#d97706" stroke-width="0.5" stroke-dasharray="2.5,1.8">
+            <line x1="69" y1="15" x2="69" y2="51"/>
+            <line x1="105" y1="15" x2="105" y2="51"/>
+            <line x1="33" y1="87" x2="69" y2="87"/>
+            <line x1="105" y1="87" x2="141" y2="87"/>
+            <line x1="69" y1="123" x2="69" y2="159"/>
+            <line x1="105" y1="123" x2="105" y2="159"/>
+            <line x1="69" y1="159" x2="105" y2="159"/>
+          </g>
+
+          <!-- 7 Non-Flap Outer Cut Edges (crisp black solid) -->
+          <g stroke="#0f172a" stroke-width="0.65" stroke-linecap="round">
+            <line x1="69" y1="15" x2="105" y2="15"/>
+            <line x1="33" y1="51" x2="69" y2="51"/>
+            <line x1="33" y1="51" x2="33" y2="87"/>
+            <line x1="105" y1="51" x2="141" y2="51"/>
+            <line x1="141" y1="51" x2="141" y2="87"/>
+            <line x1="69" y1="87" x2="69" y2="123"/>
+            <line x1="105" y1="87" x2="105" y2="123"/>
+          </g>
+
+          <!-- Face Labels -->
+          <g font-size="3.9" font-weight="800" fill="#1d4ed8" text-anchor="middle">
+            <text x="87" y="34.5">面 F₂</text>
+            <text x="51" y="70.5">面 F₃</text>
+            <text x="87" y="68.5">面 F₁</text>
+            <text x="87" y="73.5" font-size="2.9" fill="#334155">（底面）</text>
+            <text x="123" y="70.5">面 F₄</text>
+            <text x="87" y="106.5">面 F₅</text>
+            <text x="87" y="140.5">面 F₆</text>
+            <text x="87" y="145.5" font-size="2.9" fill="#334155">（盒蓋）</text>
+          </g>
+
+          <!-- Side Annotation -->
+          <text x="87" y="11" font-size="3.4" font-weight="800" fill="#1d4ed8" text-anchor="middle">單面正方形邊長精準 3.60 cm（36 mm）・5 條藍虛線・7 片黃色黏貼瓣</text>
+          <text x="155" y="132" font-size="2.9" font-weight="700" fill="#64748b" text-anchor="middle">尤拉邊瓣驗算</text>
+          <text x="155" y="137" font-size="2.9" font-weight="700" fill="#0f172a" text-anchor="middle">摺線 = F−1 = 5</text>
+          <text x="155" y="142" font-size="2.9" font-weight="700" fill="#b45309" text-anchor="middle">黃瓣 = V−1 = 7</text>
+        </svg>
+
+        <div class="tips-grid">
+          <div class="tips-box">
+            <strong>💡 課堂黏合順序建議：</strong>先黏好側面四條垂直稜（面 F₂、F₃、F₄、F₅ 圍成無蓋小方盒），最後再把面 F₆ 盒蓋的 3 片黃瓣同時收進內側扣緊壓平，成品超方正！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">比例校正尺（實測應精準為 5.0 cm）：</div>
+            <svg width="56mm" height="11mm" viewBox="0 0 56 11" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="6" x2="53" y2="6" stroke="#0f172a" stroke-width="0.5"/>
+              <g stroke="#0f172a" stroke-width="0.45">
+                <line x1="3" y1="2.5" x2="3" y2="6"/><line x1="13" y1="3.5" x2="13" y2="6"/>
+                <line x1="23" y1="3.5" x2="23" y2="6"/><line x1="33" y1="3.5" x2="33" y2="6"/>
+                <line x1="43" y1="3.5" x2="43" y2="6"/><line x1="53" y1="2.5" x2="53" y2="6"/>
+              </g>
+              <g font-size="2.9" fill="#334155" text-anchor="middle">
+                <text x="3" y="10">0</text><text x="13" y="10">1</text><text x="23" y="10">2</text>
+                <text x="33" y="10">3</text><text x="43" y="10">4</text><text x="53" y="10">5 cm</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜底圖 B：正六面體經典十字展開圖（單邊 3.60 cm）</span>
+        <span>第 4 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      const btnPrint = document.getElementById('btnPrint');
+      const btnStudent = document.getElementById('btnStudent');
+      const btnTeacher = document.getElementById('btnTeacher');
+      const selScope = document.getElementById('selScope');
+
+      const pages = {
+        p1: document.getElementById('page1'),
+        p2: document.getElementById('page2'),
+        p3: document.getElementById('page3'),
+        p4: document.getElementById('page4')
+      };
+
+      btnPrint.addEventListener('click', () => window.print());
+
+      btnStudent.addEventListener('click', () => {
+        document.body.classList.remove('show-answers');
+        btnStudent.classList.add('active');
+        btnTeacher.classList.remove('active');
+      });
+
+      btnTeacher.addEventListener('click', () => {
+        document.body.classList.add('show-answers');
+        btnTeacher.classList.add('active');
+        btnStudent.classList.remove('active');
+      });
+
+      selScope.addEventListener('change', () => {
+        const v = selScope.value;
+        const map = {
+          all: ['p1', 'p2', 'p3', 'p4'],
+          ws: ['p1', 'p2'],
+          tpl: ['p3', 'p4'],
+          p3: ['p3'],
+          p4: ['p4']
+        };
+        const visible = new Set(map[v] || map.all);
+        Object.keys(pages).forEach(k => {
+          pages[k].classList.toggle('hidden-page', !visible.has(k));
+        });
+      });
+    })();
+  </script>
+<script>
+(()=>{
+ const wrap=document.querySelector('.pages-wrap'),buttons=document.querySelectorAll('.paper-tools button')
+ let full=false
+ function size(){
+  wrap.style.setProperty('--paper-scale',full?1:Math.min(1,(wrap.clientWidth-6)/(210*96/25.4)))
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(full))))
+  if(!full)wrap.scrollLeft=0
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const pages=[...wrap.querySelectorAll('.sheet')].filter(p=>p.offsetHeight)
+  const current=pages.find(p=>p.getBoundingClientRect().bottom>60)
+  const y=current?.getBoundingClientRect().top
+  full=!!i;size()
+  if(current)window.scrollBy(0,current.getBoundingClientRect().top-y)
+ })
+ window.addEventListener('resize',size);size()
+})()
+</script></body>
+</html>

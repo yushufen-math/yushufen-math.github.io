@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 09｜摺紙破解古希臘倍立方難題 ∛2（貝洛赫公理六摺法）</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      background: linear-gradient(135deg, #fdf2f8 0%, #f8fafc 45%, #eef2ff 100%);
+      color: #0f172a; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+    }
+    .container { max-width: 940px; width: 100%; }
+    .hero { text-align: center; margin-bottom: 24px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px; border-radius: 999px; background: #fce7f3; color: #be185d; font-size: 13px; font-weight: 800; margin-bottom: 11px; border: 1px solid #fbcfe8; }
+    h1 { font-size: clamp(24px, 4vw, 35px); font-weight: 900; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .lead { font-size: 15px; color: #475569; max-width: 710px; margin: 0 auto; line-height: 1.68; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 18px; margin-top: 22px; }
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px;
+      text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.06); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(190,24,93,0.14); border-color: #f9a8d4; }
+    .icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 12px; }
+    .icon.rose { background: #fdf2f8; color: #be185d; }
+    .icon.indigo { background: #eef2ff; color: #4f46e5; }
+    .card h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: #475569; line-height: 1.65; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: #f1f5f9; color: #334155; }
+    .cta { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 700; background: linear-gradient(135deg, #db2777, #9333ea); color: #fff; }
+    .cta.indigo { background: linear-gradient(135deg, #4f46e5, #2563eb); }
+    .material-bar { margin-top: 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 13px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: #334155; }
+    .material-bar strong { color: #0f172a; }
+    footer { text-align: center; margin-top: 22px; font-size: 12.5px; color: #64748b; }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <main class="container">
+    <div style="display:flex;justify-content:flex-start;margin-bottom:14px;"><a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;border:1px solid #cbd5e1;background:rgba(255,255,255,0.92);color:#0f172a;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 8px rgba(15,23,42,0.06);">← 課程總目錄</a><a href="../student.html#u9" style="margin-left:6px;background:#174997;color:white;padding:10px;border-radius:10px;font-size:14px;text-decoration:none">單元小測驗 →</a></div>
+    <header class="hero">
+      <div class="pill">✦ 摺紙裡的數學世界・UNIT 09・古希臘三大作圖難題 × 摺紙公理六</div>
+      <h1>摺紙破解「倍立方難題」∛2</h1>
+      <p class="lead">
+        尺規作圖花了兩千年證明「絕對作不出 <strong>∛2</strong>」，一張正方形色紙卻只需要 <strong>3 道摺線</strong>就精準辦到！銜接 UNIT 02 三等分與 UNIT 03 銳角三等分，親手體驗<strong>貝洛赫／梅瑟公理六摺法</strong>，揭開摺紙求解三次方程式的幾何奧秘！
+      </p>
+    </header>
+
+    <section class="grid">
+      <a class="card" href="./simulator.html">
+        <div>
+          <div class="icon rose">🧊</div>
+          <h2>3D 貝洛赫摺法與公理六探究學習器</h2>
+          <p>
+            第一篇以 3D 翻摺動畫示範「水平三等分 → 雙點落雙線公理六摺 → 實測 B'D / AB' = ∛2 ≈ 1.260」；第二篇提供「公理六手動對齊挑戰」「兩條拋物線公切線幾何原理解密」與「阿波羅祭壇 3D 雙倍體積立方體對決」！
+          </p>
+          <div class="tags">
+            <span class="tag">3 步摺出 ∛2</span>
+            <span class="tag">公理六手動對齊挑戰</span>
+            <span class="tag">雙拋物線公切線</span>
+            <span class="tag">3D 體積 1:2:8 對決</span>
+          </div>
+        </div>
+        <div class="cta">進入 3D 互動學習器 ➜</div>
+      </a>
+
+      <a class="card" href="./worksheet.html">
+        <div>
+          <div class="icon indigo">🖨️</div>
+          <h2>A4 探究學習單與「雙倍體積」雙立方體底圖</h2>
+          <p>
+            四頁式 A4 課堂學習單：第 1–2 頁完整引導實測比值驗證與相似三角形推導 (1−y)³ = 2y³ ⇒ (1−y)/y = ∛2；第 3 頁附 15×15 cm 精準 ∛2 摺線底圖，第 4 頁更附上 <strong>3.00 cm（體積 1）與 3.78 cm（體積 2）兩顆單張立方體展開圖</strong>，讓學生親手比較雙倍體積！
+          </p>
+          <div class="tags">
+            <span class="tag">A4 雙面探究學習單</span>
+            <span class="tag">學生版／紅字教師版</span>
+            <span class="tag">15cm ∛2 摺線底圖</span>
+            <span class="tag">體積 1:2 雙立方體展開圖</span>
+          </div>
+        </div>
+        <div class="cta indigo">開啟學習單與底圖 ➜</div>
+      </a>
+    </section>
+
+    <section class="material-bar">
+      <div><strong>📦 課堂材料準備：</strong>標準 <strong>15 × 15 cm 正方形色紙 1 張</strong>（＋第 4 頁雙倍體積立方體展開圖、剪刀與白膠）</div>
+      <div>核心等式：<strong>(1 − y)³ = 2y³ ⇒ (1 − y) / y = ∛2 ≈ 1.2599</strong></div>
+    </section>
+
+    <footer>
+      摺紙裡的數學世界｜UNIT 09：倍立方難題 ∛2（貝洛赫／梅瑟摺法）｜課堂投影與離線列印完全可用
+    </footer>
+  </main>
+</body>
+</html>

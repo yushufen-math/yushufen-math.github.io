@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國高中數學探究學習單——UNIT 08：A4 紙的白銀比例 √2 與黃金矩形 φ</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: #e2e8f0; color: #0f172a; line-height: 1.44;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .toolbar {
+      position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid #cbd5e1;
+      padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.08);
+    }
+    .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tlabel { font-size: 12px; font-weight: 700; color: #475569; }
+    .tbtn {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none;
+    }
+    .tbtn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .tbtn.print-btn { background: #d97706; color: #fff; border-color: #d97706; }
+    select.tselect { padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 13px; font-weight: 700; font-family: inherit; }
+
+    .pages-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 12px 40px; overflow-x: auto; }
+    .sheet {
+      width: 210mm; height: 297mm; background: #fff; padding: 11mm 13mm 10mm;
+      box-shadow: 0 10px 30px rgba(15,23,42,0.16);
+      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; flex-shrink: 0;
+    }
+    .sheet.hidden-page { display: none; }
+    .sheet-header { border-bottom: 2px solid #0f172a; padding-bottom: 4.5px; margin-bottom: 6.5px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .sheet-title { font-size: 15pt; font-weight: 900; color: #0f172a; }
+    .sheet-sub { font-size: 8.4pt; color: #475569; margin-top: 1.5px; }
+    .student-meta { display: flex; gap: 9px; font-size: 9pt; font-weight: 700; white-space: nowrap; }
+    .meta-line { display: inline-block; border-bottom: 1px solid #334155; min-width: 36px; text-align: center; }
+    .meta-line.name { min-width: 56px; }
+
+    .intro-banner { background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0284c7; border-radius: 6px; padding: 5.5px 9px; font-size: 8.65pt; margin-bottom: 7px; line-height: 1.46; }
+    .section { margin-bottom: 6.5px; }
+    .sec-title {
+      font-size: 10.2pt; font-weight: 800; color: #0f172a; background: #f1f5f9; border-left: 4px solid #0284c7;
+      padding: 2.5px 8px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .sec-title.amber { border-left-color: #d97706; }
+    .sec-title.teal { border-left-color: #0d9488; }
+    .sec-tag { font-size: 8pt; font-weight: 600; color: #475569; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; align-items: start; }
+    .proof-grid { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 9px; align-items: start; }
+
+    .step-card { border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 8px; background: #fafafa; }
+    .step-card h3 { font-size: 9pt; font-weight: 800; margin-bottom: 4px; }
+    .step-list { list-style: none; font-size: 8.35pt; display: flex; flex-direction: column; gap: 3.5px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 5px; line-height: 1.4; }
+    .chk-box { display: inline-block; width: 10.5px; height: 10.5px; border: 1.3px solid #334155; border-radius: 2px; margin-top: 2.5px; flex-shrink: 0; }
+    .step-pill { display: inline-block; padding: 0 4.5px; border-radius: 4px; font-weight: 800; font-size: 7.7pt; background: #e2e8f0; margin-right: 2px; }
+    .step-pill.key { background: #e0f2fe; color: #0369a1; }
+    .step-pill.amb { background: #fef3c7; color: #b45309; }
+
+    .diagram-box { border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 6px 4px; background: #fafafa; text-align: center; }
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 8.2pt; margin: 4px 0 5px; }
+    table.data-tbl th, table.data-tbl td { border: 1px solid #475569; padding: 3px 4px; text-align: center; }
+    table.data-tbl th { background: #f1f5f9; font-weight: 800; }
+    table.data-tbl td { height: 21px; }
+
+    .blank { display: inline-block; border-bottom: 1.1px solid #334155; min-width: 36px; text-align: center; padding: 0 3px; font-weight: 800; color: transparent; }
+    .blank.xs { min-width: 24px; } .blank.sm { min-width: 38px; } .blank.md { min-width: 58px; } .blank.lg { min-width: 84px; }
+    .ans-cell { color: transparent; font-weight: 800; }
+    .answer-line { border-bottom: 1px dashed #64748b; min-height: 18px; margin-top: 2px; padding: 1px 4px; font-size: 8.3pt; font-weight: 700; color: transparent; }
+    body.show-answers .blank, body.show-answers .ans-cell, body.show-answers .answer-line { color: #dc2626 !important; }
+    body.show-answers .blank { border-bottom-color: #dc2626; }
+
+    .q-list { font-size: 8.55pt; display: flex; flex-direction: column; gap: 4.5px; }
+    .q-item { line-height: 1.48; }
+    .q-num { font-weight: 900; color: #0369a1; margin-right: 3px; }
+
+    .tpl-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 6px; }
+    .tpl-note { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 9px; font-size: 8.35pt; color: #334155; line-height: 1.45; }
+    .tips-grid { width: 100%; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; align-items: center; }
+    .tips-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; font-size: 8.1pt; color: #334155; line-height: 1.44; }
+    .ruler-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; text-align: center; background: #fff; }
+    .ruler-caption { font-size: 7.4pt; font-weight: 700; color: #475569; margin-bottom: 1px; }
+    .sheet-footer { border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.8pt; color: #64748b; font-weight: 600; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; } .toolbar { display: none !important; } .pages-wrap { padding: 0; gap: 0; }
+      .sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="toolbar">
+    <div class="tgroup">
+      <span class="tlabel">版本切換：</span>
+      <button id="btnStudent" class="tbtn active">📝 學生空白版</button>
+      <button id="btnTeacher" class="tbtn">🔴 教師紅字解答版</button>
+    </div>
+    <div class="tgroup">
+      <span class="tlabel">列印範圍：</span>
+      <select id="selScope" class="tselect">
+        <option value="all">全部 4 頁（學習單 + 兩款原比例摺線底圖）</option>
+        <option value="ws">僅印第 1–2 頁（A4 雙面學習單）</option>
+        <option value="tpl">僅印第 3–4 頁（正八邊形＋黃金矩形底圖）</option>
+        <option value="p3">僅印第 3 頁（底圖 A：A4 比例正八邊形）</option>
+        <option value="p4">僅印第 4 頁（底圖 B：15cm 黃金矩形與螺線）</option>
+      </select>
+    </div>
+    <div class="tgroup">
+      <button id="btnPrint" class="tbtn print-btn">🖨️ 列印 / 存成 PDF</button>
+      <a class="tbtn" href="./simulator.html">📄 3D 模擬器</a>
+      <a class="tbtn" href="./index.html">🏠 首頁</a>
+      <a class="tbtn" href="../index.html">📚 總目錄</a>
+    </div>
+  </div>
+
+  <div class="paper-tools" role="group" aria-label="學習單預覽比例"><button aria-pressed="true">整頁預覽</button><button aria-pressed="false">原尺寸</button></div><div class="pages-wrap">
+    <!-- PAGE 1 -->
+    <article id="page1" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 08｜A4 紙的白銀比例 √2 與黃金矩形 φ</div>
+            <div class="sheet-sub">國高中數學探究與實作｜相似形・等比數列・22.5° 三角函數與黃金分割</div>
+          </div>
+          <div class="student-meta">
+            <span>班級：<span class="meta-line"></span></span>
+            <span>座號：<span class="meta-line"></span></span>
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <div class="intro-banner">
+          <strong>📄 探索任務：</strong>每天考卷與講義用的 <strong>A4 紙</strong> 竟然暗藏無理數 <strong>√2</strong> 的設計巧思！今天只要 1 張 A4 紙與 1 張正方形色紙，我們要親手摺出<strong>白銀比例正八邊形</strong>與<strong>黃金矩形（φ ≈ 1.618）</strong>，再揭開影印機 141% 放大、71% 縮小的數學秘密！
+        </div>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>任務一｜純操作摺紙檢核（先摺出圖形、再進證明）</span>
+            <span class="sec-tag">配合 3D 模擬器第一篇完成 ☑</span>
+          </div>
+          <div class="two-col">
+            <div class="step-card">
+              <h3>📄 A. A4 紙驗 √2 與正八邊形（1 張 A4 紙）</h3>
+              <ul class="step-list">
+                <li><span class="chk-box"></span><span><span class="step-pill key">1</span>45° 斜摺出正方形，比對正方形對角線竟等於 A4 長邊！</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">2</span>展開後對半摺成 A5，旋轉 90° 疊回原紙，觀察對角線完全重合！</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill key">3</span>折藏上方 √2−1 餘條成正方形，將垂直中線摺齊對角線定 22.5° 切點 K。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">4</span>四個角落依切點 K 沿 45° 向內折齊 → 8 邊全等正八邊形完工！</span></li>
+              </ul>
+            </div>
+            <div class="step-card">
+              <h3>✨ B. 正方形摺黃金矩形 φ（1 張 15 cm 色紙）</h3>
+              <ul class="step-list">
+                <li><span class="chk-box"></span><span><span class="step-pill amb">1</span>左右對摺定底邊中點 M，連接 M 與右上角 C 壓出 √5/2 斜線。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">2</span>壓住 M 將底邊 MB 向上摺齊斜線 MC，標出落點 P（剩餘 PC = 1/φ）。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill amb">3</span>壓住 C 將斜線段 PC 往右摺齊右邊 BC，在右邊定出黃金點 G。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">4</span>過點 G 水平向後摺起底部餘條 → 精準 φ : 1 黃金矩形完工！</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title teal">
+            <span>任務二｜ISO 216 國際紙張規格與無限相似探究</span>
+            <span class="sec-tag">配合 3D 模擬器實驗 1 填表</span>
+          </div>
+          <p style="font-size:8.5pt; margin-bottom:4px;">國際標準規定 <strong>A0 紙張總面積恰為 1 m²（10000 cm²）</strong>，且每次沿長邊對半裁切即為下一級規格（A1, A2, …）：</p>
+          <table class="data-tbl">
+            <thead>
+              <tr><th>規格</th><th>尺寸（mm）</th><th>長 ÷ 寬（實算）</th><th>面積（m²）</th><th>由 A0 裁切張數</th><th>對比 A4 縮放倍率（影印機）</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>A0</strong></td><td>841 × 1189</td><td class="ans-cell">1.414</td><td class="ans-cell">1</td><td class="ans-cell">1 張</td><td class="ans-cell">400% (4 倍長)</td></tr>
+              <tr><td><strong>A2</strong></td><td>420 × 594</td><td class="ans-cell">1.414</td><td class="ans-cell">1/4</td><td class="ans-cell">4 張</td><td class="ans-cell">200% (2 倍長)</td></tr>
+              <tr><td><strong>A3</strong></td><td>297 × 420</td><td class="ans-cell">1.414</td><td class="ans-cell">1/8</td><td class="ans-cell">8 張</td><td class="ans-cell">141% (√2 倍)</td></tr>
+              <tr><td><strong>A4</strong></td><td>210 × 297</td><td class="ans-cell">1.414</td><td class="ans-cell">1/16</td><td class="ans-cell">16 張</td><td class="ans-cell">100%（基準）</td></tr>
+              <tr><td><strong>A5</strong></td><td>148 × 210</td><td class="ans-cell">1.419</td><td class="ans-cell">1/32</td><td class="ans-cell">32 張</td><td class="ans-cell">71% (1/√2 倍)</td></tr>
+            </tbody>
+          </table>
+          <div class="q-list">
+            <div class="q-item">
+              <span class="q-num">Q1.</span>
+              <strong>證明唯一長寬比 = √2：</strong>設紙張長為 x、寬為 1，沿長邊對半摺後新長方形的兩邊為 1 與 <span class="blank sm">x/2</span>。若兩者相似（長 : 寬相等），列式求解：
+              <div class="answer-line">x / 1 = 1 / (x / 2) ⇒ x² = 2 ⇒ x = √2 ≈ 1.4142（負不合）！</div>
+            </div>
+            <div class="q-item">
+              <span class="q-num">Q2.</span>
+              <strong>反推 A4 精準毫米數：</strong>A4 面積為 (1/16) m² = 625 cm²，且長 = √2 × 寬。請列式驗證 A4 短邊約為 21.0 cm：
+              <div class="answer-line">設短邊 w cm，則 √2 · w² = 625 ⇒ w² = 625/√2 ≈ 441.94 ⇒ w ≈ 21.02 cm（210 mm），長 = 21.02×√2 ≈ 29.73 cm！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 08：A4 白銀比例 √2 與黃金矩形 φ（學習單正面）</span>
+        <span>第 1 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 2 -->
+    <article id="page2" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">數學證明篇：tan 22.5° 正八邊形 × 黃金矩形 φ 嚴謹推導</div>
+            <div class="sheet-sub">不靠量角器與計算機，用畢氏定理與相似比例解開無理數之美</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>任務三｜證明 A4 正方形內切正八邊形與 tan 22.5° = √2 − 1</span>
+            <span class="sec-tag">配合 3D 模擬器實驗 3 完成</span>
+          </div>
+          <div class="proof-grid">
+            <div class="q-list">
+              <div class="q-item"><span class="q-num">1.</span>在邊長為 <strong>1</strong> 的正方形四個角落，各切去一個腰長為 <strong>c</strong> 的等腰直角三角形，則切出的新斜邊長為 <span class="blank sm">c√2</span>，正方形每邊剩下的長度為 <span class="blank sm">1 − 2c</span>。</div>
+              <div class="q-item"><span class="q-num">2.</span>要成為<strong>正八邊形</strong>（8 邊全等），必須滿足 <strong>1 − 2c = c√2</strong>。移項並有理化分母解出 c 與正八邊形邊長 s：
+                <div class="answer-line">c(2 + √2) = 1 ⇒ c = (2 − √2)/2 = 1 − √2/2；故邊長 s = c√2 = √2 − 1 ≈ 0.4142！</div>
+              </div>
+              <div class="q-item"><span class="q-num">3.</span><strong>秒殺 tan 22.5°：</strong>觀察右圖中心 O 到頂邊的直角三角形（底 = 1/2、頂角 22.5°、對邊 = s/2），立即得：
+                <div style="margin-left:14px; font-weight:800;">tan 22.5° = (s/2) ÷ (1/2) = s = <span class="blank md">√2 − 1</span></div>
+              </div>
+              <div class="q-item"><span class="q-num">4.</span><strong>正八邊形面積比例：</strong>扣掉 4 個切角（總面積 4 × c²/2 = 2c²），正八邊形佔原正方形面積比例為：
+                <div class="answer-line">1 − 2(1 − √2/2)² = 1 − (3 − 2√2) = 2√2 − 2 ≈ 0.8284（約 82.84%！）</div>
+              </div>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 160 155" width="100%" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="15" width="120" height="120" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/>
+                <polygon points="55.1,15 104.9,15 140,50.1 140,99.9 104.9,135 55.1,135 20,99.9 20,50.1" fill="rgba(56,189,248,0.22)" stroke="#0284c7" stroke-width="1.8"/>
+                <polygon points="80,75 80,15 104.9,15" fill="rgba(251,191,36,0.35)" stroke="#dc2626" stroke-width="1.4"/>
+                <line x1="80" y1="75" x2="140" y2="15" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
+                <g font-size="8.2" font-weight="800">
+                  <text x="80" y="88" fill="#0f172a" text-anchor="middle">O</text>
+                  <text x="90" y="45" fill="#dc2626">22.5°</text>
+                  <text x="72" y="48" fill="#0369a1">1/2</text>
+                  <text x="92" y="12" fill="#b45309">s/2</text>
+                  <text x="122" y="12" fill="#334155">c</text>
+                  <text x="80" y="149" fill="#0369a1" text-anchor="middle">正八邊形邊長 s = √2 − 1</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title amber">
+            <span>任務四｜證明正方形 4 步摺出黃金矩形（φ = (1 + √5)/2）</span>
+            <span class="sec-tag">配合 3D 模擬器任務 B 與實驗 2 完成</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">1.</span>在邊長為 <strong>1</strong> 的正方形中，M 為底邊中點，故 MB = <span class="blank xs">1/2</span>、BC = 1。由畢氏定理求斜邊 MC = <span class="blank sm">√5 / 2</span>。</div>
+            <div class="q-item"><span class="q-num">2.</span>將 MB 摺上斜邊 MC 得 MP = 1/2，因此剩餘段 PC = MC − MP = <span class="blank md">(√5 − 1)/2</span>。再摺至右邊 BC 得 CG = PC。</div>
+            <div class="q-item"><span class="q-num">3.</span><strong>驗證長寬比精準為 φ：</strong>過 G 水平摺起後，上方長方形長 = 1、寬 = CG = (√5 − 1)/2。請有理化計算「長 ÷ 寬」：
+              <div class="answer-line">長 ÷ 寬 = 1 ÷ [(√5 − 1)/2] = 2 / (√5 − 1) = 2(√5 + 1) / (5 − 1) = (1 + √5) / 2 = φ ≈ 1.6180！</div>
+            </div>
+            <div class="q-item"><span class="q-num">4.</span><strong>黃金矩形 vs. 白銀矩形（A4）自我相似比較：</strong>請寫出兩者各自的「切法」與滿足的一元二次方程式：
+              <div class="answer-line">• 黃金矩形：切掉 1 個正方形後剩餘仍相似 ⇒ φ² − φ − 1 = 0；• 白銀矩形：沿長邊對半切後兩半皆相似 ⇒ x² − 2 = 0！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 08：A4 白銀比例 √2 與黃金矩形 φ（學習單背面）</span>
+        <span>第 2 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 3: Template A (Exact 110 x 155.56 mm A4-Ratio Octagon Guide) -->
+    <article id="page3" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實體底圖 A｜A4 白銀比例 √2 與正八邊形精準摺線底圖</div>
+            <div class="sheet-sub">列印請選「實際大小（100%）」・外框 11.00 × 15.56 cm（精準 1 : √2 A4 比例！）</div>
+          </div>
+        </header>
+      </div>
+      <div class="tpl-wrap">
+        <div class="tpl-note">
+          <strong>✂️ 操作說明：</strong>沿外圍<strong>黑實線</strong>剪下（長寬比精準 1 : √2）。① 沿紅虛線對角摺起，確認 11×11 cm 正方形對角線恰為 15.56 cm（＝紙張全長！）；② 把上方寬 4.56 cm 的黃色「√2 − 1 餘條」往後折起；③ 沿 4 條藍虛線將四角向內折齊，即誕生邊長精準 <strong>4.56 cm</strong> 的正八邊形！
+        </div>
+        <svg width="174mm" height="174mm" viewBox="0 0 174 174" xmlns="http://www.w3.org/2000/svg">
+          <rect x="32" y="9.22" width="110" height="155.56" fill="#ffffff" stroke="#0f172a" stroke-width="0.65"/>
+          <!-- Top sqrt(2)-1 strip -->
+          <rect x="32" y="9.22" width="110" height="45.56" fill="#fef3c7"/>
+          <!-- Inscribed Regular Octagon -->
+          <polygon points="64.22,54.78 109.78,54.78 142.00,87.00 142.00,132.56 109.78,164.78 64.22,164.78 32.00,132.56 32.00,87.00" fill="#e0f2fe"/>
+          <!-- Center cross & diagonals -->
+          <g stroke="#94a3b8" stroke-width="0.4" stroke-dasharray="2,2">
+            <line x1="87" y1="54.78" x2="87" y2="164.78"/>
+            <line x1="32" y1="109.78" x2="142" y2="109.78"/>
+            <line x1="32" y1="54.78" x2="142" y2="164.78"/>
+            <line x1="32" y1="164.78" x2="142" y2="54.78"/>
+          </g>
+          <!-- 22.5 deg ray -->
+          <line x1="87" y1="109.78" x2="64.22" y2="54.78" stroke="#d97706" stroke-width="0.65"/>
+          <!-- Square divider & 4 corner octagon folds -->
+          <line x1="32" y1="54.78" x2="142" y2="54.78" stroke="#dc2626" stroke-width="0.55" stroke-dasharray="3,2"/>
+          <g stroke="#2563eb" stroke-width="0.65" stroke-dasharray="3,2">
+            <line x1="32.00" y1="87.00" x2="64.22" y2="54.78"/>
+            <line x1="109.78" y1="54.78" x2="142.00" y2="87.00"/>
+            <line x1="142.00" y1="132.56" x2="109.78" y2="164.78"/>
+            <line x1="64.22" y1="164.78" x2="32.00" y2="132.56"/>
+          </g>
+          <circle cx="87" cy="109.78" r="1.2" fill="#0f172a"/>
+          <circle cx="64.22" cy="54.78" r="1.2" fill="#dc2626"/>
+          <g font-size="3.4" font-weight="800" text-anchor="middle">
+            <text x="87" y="30" fill="#b45309">白銀餘條（寬 = √2 − 1 ≈ 4.56 cm）</text>
+            <text x="87" y="36" font-size="2.9" fill="#92400e">往後折起即得 11 × 11 cm 正方形</text>
+            <text x="64.22" y="52.5" font-size="3.0" fill="#dc2626">切點 K (22.5°)</text>
+            <text x="87" y="106" fill="#0369a1">正八邊形</text>
+            <text x="87" y="116" font-size="3.0" fill="#0369a1">8 邊全等 = 4.56 cm</text>
+            <text x="87" y="6.5" font-size="3.2" fill="#334155">短邊 = 11.00 cm｜長邊 = 15.56 cm（1 : √2）</text>
+          </g>
+        </svg>
+        <div class="tips-grid">
+          <div class="tips-box"><strong>💡 神奇巧合檢驗：</strong>把上方折掉的「黃色餘條」寬度（4.56 cm）直接拿去靠在正八邊形的任一條邊上——兩者竟然一模一樣長！</div>
+          <div class="ruler-box">
+            <div class="ruler-caption">比例校正尺（實測應精準為 5.0 cm）：</div>
+            <svg width="56mm" height="11mm" viewBox="0 0 56 11" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="6" x2="53" y2="6" stroke="#0f172a" stroke-width="0.5"/>
+              <g stroke="#0f172a" stroke-width="0.45"><line x1="3" y1="2.5" x2="3" y2="6"/><line x1="13" y1="3.5" x2="13" y2="6"/><line x1="23" y1="3.5" x2="23" y2="6"/><line x1="33" y1="3.5" x2="33" y2="6"/><line x1="43" y1="3.5" x2="43" y2="6"/><line x1="53" y1="2.5" x2="53" y2="6"/></g>
+              <g font-size="2.9" fill="#334155" text-anchor="middle"><text x="3" y="10">0</text><text x="13" y="10">1</text><text x="23" y="10">2</text><text x="33" y="10">3</text><text x="43" y="10">4</text><text x="53" y="10">5 cm</text></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜底圖 A：A4 白銀比例與正八邊形（100% 原比例）</span>
+        <span>第 3 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 4: Template B (Exact 150 x 150 mm Golden Rectangle & Spiral Guide) -->
+    <article id="page4" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實體底圖 B｜正方形 4 步摺出黃金矩形與黃金螺線（15 × 15 cm）</div>
+            <div class="sheet-sub">列印請選「實際大小（100%）」・沿黑框剪下 15 × 15 cm 正方形，依標記摺出 φ : 1 黃金矩形！</div>
+          </div>
+        </header>
+      </div>
+      <div class="tpl-wrap">
+        <div class="tpl-note" style="background:#fffbeb; border-color:#fde68a;">
+          <strong>✨ 4 步免尺規操作：</strong>① 沿綠虛線對摺定底邊中點 <strong>M</strong>，壓出橘線 <strong>MC</strong>（長 16.77 cm）；② 把底邊 MB 摺上橘線 MC 定落點 <strong>P</strong>；③ 把剩餘段 PC 摺貼至右邊 BC 定黃金點 <strong>G</strong>（CG = 9.27 cm）；④ 沿水平藍虛線把下方收折到背後，即得 <strong>15.00 × 9.27 cm 黃金矩形</strong>！
+        </div>
+        <svg width="174mm" height="174mm" viewBox="0 0 174 174" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="12" width="150" height="150" fill="#ffffff" stroke="#0f172a" stroke-width="0.65"/>
+          <!-- Golden Rectangle upper region: x=12..162, y=12..104.71 (150 x 92.71 mm) -->
+          <rect x="12" y="12" width="150" height="92.71" fill="#fffbeb"/>
+          <!-- Recursive Golden Spiral Squares -->
+          <g fill="none" stroke="#f59e0b" stroke-width="0.45" stroke-dasharray="2.5,1.8">
+            <rect x="12" y="12" width="92.71" height="92.71"/>
+            <rect x="104.71" y="12" width="57.29" height="57.29"/>
+            <rect x="126.59" y="69.29" width="35.41" height="35.41"/>
+            <rect x="104.71" y="82.83" width="21.88" height="21.88"/>
+          </g>
+          <!-- Smooth Golden Spiral Arcs -->
+          <path d="M 12,104.71 A 92.71,92.71 0 0,1 104.71,12 A 57.29,57.29 0 0,1 162,69.29 A 35.41,35.41 0 0,1 126.59,104.71 A 21.88,21.88 0 0,1 104.71,82.83" fill="none" stroke="#dc2626" stroke-width="0.85"/>
+          <!-- Vertical midline & hypotenuse MC -->
+          <line x1="87" y1="12" x2="87" y2="162" stroke="#059669" stroke-width="0.5" stroke-dasharray="3,2"/>
+          <line x1="87" y1="162" x2="162" y2="12" stroke="#d97706" stroke-width="0.65"/>
+          <!-- Horizontal Golden Cut Fold Line y = 104.71 -->
+          <line x1="12" y1="104.71" x2="162" y2="104.71" stroke="#2563eb" stroke-width="0.7" stroke-dasharray="3.5,2"/>
+          <!-- Key Points M, B, C, P, G -->
+          <circle cx="87" cy="162" r="1.4" fill="#0f172a"/>
+          <circle cx="162" cy="162" r="1.4" fill="#0f172a"/>
+          <circle cx="162" cy="12" r="1.4" fill="#d97706"/>
+          <circle cx="120.54" cy="94.92" r="1.4" fill="#dc2626"/>
+          <circle cx="162" cy="104.71" r="1.5" fill="#2563eb"/>
+          <g font-size="3.4" font-weight="800">
+            <text x="87" y="168" fill="#0f172a" text-anchor="middle">M (底邊中點)</text>
+            <text x="165" y="165" fill="#0f172a">B</text>
+            <text x="165" y="14" fill="#d97706">C</text>
+            <text x="115" y="92" fill="#dc2626" text-anchor="end">落點 P</text>
+            <text x="164" y="106" fill="#2563eb">G</text>
+            <text x="58" y="60" fill="#b45309" text-anchor="middle">黃金矩形（15.00 × 9.27 cm）</text>
+            <text x="58" y="66" font-size="3.0" fill="#92400e" text-anchor="middle">長 : 寬 ＝ φ : 1 ≈ 1.618</text>
+            <text x="87" y="136" font-size="3.2" fill="#64748b" text-anchor="middle">底部餘條（高 5.73 cm・沿藍虛線往後折起）</text>
+            <text x="87" y="8.5" font-size="3.3" fill="#334155" text-anchor="middle">15.0 cm（150 mm 精準正方形外框・底圖 B）</text>
+          </g>
+        </svg>
+        <div class="tips-grid">
+          <div class="tips-box"><strong>🐚 課堂延伸彩蛋：</strong>摺好 15.00 × 9.27 cm 黃金矩形後，用紅筆描過圖上的黃金螺線，再比較你皮夾裡的「悠遊卡／身分證」長寬比（約 1.586），看看多接近黃金比例！</div>
+          <div class="ruler-box">
+            <div class="ruler-caption">比例校正尺（實測應精準為 5.0 cm）：</div>
+            <svg width="56mm" height="11mm" viewBox="0 0 56 11" xmlns="http://www.w3.org/2000/svg">
+              <line x1="3" y1="6" x2="53" y2="6" stroke="#0f172a" stroke-width="0.5"/>
+              <g stroke="#0f172a" stroke-width="0.45"><line x1="3" y1="2.5" x2="3" y2="6"/><line x1="13" y1="3.5" x2="13" y2="6"/><line x1="23" y1="3.5" x2="23" y2="6"/><line x1="33" y1="3.5" x2="33" y2="6"/><line x1="43" y1="3.5" x2="43" y2="6"/><line x1="53" y1="2.5" x2="53" y2="6"/></g>
+              <g font-size="2.9" fill="#334155" text-anchor="middle"><text x="3" y="10">0</text><text x="13" y="10">1</text><text x="23" y="10">2</text><text x="33" y="10">3</text><text x="43" y="10">4</text><text x="53" y="10">5 cm</text></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜底圖 B：黃金矩形與黃金螺線輔助底圖（15 × 15 cm）</span>
+        <span>第 4 頁 / 共 4 頁</span>
+      </footer>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      const btnPrint = document.getElementById('btnPrint'), btnStudent = document.getElementById('btnStudent'), btnTeacher = document.getElementById('btnTeacher'), selScope = document.getElementById('selScope');
+      const pages = { p1: document.getElementById('page1'), p2: document.getElementById('page2'), p3: document.getElementById('page3'), p4: document.getElementById('page4') };
+      btnPrint.addEventListener('click', () => window.print());
+      btnStudent.addEventListener('click', () => { document.body.classList.remove('show-answers'); btnStudent.classList.add('active'); btnTeacher.classList.remove('active'); });
+      btnTeacher.addEventListener('click', () => { document.body.classList.add('show-answers'); btnTeacher.classList.add('active'); btnStudent.classList.remove('active'); });
+      selScope.addEventListener('change', () => {
+        const map = { all: ['p1','p2','p3','p4'], ws: ['p1','p2'], tpl: ['p3','p4'], p3: ['p3'], p4: ['p4'] };
+        const vis = new Set(map[selScope.value] || map.all);
+        Object.keys(pages).forEach(k => pages[k].classList.toggle('hidden-page', !vis.has(k)));
+      });
+    })();
+  </script>
+<script>
+(()=>{
+ const wrap=document.querySelector('.pages-wrap'),buttons=document.querySelectorAll('.paper-tools button')
+ let full=false
+ function size(){
+  wrap.style.setProperty('--paper-scale',full?1:Math.min(1,(wrap.clientWidth-6)/(210*96/25.4)))
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(full))))
+  if(!full)wrap.scrollLeft=0
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const pages=[...wrap.querySelectorAll('.sheet')].filter(p=>p.offsetHeight)
+  const current=pages.find(p=>p.getBoundingClientRect().bottom>60)
+  const y=current?.getBoundingClientRect().top
+  full=!!i;size()
+  if(current)window.scrollBy(0,current.getBoundingClientRect().top-y)
+ })
+ window.addEventListener('resize',size);size()
+})()
+</script></body>
+</html>

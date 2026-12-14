@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 15｜對摺的碎形奇蹟——龍形曲線（Dragon Curve）與指數爆炸</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    :root { --bg:#16080a; --card:#291015; --border:rgba(251,146,60,0.24); --text:#f8fafc; --muted:#cbd5e1; --accent:#ea580c; --accent2:#fb923c; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif; background:radial-gradient(circle at top,#431407 0%,var(--bg) 62%); color:var(--text); min-height:100vh; padding:28px 18px 44px; line-height:1.65; }
+    .container { max-width:980px; margin:0 auto; }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:22px; }
+    .badge { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:rgba(251,146,60,0.16); border:1px solid rgba(251,146,60,0.42); color:#fed7aa; font-weight:800; font-size:13px; }
+    .back-link { color:#e2e8f0; text-decoration:none; font-size:13px; font-weight:700; padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:rgba(15,23,42,0.6); }
+    .back-link:hover { border-color:#fb923c; color:#fff; }
+    .hero { background:linear-gradient(135deg,rgba(234,88,12,0.25),rgba(22,8,10,0.9)); border:1px solid rgba(251,146,60,0.36); border-radius:20px; padding:28px 26px; margin-bottom:22px; box-shadow:0 20px 50px rgba(0,0,0,0.38); }
+    .hero h1 { font-size:clamp(24px,3.6vw,34px); font-weight:900; margin-bottom:10px; }
+    .hero p { color:#e2e8f0; font-size:15px; max-width:780px; }
+    .meta-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .chip { font-size:12.5px; font-weight:700; padding:4px 11px; border-radius:999px; background:rgba(15,23,42,0.75); border:1px solid var(--border); color:#ffedd5; }
+    .prep-bar { background:rgba(234,88,12,0.14); border:1px solid rgba(251,146,60,0.35); border-left:4px solid #fb923c; border-radius:12px; padding:12px 16px; margin-bottom:22px; font-size:13.5px; color:#ffedd5; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:18px; margin-bottom:24px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; transition:transform .2s,border-color .2s; }
+    .card:hover { transform:translateY(-3px); border-color:rgba(251,146,60,0.65); }
+    .card h2 { font-size:19px; font-weight:800; margin-bottom:6px; }
+    .card p { font-size:13.8px; color:var(--muted); }
+    .card ul { margin:8px 0 0 18px; color:#e2e8f0; font-size:13.2px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; border-radius:11px; font-weight:800; font-size:14.5px; text-decoration:none; color:#fff; background:linear-gradient(135deg,#ea580c,#f97316); }
+    .btn.secondary { background:linear-gradient(135deg,#0284c7,#0ea5e9); }
+    .highlights { background:rgba(41,16,21,0.78); border:1px solid var(--border); border-radius:16px; padding:18px 20px; }
+    .highlights h3 { font-size:15.5px; font-weight:800; color:#fed7aa; margin-bottom:10px; }
+    .hl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+    .hl-item { background:rgba(15,23,42,0.7); border:1px solid var(--border); border-radius:11px; padding:12px; font-size:13px; color:#e2e8f0; }
+    .hl-item strong { display:block; color:#fff; margin-bottom:4px; }
+    footer { margin-top:24px; text-align:center; font-size:12.5px; color:#94a3b8; }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">🐉 UNIT 15｜摺紙裡的數學世界・碎形與遞迴演算法篇</span>
+      <a class="back-link" href="../index.html">← 課程總目錄</a><a href="../student.html#u15" style="margin-left:6px;background:#174997;color:white;padding:10px;border-radius:10px;font-size:14px;text-decoration:none">單元小測驗 →</a>
+    </div>
+
+    <section class="hero">
+      <h1>對摺的碎形奇蹟——龍形曲線（Dragon Curve）與指數爆炸</h1>
+      <p>拿一張長紙帶，沿著「同一個方向」連續對摺 4 次，再把每條摺痕全都打開成精準的 90° 直角——桌面上竟然立起一條神似《侏羅紀公園》原著小說扉頁上的奇幻「碎形巨龍」！一起透過對摺紙帶，發掘遞迴公式、二進位編碼、四龍無縫密鋪與「對摺 42 次直達月球」的指數威力！</p>
+      <div class="meta-chips">
+        <span class="chip">🎯 建議課時：2 小時</span>
+        <span class="chip">📐 核心數學：碎形幾何・遞迴數列・二進位轉向碼・指數成長 2ⁿ</span>
+        <span class="chip">🖨️ 100% 離線可用・免安裝</span>
+      </div>
+    </section>
+
+    <div class="prep-bar">
+      <strong>🎒 課堂準備清單：</strong>每位學生剪下 <strong>第 3 頁「4 條龍形曲線對摺紙帶」</strong>（寬 1.5 cm × 長 16.0 cm）、紅藍筆（標記右轉 R／左轉 L），以及第 4 頁「四龍無縫密鋪方格創作紙」。
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div>
+          <h2>🐉 3D 龍形碎形與遞迴互動模擬器</h2>
+          <p>立體呈現長紙帶如何從 1 次、2 次、3 次、4 次對摺展開為 3D 龍形折線，還能一口氣演化到 10 階 1,024 段碎形巨龍！</p>
+          <ul>
+            <li><strong>階段一（4 步驟手作導引）：</strong>對摺 1 次 (1 折) → 2 次 (3 折) → 3 次 (7 折) → 4 次 (15 折立體巨龍！)</li>
+            <li><strong>階段二 Lab 1：</strong>碎形階數演化儀（n = 1 ～ 10 階，即時顯示 2ⁿ−1 條摺痕與遞迴碼 S(n) = S(n−1) + R + revInv(S(n−1))！）</li>
+            <li><strong>階段二 Lab 2：</strong>四龍無縫密鋪平面秀（4 條旋轉 90° 的龍形曲線彼此卡扣，零縫隙鋪滿整個二維平面！）</li>
+            <li><strong>階段二 Lab 3：</strong>紙張厚度指數爆炸計算機（0.1 mm × 2ⁿ：第 23 次超越台北 101、第 42 次直達月球！）</li>
+          </ul>
+        </div>
+        <a class="btn" href="./simulator.html">▶ 開啟 3D 互動模擬器</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>📄 國高中探究學習單與 1:1 紙帶</h2>
+          <p>4 頁 A4 原尺寸列印，支援「學生空白版／教師紅字解答版」切換與分頁列印。</p>
+          <ul>
+            <li><strong>第 1 頁：</strong>紙帶連摺實測表（n = 1..4 摺痕數與 R/L 序列規律探索）與《侏羅紀公園》碎形彩蛋</li>
+            <li><strong>第 2 頁：</strong>遞迴反轉反相公式證明、四龍平面密鋪原理與「對摺 42 次登月」對數計算題</li>
+            <li><strong>第 3 頁（底圖 A）：</strong>4 條 100% 原尺寸龍形對摺紙帶（附 n=3、n=4 精準山谷轉向碼標記）</li>
+            <li><strong>第 4 頁（底圖 B）：</strong>精準 1.0 cm 方格紙（手繪 4 階龍形曲線＋親手挑戰 4 龍無縫密鋪！）</li>
+          </ul>
+        </div>
+        <a class="btn secondary" href="./worksheet.html">🖨️ 開啟學習單與 1:1 底圖</a>
+      </div>
+    </div>
+
+    <section class="highlights">
+      <h3>✨ 本單元四大數學與資訊亮點</h3>
+      <div class="hl-grid">
+        <div class="hl-item"><strong>1. 等比數列與 2ⁿ − 1 條摺痕</strong>每對摺一次，紙段數乘 2（2ⁿ 段），而總摺痕數精準等於 2ⁿ − 1，是最直觀的二進位減一公式！</div>
+        <div class="hl-item"><strong>2. 遞迴演算法 S(n)</strong>每次把前一半對折過去再展開，後半段的轉向必為前半段的「倒序反相」，與程式設計遞迴思維完全一致！</div>
+        <div class="hl-item"><strong>3. 空間填充與四龍無縫密鋪</strong>龍形曲線永遠不會自己穿過自己，把 4 條龍各轉 90° 聚在原點，竟能像拼圖一樣零縫隙鋪滿平面！</div>
+        <div class="hl-item"><strong>4. 指數爆炸與對數估算</strong>一張 0.1 mm 的紙只要（假想）對摺 42 次，厚度就突破 43.9 萬公里，直接從地球搭紙橋走到月球！</div>
+      </div>
+    </section>
+
+    <footer>摺紙裡的數學世界｜UNIT 15 對摺的碎形奇蹟——龍形曲線（Dragon Curve）與指數爆炸</footer>
+  </div>
+</body>
+</html>

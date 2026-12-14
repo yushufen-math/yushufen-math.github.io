@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國高中數學探究學習單——UNIT 15：龍形碎形曲線與指數爆炸</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; background: #e2e8f0; color: #0f172a; line-height: 1.44; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid #cbd5e1; padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.08); }
+    .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tlabel { font-size: 12px; font-weight: 700; color: #475569; }
+    .tbtn { padding: 6px 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; text-decoration: none; }
+    .tbtn.active { background: #ea580c; color: #fff; border-color: #ea580c; }
+    .tbtn.print-btn { background: #0284c7; color: #fff; border-color: #0284c7; }
+    select.tselect { padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 13px; font-weight: 700; font-family: inherit; }
+
+    .pages-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px 12px 40px; overflow-x: auto; }
+    .sheet { width: 210mm; height: 297mm; background: #fff; padding: 11mm 13mm 10mm; box-shadow: 0 10px 30px rgba(15,23,42,0.16); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; flex-shrink: 0; }
+    .sheet.hidden-page { display: none; }
+    .sheet-header { border-bottom: 2px solid #0f172a; padding-bottom: 4.5px; margin-bottom: 6.5px; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .sheet-title { font-size: 15pt; font-weight: 900; }
+    .sheet-sub { font-size: 8.4pt; color: #475569; margin-top: 1.5px; }
+    .student-meta { display: flex; gap: 9px; font-size: 9pt; font-weight: 700; white-space: nowrap; }
+    .meta-line { display: inline-block; border-bottom: 1px solid #334155; min-width: 36px; text-align: center; }
+    .meta-line.name { min-width: 56px; }
+
+    .intro-banner { background: #fff7ed; border: 1px solid #fed7aa; border-left: 4px solid #ea580c; border-radius: 6px; padding: 5.5px 9px; font-size: 8.6pt; margin-bottom: 7px; line-height: 1.46; }
+    .section { margin-bottom: 6.5px; }
+    .sec-title { font-size: 10.2pt; font-weight: 800; background: #f1f5f9; border-left: 4px solid #ea580c; padding: 2.5px 8px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+    .sec-title.blue { border-left-color: #0284c7; }
+    .sec-title.teal { border-left-color: #0d9488; }
+    .sec-tag { font-size: 8pt; font-weight: 600; color: #475569; }
+    .proof-grid { display: grid; grid-template-columns: 1.38fr 0.92fr; gap: 9px; align-items: start; }
+    .step-card { border: 1px solid #cbd5e1; border-radius: 7px; padding: 6.5px 9px; background: #fafafa; }
+    .step-list { list-style: none; font-size: 8.45pt; display: flex; flex-direction: column; gap: 3.8px; }
+    .step-list li { display: flex; align-items: flex-start; gap: 5px; line-height: 1.42; }
+    .chk-box { display: inline-block; width: 10.5px; height: 10.5px; border: 1.3px solid #334155; border-radius: 2px; margin-top: 2.5px; flex-shrink: 0; }
+    .step-pill { display: inline-block; padding: 0 4.5px; border-radius: 4px; font-weight: 800; font-size: 7.7pt; background: #ffedd5; color: #c2410c; margin-right: 2px; }
+    .diagram-box { border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px 6px 4px; background: #fafafa; text-align: center; }
+
+    table.data-tbl { width: 100%; border-collapse: collapse; font-size: 8.2pt; margin: 4px 0 5px; }
+    table.data-tbl th, table.data-tbl td { border: 1px solid #475569; padding: 3px 4px; text-align: center; }
+    table.data-tbl th { background: #f1f5f9; font-weight: 800; }
+    table.data-tbl td { height: 21px; }
+
+    .blank { display: inline-block; border-bottom: 1.1px solid #334155; min-width: 36px; text-align: center; padding: 0 3px; font-weight: 800; color: transparent; }
+    .blank.xs { min-width: 24px; } .blank.sm { min-width: 38px; } .blank.md { min-width: 58px; } .blank.lg { min-width: 84px; }
+    .ans-cell { color: transparent; font-weight: 800; }
+    .answer-line { border-bottom: 1px dashed #64748b; min-height: 18px; margin-top: 2px; padding: 1px 4px; font-size: 8.3pt; font-weight: 700; color: transparent; }
+    body.show-answers .blank, body.show-answers .ans-cell, body.show-answers .answer-line { color: #dc2626 !important; }
+    body.show-answers .blank { border-bottom-color: #dc2626; }
+    .q-list { font-size: 8.55pt; display: flex; flex-direction: column; gap: 4.5px; }
+    .q-item { line-height: 1.48; }
+    .q-num { font-weight: 900; color: #c2410c; margin-right: 3px; }
+
+    .tpl-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 6px; }
+    .tpl-note { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 9px; font-size: 8.35pt; color: #334155; line-height: 1.45; }
+    .tips-grid { width: 100%; display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; align-items: center; }
+    .tips-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; font-size: 8.1pt; color: #334155; line-height: 1.44; }
+    .ruler-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 6px; text-align: center; background: #fff; }
+    .ruler-caption { font-size: 7.4pt; font-weight: 700; color: #475569; margin-bottom: 1px; }
+    .sheet-footer { border-top: 1px solid #cbd5e1; padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.8pt; color: #64748b; font-weight: 600; }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: #fff; } .toolbar { display: none !important; } .pages-wrap { padding: 0; gap: 0; }
+      .sheet { box-shadow: none; margin: 0; page-break-after: always; break-after: page; }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="toolbar">
+    <div class="tgroup">
+      <span class="tlabel">版本切換：</span>
+      <button id="btnStudent" class="tbtn active">📝 學生空白版</button>
+      <button id="btnTeacher" class="tbtn">🔴 教師紅字解答版</button>
+    </div>
+    <div class="tgroup">
+      <span class="tlabel">列印範圍：</span>
+      <select id="selScope" class="tselect">
+        <option value="all">全部 4 頁（學習單 + 4 條龍形對摺紙帶 + 四龍密鋪方格紙）</option>
+        <option value="ws">僅印第 1–2 頁（A4 雙面學習單）</option>
+        <option value="tpl">僅印第 3–4 頁（實作紙帶與方格紙）</option>
+        <option value="p3">僅印第 3 頁（底圖 A：4 條 16 cm 龍形對摺紙帶）</option>
+        <option value="p4">僅印第 4 頁（底圖 B：1.0 cm 四龍無縫密鋪方格紙）</option>
+      </select>
+    </div>
+    <div class="tgroup">
+      <button id="btnPrint" class="tbtn print-btn">🖨️ 列印 / 存成 PDF</button>
+      <a class="tbtn" href="./simulator.html">🐉 3D 模擬器</a>
+      <a class="tbtn" href="./index.html">🏠 首頁</a>
+      <a class="tbtn" href="../index.html">📚 總目錄</a>
+    </div>
+  </div>
+
+  <div class="paper-tools" role="group" aria-label="學習單預覽比例"><button aria-pressed="true">整頁預覽</button><button aria-pressed="false">原尺寸</button></div><div class="pages-wrap">
+    <!-- PAGE 1 -->
+    <article id="page1" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 15｜對摺的碎形奇蹟——龍形曲線與指數爆炸</div>
+            <div class="sheet-sub">國高中數學探究與實作｜等比數列 2ⁿ−1・遞迴反序反相・碎形密鋪與對數</div>
+          </div>
+          <div class="student-meta">
+            <span>班級：<span class="meta-line"></span></span>
+            <span>座號：<span class="meta-line"></span></span>
+            <span>姓名：<span class="meta-line name"></span></span>
+          </div>
+        </header>
+
+        <div class="intro-banner">
+          <strong>🐉 數學與科幻彩蛋：</strong>1966 年 NASA 物理學家約翰・海威（John Heighway）隨手把美金紙鈔同向對摺 4 次再全拉成 90°，竟發現了永不自交的奇幻「龍形曲線」！後來這條曲線更印在經典科幻小說《侏羅紀公園》每一個章節的扉頁上，象徵混沌理論的自我相似演變！
+        </div>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>任務一｜紙帶連摺實驗：解開 R / L 轉向密碼！</span>
+            <span class="sec-tag">使用第 3 頁 16.0 cm 長紙帶操作 ☑</span>
+          </div>
+          <div class="proof-grid">
+            <div class="step-card">
+              <ul class="step-list">
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 1</span>剪下第 3 頁長紙帶（寬 2 cm × 長 16 cm），橫放在桌面上。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 2</span>將<strong>右端往左端</strong>對摺 1 次壓緊（保持此方向不變！），展開成 90° 觀察唯一一條谷線記為 <strong>R（右轉）</strong>。</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 3</span>依同樣方向再連續對摺至第 2、3、4 次，每次全部打開成 <strong>90° 直角</strong>立在桌面上，從左端走到右端逐一記錄每個轉彎是右轉 <strong>R（谷）</strong>還是左轉 <strong>L（山）</strong>！</span></li>
+                <li><span class="chk-box"></span><span><span class="step-pill">步驟 4</span>（小組挑戰）4 位同學各摺一條 4 階龍形紙帶，起點聚在同一點、彼此轉 90° 立起來，看看四條龍是不是零重疊完美嵌合！</span></li>
+              </ul>
+            </div>
+            <div class="diagram-box">
+              <svg viewBox="0 0 180 124" width="100%" height="120">
+                <rect x="4" y="4" width="172" height="116" rx="6" fill="#fff" stroke="#cbd5e1" />
+                <!-- n=4 Dragon Curve exact polyline (16 segments, step=14px) -->
+                <!-- Start (70, 96), dir 0 (+x): RRLRRLL R RRL L RLL -->
+                <polyline points="70,96 86,96 86,80 70,80 70,64 86,64 86,48 102,48 102,64 118,64 118,48 102,48 102,32 118,32 118,16 134,16 134,32"
+                  fill="none" stroke="#ea580c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+                <circle cx="70" cy="96" r="3.2" fill="#0284c7" />
+                <circle cx="134" cy="32" r="3.2" fill="#dc2626" />
+                <text x="58" y="100" font-size="8" font-weight="800" fill="#0284c7">起點</text>
+                <text x="148" y="34" font-size="8" font-weight="800" fill="#dc2626">終點</text>
+                <text x="90" y="114" font-size="7.6" font-weight="800" fill="#475569" text-anchor="middle">n = 4 階龍形曲線（16 段、15 條 90° 摺痕）</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title blue">
+            <span>任務二｜歸納對摺次數 n 與摺痕序列 S(n) 規律表</span>
+            <span class="sec-tag">搭配 3D 模擬器階段一實測</span>
+          </div>
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:12%;">對摺 n 次</th>
+                <th style="width:14%;">紙段數 2ⁿ</th>
+                <th style="width:16%;">摺痕數 2ⁿ−1</th>
+                <th style="width:58%;">從起點到終點的轉向序列 S(n)（R＝右轉谷線，L＝左轉山線）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>n = 1</strong></td><td>2</td><td>1</td>
+                <td class="ans-cell" style="font-family:Consolas,monospace;">R</td>
+              </tr>
+              <tr>
+                <td><strong>n = 2</strong></td><td>4</td><td class="ans-cell">3</td>
+                <td class="ans-cell" style="font-family:Consolas,monospace;">R [R] L</td>
+              </tr>
+              <tr>
+                <td><strong>n = 3</strong></td><td class="ans-cell">8</td><td class="ans-cell">7</td>
+                <td class="ans-cell" style="font-family:Consolas,monospace;">R R L [R] R L L</td>
+              </tr>
+              <tr>
+                <td><strong>n = 4</strong></td><td class="ans-cell">16</td><td class="ans-cell">15</td>
+                <td class="ans-cell" style="font-family:Consolas,monospace;">R R L R R L L [R] R R L L R L L</td>
+              </tr>
+              <tr>
+                <td><strong>n = 10</strong></td><td class="ans-cell">1,024</td><td class="ans-cell">1,023</td>
+                <td class="ans-cell">依遞迴式 S(n) = S(n−1) + R + 反序反相(S(n−1)) 展開</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="q-list" style="margin-top:4px;">
+            <div class="q-item"><span class="q-num">Q1.</span>觀察上表正中央加框的 <strong>[R]</strong> 左右兩側：前半段永遠等於前一次的 <span class="blank sm">S(n−1)</span>，而後半段剛好是前半段把順序<strong>完全倒過來</strong>、再把 <strong>R 與 L 互換</strong>（反序反相）！請解釋為什麼紙帶物理對摺會造成「倒序又反相」：
+              <div class="answer-line">因為對摺時後半段紙帶被翻轉 180° 壓在前半段上方：翻轉使前後順序「倒序」，而紙面上下翻轉使原本的谷線(R)變成山線(L)（即「反相」）！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 15 龍形碎形曲線與指數爆炸</span>
+        <span>第 1 頁／共 4 頁（探究實作頁）</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 2 -->
+    <article id="page2" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">UNIT 15｜碎形自相似、四龍密鋪與「對摺 42 次登月」對數計算</div>
+            <div class="sheet-sub">遞迴思維・自相似縮放比・指數函數 2ⁿ 與常用對數 log₁₀ 應用</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+
+        <section class="section">
+          <div class="sec-title">
+            <span>探究一｜龍形曲線的碎形自相似與「四龍無縫密鋪」</span>
+            <span class="sec-tag">搭配 3D 模擬器 Lab 1 &amp; Lab 2</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">1.</span>如果把每一步的單段長設為 1，對摺 n 次總長度為 <strong>2ⁿ</strong>；但如果固定「起點到終點的直線距離 = 1」，每增加 1 階，每個小線段長度會縮短為原來的 <strong>1 / √2</strong>（約 0.707 倍），同時整條曲線往外旋轉 <strong>45°</strong>！</div>
+            <div class="q-item"><span class="q-num">2.</span><strong>自相似面積檢驗：</strong>1 條 n 階龍形曲線是由 <strong>2 條縮小為 1/√2 倍的 (n−1) 階小龍</strong>頭尾相接組成的！由於線性縮小比為 1/√2，每條小龍覆蓋的平面面積為原來的 (1/√2)² ＝ <span class="blank sm">1 / 2</span>；兩條加起來剛好等於 2 × ½ ＝ <span class="blank xs">1</span>，因此它的碎形覆蓋維度高達 <strong>D = log 2 / log √2 = <span class="blank xs">2</span></strong>（能真正填滿二維平面！）。</div>
+            <div class="q-item"><span class="q-num">3.</span>請在第 4 頁的 1.0 cm 方格紙上，以中央原點 O 為共同起點，分別往東、南、西、北四個方向畫出 4 條 4 階龍形曲線，驗證四條龍是不是永遠不交叉且彼此緊密卡扣！</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title blue">
+            <span>探究二｜指數爆炸的震撼：一張紙對摺幾次能抵達月球？</span>
+            <span class="sec-tag">對數計算（已知 log₁₀ 2 ≈ 0.3010）</span>
+          </div>
+          <p style="font-size:8.45pt;margin-bottom:4px;">假設一張 A4 紙厚 <strong>0.1 mm = 10⁻⁴ m = 10⁻⁷ km</strong>，且不受紙張韌性限制可無限對摺，對摺 n 次後的總厚度為 <strong>H(n) = 0.1 × 2ⁿ mm</strong>：</p>
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th style="width:26%;">宇宙／建築高度目標</th>
+                <th style="width:24%;">目標高度（換算為 mm）</th>
+                <th style="width:26%;">不等式 0.1 × 2ⁿ ≥ 目標</th>
+                <th style="width:24%;">最少需對摺次數 n</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>厚重字典（10 cm）</strong></td>
+                <td>100 mm = 10² mm</td>
+                <td class="ans-cell">2ⁿ ≥ 10³ (= 1,000)</td>
+                <td class="ans-cell">n = 10 次 (10.24 cm)</td>
+              </tr>
+              <tr>
+                <td><strong>台北 101 大樓（508 m）</strong></td>
+                <td>5.08 × 10⁵ mm</td>
+                <td class="ans-cell">2ⁿ ≥ 5.08 × 10⁶</td>
+                <td class="ans-cell">n = 23 次 (839 m)</td>
+              </tr>
+              <tr>
+                <td><strong>聖母峰（8.85 km）</strong></td>
+                <td>8.85 × 10⁶ mm</td>
+                <td class="ans-cell">2ⁿ ≥ 8.85 × 10⁷</td>
+                <td class="ans-cell">n = 27 次 (13.4 km)</td>
+              </tr>
+              <tr>
+                <td><strong>地球到月球（384,400 km）</strong></td>
+                <td class="ans-cell">3.844 × 10¹¹ mm</td>
+                <td class="ans-cell">2ⁿ ≥ 3.844 × 10¹²</td>
+                <td class="ans-cell">n = 42 次 (439,805 km)</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="q-list" style="margin-top:4px;">
+            <div class="q-item"><span class="q-num">計算過程（登月對數）：</span>欲使 0.1 × 2ⁿ ≥ 3.844 × 10¹¹，即 2ⁿ ≥ 3.844 × 10¹²。兩邊取常用對數 log₁₀：
+              <div style="margin:3px 0 3px 16px;font-weight:700;">n × log₁₀ 2 ≥ log₁₀(3.844) + 12 ≈ 0.585 + 12 = 12.585 → n ≥ 12.585 ÷ 0.3010 ≈ <span class="blank sm">41.81</span>，取整數得 n ＝ <span class="blank xs">42</span> 次！</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="sec-title teal">
+            <span>探究三｜現實中的世界紀錄與物理極限</span>
+            <span class="sec-tag">科學探究與批判思考</span>
+          </div>
+          <div class="q-list">
+            <div class="q-item"><span class="q-num">Q.</span>常聽人說「一張紙最多只能對摺 7 次」，但 2002 年美國高中生布蘭妮・加利文（Britney Gallivan）用長達 1,200 公尺的捲筒衛生紙打破紀錄，一口氣對摺了 <strong>12 次</strong>！她還推導出紙帶最小長度公式 <strong>L = (π t / 6)(2ⁿ + 4)(2ⁿ − 1)</strong>。請問為什麼普通 A4 紙很難對摺超過 7 次？
+              <div class="answer-line">因為對摺時紙張在轉彎處呈半圓弧包覆內層，厚度以 2ⁿ 暴增、寬度卻以 (1/2)ⁿ 減半，第 7 次時紙疊厚 12.8 mm（128 層）已接近單片寬度，彎折所需紙長呈 4ⁿ 暴漲而無法折彎！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="sheet-footer">
+        <span>摺紙裡的數學世界｜UNIT 15 龍形碎形曲線與指數爆炸</span>
+        <span>第 2 頁／共 4 頁（碎形與對數頁）</span>
+      </footer>
+    </article>
+
+    <!-- PAGE 3: 4 Real-Scale 160x20mm Dragon Curve Folding Strips -->
+    <article id="page3" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實作底圖 A｜4 條 100% 原尺寸「龍形曲線對摺紙帶」</div>
+            <div class="sheet-sub">每條長 16.0 cm × 寬 2.0 cm｜附 n=3（7 摺）與 n=4（15 摺）精準藍谷 R／紅山 L 對照碼</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+        <div class="tpl-note">
+          <strong>動手驗證法：</strong>剪下【紙帶 1】與【紙帶 2】時，<strong>先不要偷看上面的 R/L 字樣</strong>，直接「右往左」同方向連續對摺 3 次或 4 次，再全部展開成 90°！接著對照紙帶上的<strong>藍線 R（谷線凹折）</strong>與<strong>紅線 L（山線凸折）</strong>——你會驚訝發現 15 條摺痕居然 100% 全部命中！
+        </div>
+      </div>
+
+      <div class="tpl-wrap">
+        <svg viewBox="0 0 174 174" width="174mm" height="174mm" xmlns="http://www.w3.org/2000/svg">
+          <!-- Strip 1: n=3 (8 segments of 20mm, x=7..167, y=10..30) -->
+          <!-- S(3) = R R L R R L L -->
+          <text x="7" y="7.5" font-size="3.3" font-weight="900" fill="#0f172a">【紙帶 1｜n = 3 階驗證帶】對摺 3 次（8 段 × 2.0 cm，7 條摺痕：R R L R R L L）</text>
+          <rect x="7" y="10" width="160" height="20" fill="#fff7ed" stroke="#0f172a" stroke-width="0.8" />
+          <!-- 7 creases at x = 27, 47, 67, 87, 107, 127, 147 -->
+          <line x1="27" y1="10" x2="27" y2="30" stroke="#0284c7" stroke-width="0.85" stroke-dasharray="3,1.4" />
+          <line x1="47" y1="10" x2="47" y2="30" stroke="#0284c7" stroke-width="0.85" stroke-dasharray="3,1.4" />
+          <line x1="67" y1="10" x2="67" y2="30" stroke="#dc2626" stroke-width="0.85" stroke-dasharray="1.6,1.2" />
+          <line x1="87" y1="10" x2="87" y2="30" stroke="#0284c7" stroke-width="1.15" stroke-dasharray="3,1.4" />
+          <line x1="107" y1="10" x2="107" y2="30" stroke="#0284c7" stroke-width="0.85" stroke-dasharray="3,1.4" />
+          <line x1="127" y1="10" x2="127" y2="30" stroke="#dc2626" stroke-width="0.85" stroke-dasharray="1.6,1.2" />
+          <line x1="147" y1="10" x2="147" y2="30" stroke="#dc2626" stroke-width="0.85" stroke-dasharray="1.6,1.2" />
+          <g font-size="3.4" font-weight="900" text-anchor="middle">
+            <text x="27" y="21.5" fill="#0369a1">R</text><text x="47" y="21.5" fill="#0369a1">R</text>
+            <text x="67" y="21.5" fill="#be123c">L</text><text x="87" y="21.5" fill="#0369a1">[R]</text>
+            <text x="107" y="21.5" fill="#0369a1">R</text><text x="127" y="21.5" fill="#be123c">L</text>
+            <text x="147" y="21.5" fill="#be123c">L</text>
+          </g>
+          <text x="14" y="27.5" font-size="2.6" font-weight="800" fill="#475569">起點 →</text>
+
+          <!-- Strip 2: n=4 (16 segments of 10mm, x=7..167, y=44..64) -->
+          <!-- S(4) = R R L R R L L [R] R R L L R L L -->
+          <text x="7" y="41.5" font-size="3.3" font-weight="900" fill="#0f172a">【紙帶 2｜n = 4 階巨龍驗證帶】對摺 4 次（16 段 × 1.0 cm，15 條摺痕）</text>
+          <rect x="7" y="44" width="160" height="20" fill="#fef3c7" stroke="#0f172a" stroke-width="0.8" />
+          <!-- 15 creases at x = 17,27,37,47,57,67,77,87,97,107,117,127,137,147,157 -->
+          <line x1="17" y1="44" x2="17" y2="64" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="2.6,1.2" />
+          <line x1="27" y1="44" x2="27" y2="64" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="2.6,1.2" />
+          <line x1="37" y1="44" x2="37" y2="64" stroke="#dc2626" stroke-width="0.7" stroke-dasharray="1.4,1.1" />
+          <line x1="47" y1="44" x2="47" y2="64" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="2.6,1.2" />
+          <line x1="57" y1="44" x2="57" y2="64" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="2.6,1.2" />
+          <line x1="67" y1="44" x2="67" y2="64" stroke="#dc2626" stroke-width="0.7" stroke-dasharray="1.4,1.1" />
+          <line x1="77" y1="44" x2="77" y2="64" stroke="#dc2626" stroke-width="0.7" stroke-dasharray="1.4,1.1" />
+          <line x1="87" y1="44" x2="87" y2="64" stroke="#0284c7" stroke-width="1.15" stroke-dasharray="2.6,1.2" />
+          <line x1="97" y1="44" x2="97" y2="64" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="2.6,1.2" />
+          <line x1="107" y1="44" x2="107" y2="64" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="2.6,1.2" />
+          <line x1="117" y1="44" x2="117" y2="64" stroke="#dc2626" stroke-width="0.7" stroke-dasharray="1.4,1.1" />
+          <line x1="127" y1="44" x2="127" y2="64" stroke="#dc2626" stroke-width="0.7" stroke-dasharray="1.4,1.1" />
+          <line x1="137" y1="44" x2="137" y2="64" stroke="#0284c7" stroke-width="0.7" stroke-dasharray="2.6,1.2" />
+          <line x1="147" y1="44" x2="147" y2="64" stroke="#dc2626" stroke-width="0.7" stroke-dasharray="1.4,1.1" />
+          <line x1="157" y1="44" x2="157" y2="64" stroke="#dc2626" stroke-width="0.7" stroke-dasharray="1.4,1.1" />
+          <g font-size="2.9" font-weight="900" text-anchor="middle">
+            <text x="17" y="55" fill="#0369a1">R</text><text x="27" y="55" fill="#0369a1">R</text><text x="37" y="55" fill="#be123c">L</text>
+            <text x="47" y="55" fill="#0369a1">R</text><text x="57" y="55" fill="#0369a1">R</text><text x="67" y="55" fill="#be123c">L</text><text x="77" y="55" fill="#be123c">L</text>
+            <text x="87" y="55" fill="#0369a1">R</text>
+            <text x="97" y="55" fill="#0369a1">R</text><text x="107" y="55" fill="#0369a1">R</text><text x="117" y="55" fill="#be123c">L</text><text x="127" y="55" fill="#be123c">L</text>
+            <text x="137" y="55" fill="#0369a1">R</text><text x="147" y="55" fill="#be123c">L</text><text x="157" y="55" fill="#be123c">L</text>
+          </g>
+
+          <!-- Strip 3: Blank Dragon Strip for 4-Dragon Tiling (y=78..98) -->
+          <text x="7" y="75.5" font-size="3.3" font-weight="900" fill="#0f172a">【紙帶 3｜自由實戰帶 A】不看提示盲摺 4 次（可塗成藍色龍，組隊挑戰四龍密鋪！）</text>
+          <rect x="7" y="78" width="160" height="20" fill="#eff6ff" stroke="#0f172a" stroke-width="0.8" />
+          <text x="87" y="89.5" font-size="3.4" font-weight="800" fill="#1d4ed8" text-anchor="middle">← 右往左同方向連續對摺 4 次，全部扳開成 90° →</text>
+
+          <!-- Strip 4: Blank Dragon Strip for 4-Dragon Tiling (y=112..132) -->
+          <text x="7" y="109.5" font-size="3.3" font-weight="900" fill="#0f172a">【紙帶 4｜自由實戰帶 B】不看提示盲摺 4 次（可塗成綠色龍，試試連續對摺 5 次！）</text>
+          <rect x="7" y="112" width="160" height="20" fill="#ecfdf5" stroke="#0f172a" stroke-width="0.8" />
+          <text x="87" y="123.5" font-size="3.4" font-weight="800" fill="#047857" text-anchor="middle">← 進階挑戰：試試看你能用這條紙帶對摺幾次？（n = 5 有 31 摺！）→</text>
+
+          <!-- Legend & Fold Rule Box (y=142..170) -->
+          <rect x="7" y="142" width="160" height="28" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.6" />
+          <text x="12" y="150" font-size="3.3" font-weight="900" fill="#0f172a">📌 摺痕編碼與二進位速算法：</text>
+          <text x="12" y="157" font-size="2.9" fill="#0369a1" font-weight="700">• 藍虛線 R（谷線凹折）＝ 往右轉 90°</text>
+          <text x="88" y="157" font-size="2.9" fill="#be123c" font-weight="700">• 紅點線 L（山線凸折）＝ 往左轉 90°</text>
+          <text x="12" y="164.5" font-size="2.9" fill="#334155">• 神奇二進位公式：第 k 條摺痕（k = 1..15），先不斷除以 2 直到變奇數 m；若 m 除以 4 餘 1 必為 R，餘 3 必為 L！</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="tips-grid" style="margin-bottom:5px;">
+          <div class="tips-box">
+            <strong>🐉 老師推薦玩法：</strong>讓學生兩兩一組，每人各剪 2 條（共 4 條），全部對摺 4 次拉開成 90°，將 4 條龍的「起點」用迴紋針夾在一起呈十字放射，就能在桌上立起壯觀的<strong>立體四龍密鋪迷宮</strong>！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印 100% 校準尺（實長 5.0 cm）</div>
+            <svg viewBox="0 0 56 11" width="56mm" height="11mm">
+              <line x1="3" y1="6.5" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" />
+              <line x1="3" y1="3" x2="3" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="3" y="10" font-size="2.6" text-anchor="middle">0</text>
+              <line x1="13" y1="4" x2="13" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="13" y="10" font-size="2.6" text-anchor="middle">1</text>
+              <line x1="23" y1="4" x2="23" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="23" y="10" font-size="2.6" text-anchor="middle">2</text>
+              <line x1="33" y1="4" x2="33" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="33" y="10" font-size="2.6" text-anchor="middle">3</text>
+              <line x1="43" y1="4" x2="43" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="43" y="10" font-size="2.6" text-anchor="middle">4</text>
+              <line x1="53" y1="3" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="53" y="10" font-size="2.6" text-anchor="middle">5cm</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="sheet-footer">
+          <span>摺紙裡的數學世界｜UNIT 15 實作底圖 A（龍形曲線對摺紙帶）</span>
+          <span>第 3 頁／共 4 頁（100% 原尺寸列印）</span>
+        </footer>
+      </div>
+    </article>
+
+    <!-- PAGE 4: 1.0 cm Square Grid for Drawing 4-Dragon Plane Tiling -->
+    <article id="page4" class="sheet">
+      <div>
+        <header class="sheet-header">
+          <div>
+            <div class="sheet-title">實作底圖 B｜1.0 cm 四龍無縫密鋪方格創作紙</div>
+            <div class="sheet-sub">15 × 15 標準 1.0 cm 方格（150 × 150 mm）｜以中心 O 為共同起點，手繪 4 條 4 階龍形曲線</div>
+          </div>
+          <div class="student-meta"><span>姓名：<span class="meta-line name"></span></span></div>
+        </header>
+        <div class="tpl-note">
+          <strong>手繪任務：</strong>圖中已先用<strong>橘色實線</strong>幫你從中心原點 <strong>O</strong> 往右出發畫出第 1 條 4 階龍（序列：R R L R R L L R R R L L R L L）。請改用<strong>藍、綠、紫</strong>三支色筆，從原點 O 分別往<strong>下、左、上</strong>出發照同一串密碼畫出其餘 3 條龍，親手見證「四龍零重疊密鋪」！
+        </div>
+      </div>
+
+      <div class="tpl-wrap">
+        <!-- 15x15 grid of 10mm cells: x=12..162, y=12..162, center O=(82, 82) -> wait: 12+70=82, 12+80=92. Use 14x14 grid (140x140mm) so center O is EXACT grid node (87,87)!! -->
+        <!-- 14x14 grid: x0=17..157 (step 10), y0=17..157 (step 10) -> O = (87, 87) exact! -->
+        <svg viewBox="0 0 174 174" width="174mm" height="174mm" xmlns="http://www.w3.org/2000/svg">
+          <rect x="17" y="17" width="140" height="140" fill="#fff" stroke="#0f172a" stroke-width="0.7" />
+          <!-- Vertical grid lines x = 27, 37, ..., 147 -->
+          <g stroke="#cbd5e1" stroke-width="0.35">
+            <line x1="27" y1="17" x2="27" y2="157" /><line x1="37" y1="17" x2="37" y2="157" />
+            <line x1="47" y1="17" x2="47" y2="157" /><line x1="57" y1="17" x2="57" y2="157" />
+            <line x1="67" y1="17" x2="67" y2="157" /><line x1="77" y1="17" x2="77" y2="157" />
+            <line x1="87" y1="17" x2="87" y2="157" stroke="#94a3b8" stroke-width="0.5" />
+            <line x1="97" y1="17" x2="97" y2="157" /><line x1="107" y1="17" x2="107" y2="157" />
+            <line x1="117" y1="17" x2="117" y2="157" /><line x1="127" y1="17" x2="127" y2="157" />
+            <line x1="137" y1="17" x2="137" y2="157" /><line x1="147" y1="17" x2="147" y2="157" />
+            <!-- Horizontal grid lines -->
+            <line x1="17" y1="27" x2="157" y2="27" /><line x1="17" y1="37" x2="157" y2="37" />
+            <line x1="17" y1="47" x2="157" y2="47" /><line x1="17" y1="57" x2="157" y2="57" />
+            <line x1="17" y1="67" x2="157" y2="67" /><line x1="17" y1="77" x2="157" y2="77" />
+            <line x1="17" y1="87" x2="157" y2="87" stroke="#94a3b8" stroke-width="0.5" />
+            <line x1="17" y1="97" x2="157" y2="97" /><line x1="17" y1="107" x2="157" y2="107" />
+            <line x1="17" y1="117" x2="157" y2="117" /><line x1="17" y1="127" x2="157" y2="127" />
+            <line x1="17" y1="137" x2="157" y2="137" /><line x1="17" y1="147" x2="157" y2="147" />
+          </g>
+
+          <!-- Dragon #1 (Orange, exact n=4 starting from O(87,87) going East +x, R=turn right in SVG down-y = clockwise (+y)):
+               Wait: SVG y goes DOWN! Going East (+1,0): Right turn R -> South (0,+1); Left turn L -> North (0,-1).
+               Let's trace all 16 segments from (87,87) with S(4) = R,R,L,R,R,L,L,R,R,R,L,L,R,L,L:
+               0: (87,87)->(97,87) [E], R -> S
+               1: (97,87)->(97,97) [S], R -> W
+               2: (97,97)->(87,97) [W], L -> S
+               3: (87,97)->(87,107)[S], R -> W
+               4: (87,107)->(77,107)[W], R -> N
+               5: (77,107)->(77,97)[N], L -> W
+               6: (77,97)->(67,97) [W], L -> S
+               7: (67,97)->(67,107)[S], R -> W
+               8: (67,107)->(57,107)[W], R -> N
+               9: (57,107)->(57,97)[N], R -> E
+              10: (57,97)->(67,97) [E], L -> N  (touches corner (67,97) without crossing!)
+              11: (67,97)->(67,87) [N], L -> W
+              12: (67,87)->(57,87) [W], R -> N
+              13: (57,87)->(57,77) [N], L -> W
+              14: (57,77)->(47,77) [W], L -> S
+              15: (47,77)->(47,87) [S] (end!) -->
+          <polyline points="87,87 97,87 97,97 87,97 87,107 77,107 77,97 67,97 67,107 57,107 57,97 67,97 67,87 57,87 57,77 47,77 47,87"
+            fill="none" stroke="#ea580c" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" />
+
+          <!-- Starting direction arrows for Dragons 2, 3, 4 -->
+          <line x1="87" y1="87" x2="87" y2="95.5" stroke="#0284c7" stroke-width="1.1" stroke-dasharray="2,1" />
+          <line x1="87" y1="87" x2="78.5" y2="87" stroke="#059669" stroke-width="1.1" stroke-dasharray="2,1" />
+          <line x1="87" y1="87" x2="87" y2="78.5" stroke="#7c3aed" stroke-width="1.1" stroke-dasharray="2,1" />
+
+          <!-- Origin O -->
+          <circle cx="87" cy="87" r="1.8" fill="#0f172a" />
+          <text x="90" y="84.5" font-size="3.6" font-weight="900" fill="#0f172a">O</text>
+          <text x="103" y="84" font-size="2.9" font-weight="800" fill="#ea580c">龍 1（範例）</text>
+          <text x="89" y="75" font-size="2.8" font-weight="800" fill="#7c3aed">↑ 龍 4（朝北出發）</text>
+          <text x="69" y="84" font-size="2.8" font-weight="800" fill="#059669" text-anchor="end">← 龍 3</text>
+          <text x="87" y="166" font-size="3.2" font-weight="800" fill="#334155" text-anchor="middle">4 階龍轉向密碼：R R L R R L L R R R L L R L L（每段 1.0 cm）</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="tips-grid" style="margin-bottom:5px;">
+          <div class="tips-box">
+            <strong>✨ 畫圖小秘訣：</strong>如果兩條龍在同一個格點「碰角」，記得稍微留一點點圓角縫隙——你會發現它們永遠只會擦肩而過，<strong>絕對不會互相穿越或重疊任何一條 1 cm 格線</strong>！
+          </div>
+          <div class="ruler-box">
+            <div class="ruler-caption">列印 100% 校準尺（實長 5.0 cm）</div>
+            <svg viewBox="0 0 56 11" width="56mm" height="11mm">
+              <line x1="3" y1="6.5" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" />
+              <line x1="3" y1="3" x2="3" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="3" y="10" font-size="2.6" text-anchor="middle">0</text>
+              <line x1="13" y1="4" x2="13" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="13" y="10" font-size="2.6" text-anchor="middle">1</text>
+              <line x1="23" y1="4" x2="23" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="23" y="10" font-size="2.6" text-anchor="middle">2</text>
+              <line x1="33" y1="4" x2="33" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="33" y="10" font-size="2.6" text-anchor="middle">3</text>
+              <line x1="43" y1="4" x2="43" y2="6.5" stroke="#0f172a" stroke-width="0.35" /><text x="43" y="10" font-size="2.6" text-anchor="middle">4</text>
+              <line x1="53" y1="3" x2="53" y2="6.5" stroke="#0f172a" stroke-width="0.45" /><text x="53" y="10" font-size="2.6" text-anchor="middle">5cm</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="sheet-footer">
+          <span>摺紙裡的數學世界｜UNIT 15 實作底圖 B（四龍無縫密鋪方格紙）</span>
+          <span>第 4 頁／共 4 頁（100% 原尺寸列印）</span>
+        </footer>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    const btnStudent = document.getElementById('btnStudent');
+    const btnTeacher = document.getElementById('btnTeacher');
+    const selScope = document.getElementById('selScope');
+    const pages = { p1: document.getElementById('page1'), p2: document.getElementById('page2'), p3: document.getElementById('page3'), p4: document.getElementById('page4') };
+    function setMode(teacher) {
+      document.body.classList.toggle('show-answers', teacher);
+      btnStudent.classList.toggle('active', !teacher);
+      btnTeacher.classList.toggle('active', teacher);
+    }
+    btnStudent.addEventListener('click', () => setMode(false));
+    btnTeacher.addEventListener('click', () => setMode(true));
+    function applyScope() {
+      const v = selScope.value;
+      pages.p1.classList.toggle('hidden-page', !(v === 'all' || v === 'ws'));
+      pages.p2.classList.toggle('hidden-page', !(v === 'all' || v === 'ws'));
+      pages.p3.classList.toggle('hidden-page', !(v === 'all' || v === 'tpl' || v === 'p3'));
+      pages.p4.classList.toggle('hidden-page', !(v === 'all' || v === 'tpl' || v === 'p4'));
+    }
+    selScope.addEventListener('change', applyScope);
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+  </script>
+<script>
+(()=>{
+ const wrap=document.querySelector('.pages-wrap'),buttons=document.querySelectorAll('.paper-tools button')
+ let full=false
+ function size(){
+  wrap.style.setProperty('--paper-scale',full?1:Math.min(1,(wrap.clientWidth-6)/(210*96/25.4)))
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(full))))
+  if(!full)wrap.scrollLeft=0
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  const pages=[...wrap.querySelectorAll('.sheet')].filter(p=>p.offsetHeight)
+  const current=pages.find(p=>p.getBoundingClientRect().bottom>60)
+  const y=current?.getBoundingClientRect().top
+  full=!!i;size()
+  if(current)window.scrollBy(0,current.getBoundingClientRect().top-y)
+ })
+ window.addEventListener('resize',size);size()
+})()
+</script></body>
+</html>

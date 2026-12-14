@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNIT 13｜魔術六邊形翻花（Hexaflexagon）與拓撲狀態圖</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
+  <style>
+    :root { --bg:#120820; --card:#1f1136; --border:rgba(196,181,253,0.22); --text:#f8fafc; --muted:#cbd5e1; --accent:#9333ea; --accent2:#c084fc; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif; background:radial-gradient(circle at top,#2e1065 0%,var(--bg) 62%); color:var(--text); min-height:100vh; padding:28px 18px 44px; line-height:1.65; }
+    .container { max-width:980px; margin:0 auto; }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:22px; }
+    .badge { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:rgba(192,132,252,0.16); border:1px solid rgba(192,132,252,0.42); color:#e9d5ff; font-weight:800; font-size:13px; }
+    .back-link { color:#e2e8f0; text-decoration:none; font-size:13px; font-weight:700; padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:rgba(15,23,42,0.6); }
+    .back-link:hover { border-color:#c084fc; color:#fff; }
+    .hero { background:linear-gradient(135deg,rgba(147,51,234,0.26),rgba(18,8,32,0.9)); border:1px solid rgba(192,132,252,0.36); border-radius:20px; padding:28px 26px; margin-bottom:22px; box-shadow:0 20px 50px rgba(0,0,0,0.38); }
+    .hero h1 { font-size:clamp(24px,3.6vw,34px); font-weight:900; margin-bottom:10px; }
+    .hero p { color:#e2e8f0; font-size:15px; max-width:780px; }
+    .meta-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+    .chip { font-size:12.5px; font-weight:700; padding:4px 11px; border-radius:999px; background:rgba(15,23,42,0.75); border:1px solid var(--border); color:#f3e8ff; }
+    .prep-bar { background:rgba(168,85,247,0.14); border:1px solid rgba(192,132,252,0.38); border-left:4px solid #c084fc; border-radius:12px; padding:12px 16px; margin-bottom:22px; font-size:13.5px; color:#f3e8ff; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:18px; margin-bottom:24px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; transition:transform .2s,border-color .2s; }
+    .card:hover { transform:translateY(-3px); border-color:rgba(192,132,252,0.65); }
+    .card h2 { font-size:19px; font-weight:800; margin-bottom:6px; }
+    .card p { font-size:13.8px; color:var(--muted); }
+    .card ul { margin:8px 0 0 18px; color:#e2e8f0; font-size:13.2px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; border-radius:11px; font-weight:800; font-size:14.5px; text-decoration:none; color:#fff; background:linear-gradient(135deg,#9333ea,#c026d3); }
+    .btn.secondary { background:linear-gradient(135deg,#d97706,#f59e0b); }
+    .highlights { background:rgba(31,17,54,0.75); border:1px solid var(--border); border-radius:16px; padding:18px 20px; }
+    .highlights h3 { font-size:15.5px; font-weight:800; color:#e9d5ff; margin-bottom:10px; }
+    .hl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+    .hl-item { background:rgba(15,23,42,0.7); border:1px solid var(--border); border-radius:11px; padding:12px; font-size:13px; color:#e2e8f0; }
+    .hl-item strong { display:block; color:#fff; margin-bottom:4px; }
+    footer { margin-top:24px; text-align:center; font-size:12.5px; color:#94a3b8; }
+  </style>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span class="badge">🔮 UNIT 13｜摺紙裡的數學世界・拓撲與圖論篇</span>
+      <a class="back-link" href="../index.html">← 課程總目錄</a><a href="../student.html#u13" style="margin-left:6px;background:#174997;color:white;padding:10px;border-radius:10px;font-size:14px;text-decoration:none">單元小測驗 →</a>
+    </div>
+
+    <section class="hero">
+      <h1>魔術六邊形翻花（Hexaflexagon）與拓撲狀態圖</h1>
+      <p>一張紙明明只有正、反兩面，怎麼可能捏成三星形狀、從中心往外一綻放，竟然憑空變出「第 3 個隱藏面」？！1939 年普林斯頓大學四位研究生（包含諾貝爾物理獎得主費曼）沉迷的拓撲紙玩具，今天帶你親手做、親眼揭開莫比烏斯三半扭轉與塔克曼狀態圖的秘密！</p>
+      <div class="meta-chips">
+        <span class="chip">🎯 建議課時：2 小時</span>
+        <span class="chip">📐 核心數學：拓撲學・莫比烏斯帶・狀態轉移圖（Tuckerman Diagram）</span>
+        <span class="chip">🖨️ 100% 離線可用・免安裝</span>
+      </div>
+    </section>
+
+    <div class="prep-bar">
+      <strong>🎒 課堂準備清單：</strong>每位學生剪下 <strong>第 3 頁「10 連正△三面翻花紙帶」</strong>（共附 2 條標準紙帶）、膠水或雙面膠、剪刀、紅／藍／黃三色色筆（塗色正反面 A/B/C），以及第 4 頁「自創翻花紙帶與狀態圖」。
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div>
+          <h2>🔮 3D 翻花互動模擬器</h2>
+          <p>立體呈現 10 連正三角形紙帶如何捲成 3 半扭轉莫比烏斯環，並讓你隨時點擊「捏星綻放」翻出隱藏的第 3 面！</p>
+          <ul>
+            <li><strong>階段一（4 步驟手作導引）：</strong>10 連正△紙帶 → 兩次反折盤成六邊形 → 末片黏合封環 → 捏星綻放現第 3 面！</li>
+            <li><strong>階段二 Lab 1：</strong>互動 3D「捏星綻放」翻花實驗室（即時切換紅面 A → 藍面 B → 金色隱藏面 C，連動狀態圖！）</li>
+            <li><strong>階段二 Lab 2：</strong>拓撲解謎——「3 次半扭轉莫比烏斯帶」透視（看懂 9 片正△ × 2 面 = 18 面 = 3 個六邊形！）</li>
+            <li><strong>階段二 Lab 3：</strong>進階預覽——19 片紙帶「六面翻花（Hexahexaflexagon）」塔克曼狀態樹與走遍 6 面的演算法！</li>
+          </ul>
+        </div>
+        <a class="btn" href="./simulator.html">▶ 開啟 3D 互動模擬器</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <h2>📄 國高中探究學習單與 1:1 紙帶</h2>
+          <p>4 頁 A4 原尺寸列印，支援「學生空白版／教師紅字解答版」切換與分頁列印。</p>
+          <ul>
+            <li><strong>第 1 頁：</strong>費曼與普林斯頓翻花委員會傳奇、4 步驟摺黏檢核表、紅藍金三面翻轉紀錄</li>
+            <li><strong>第 2 頁：</strong>面積守恆證明（18÷6=3 面）、莫比烏斯帶半扭轉奇偶性質、塔克曼狀態圖路徑分析</li>
+            <li><strong>第 3 頁（底圖 A）：</strong>2 條 100% 精準 10 連正△三面翻花紙帶（已嚴格校驗正反面 A/B/C 配色與黏貼片！）</li>
+            <li><strong>第 4 頁（底圖 B）：</strong>空白自創翻花紙帶（可畫表情或數學公式）＋ 6 面翻花塔克曼迷宮圖</li>
+          </ul>
+        </div>
+        <a class="btn secondary" href="./worksheet.html">🖨️ 開啟學習單與 1:1 底圖</a>
+      </div>
+    </div>
+
+    <section class="highlights">
+      <h3>✨ 本單元四大數學亮點</h3>
+      <div class="hl-grid">
+        <div class="hl-item"><strong>1. 面積守恆與隱藏空間</strong>9 個正三角形正反共 18 個小面，平分成 3 組完整六邊形（各 6 片），其中 1 組隨時藏在夾層裡！</div>
+        <div class="hl-item"><strong>2. 3 次半扭轉莫比烏斯帶</strong>三面翻花不是普通圓環，而是經過奇數次（3 次）半扭轉的拓撲曲面——只有單一連續表面與邊界！</div>
+        <div class="hl-item"><strong>3. 捏星翻花（Pinch Flex）</strong>把六邊形 3 個單層邊往內捏成「賓士三星」再從中心掰開，內層隱藏面立刻翻轉到最外層！</div>
+        <div class="hl-item"><strong>4. 圖論與塔克曼狀態圖</strong>每個正反面組合是一個節點、每次翻花是一條有向邊，用圖論就能算出走遍所有隱藏面的最短路徑！</div>
+      </div>
+    </section>
+
+    <footer>摺紙裡的數學世界｜UNIT 13 魔術六邊形翻花（Hexaflexagon）與拓撲狀態圖</footer>
+  </div>
+</body>
+</html>
