@@ -1380,7 +1380,16 @@
  .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
 }
 @media print, screen and (min-width:851px){.paper-tools{display:none}}
-</style></head>
+</style><style>
+.foldcard{box-sizing:border-box;background:white;color:#182e40;font:11pt/1.65 sans-serif;max-width:190mm;padding:4mm;margin:16px auto;border:1px solid #abbec4}
+#foldchoice{background:white;color:#153c52;padding:8px;border:1px solid #789;border-radius:8px;max-width:100%}
+@media print{
+.foldcard{display:none;border:none;margin:0 auto;break-inside:avoid}
+body[data-fold="all"] .foldcard,body[data-fold="both"] .foldcard,.foldcard.chosen{display:block}
+body[data-fold]:not([data-fold="both"]) #worksheet-root,#foldchoice{display:none!important}
+body[data-fold="both"] .foldcard,.foldcard+.foldcard:not(.chosen){break-before:page}
+.foldcard svg{max-width:none!important}
+}</style></head>
 <body>
 
   <!-- 滿分慶祝彩帶 Canvas -->
@@ -1914,14 +1923,14 @@
       <div class="ws-toolbar">
         <div>
           <h2 style="font-size:0.98rem;font-weight:800;color:#1e1b4b;">📝 課堂探究學習單（線上互動批改 / A4 紙本列印）</h2>
-          <p style="font-size:0.78rem;color:#4338ca;">學生可直接在空格填答並按「核對互動答案」；教師點擊「列印學習單 (A4)」即可輸出整齊紙本。</p>
+          <p style="font-size:0.78rem;color:#4338ca;">學生可直接在空格填答並按「核對互動答案」；教師點擊「列印 (A4)」即可輸出整齊紙本。</p>
         </div>
         <div class="ws-btn-group">
           <button class="ws-action-btn grade" onclick="gradeWorksheet()">✓ 核對互動答案</button>
           <button class="ws-action-btn ans" onclick="toggleAnswerKey()">👁 顯示/隱藏解答</button>
           <button id="ws-quiz-btn" class="ws-action-btn ans" onclick="toggleQuizMode()">📝 測驗模式</button>
           <button class="ws-action-btn ans" onclick="resetWorksheet()">↺ 清除重填</button>
-          <button class="ws-action-btn print" onclick="window.print()">🖨️ 列印學習單 (A4)</button>
+          <select aria-label="列印範圍" id="foldchoice"><option value="both">學習單＋全部底圖</option><option value="">只印學習單</option><option value="all">只印全部底圖</option><option value="fold0">只印底圖 1・以底邊 AB 摺正三角形</option><option value="fold1">只印底圖 2・挑戰最大正三角形</option><option value="fold2">只印底圖 3・延伸練習｜最大正六邊形</option></select><button class="ws-action-btn print" onclick="window.print()">🖨️ 列印學習單 (A4)</button>
         </div>
       </div>
 
@@ -2147,7 +2156,46 @@
         </div>
 
         <div id="grade-banner" class="grade-banner"></div>
-      </article>
+      </article><section class="foldcard" id="fold0">
+<div style="border-bottom:2px solid #146b71;padding-bottom:6px;letter-spacing:1px">數學摺紙　／　實作底圖 01　　 班級 ______　姓名 __________</div>
+<h3 style="font-size:1.35em;color:#124d5c;margin:10px 0">以底邊 AB 摺正三角形</h3>
+<div>① 左右對摺後展開，確認底邊中點 C。固定 B，將 A 摺到中線上，標出落點 P。<br>② 展開後固定 A，把 B 摺到 P。攤平後連接 PA、PB，量量三條邊。</div>
+<div style="margin-top:8px;font-size:.9em">沿實線剪下 15 × 15 cm 正方形　｜　虛線為摺痕參考，請勿剪開</div>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="以底邊 AB 摺正三角形，十五公分正方形底圖" viewBox="-5 -5 160 160" style="display:block;width:160mm;height:auto;max-width:100%;margin:auto">
+<path d="M75 0V150" stroke="#597984" stroke-width=".32" stroke-dasharray="2 1.4" fill="none"/>
+<rect width="150" height="150" fill="none" stroke="#172c38" stroke-width=".4"/>
+<g fill="#123d50" text-anchor="middle" font-size="4" font-weight="bold"><circle cx="0" cy="150" r=".85"/><text x="4" y="146">A</text><circle cx="150" cy="150" r=".85"/><text x="146" y="146">B</text><circle cx="75" cy="150" r=".85"/><text x="75" y="146">C</text></g></svg>
+<div style="border-top:1px solid #789;padding:10px 0">實測　PA ＝ ______ cm　 PB ＝ ______ cm　 AB ＝ ______ cm</div>
+<svg viewBox="0 0 54 9" style="width:54mm;vertical-align:middle"><path d="M2 5h50 M2 1v6 M12 3v2 M22 3v2 M32 3v2 M42 3v2 M52 1v6" stroke="#222" stroke-width=".35"/></svg>　校正尺 5 cm　｜　A4 直向，請選 100% 實際大小
+</section><section class="foldcard" id="fold1">
+<div style="border-bottom:2px solid #146b71;padding-bottom:6px;letter-spacing:1px">數學摺紙　／　實作底圖 02　　 班級 ______　姓名 __________</div>
+<h3 style="font-size:1.35em;color:#124d5c;margin:10px 0">挑戰最大正三角形</h3>
+<div>① 沿兩條中線對摺後展開。固定 A，把左上角摺到垂直中線，壓出摺痕後展開。<br>② 固定 A，把右下角摺到水平中線。連接兩條斜摺痕在上邊和右邊的端點。</div>
+<div style="margin-top:8px;font-size:.9em">沿實線剪下 15 × 15 cm 正方形　｜　虛線為摺痕參考，請勿剪開</div>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="挑戰最大正三角形，十五公分正方形底圖" viewBox="-5 -5 160 160" style="display:block;width:160mm;height:auto;max-width:100%;margin:auto">
+<path d="M75 0V150 M0 75H150" stroke="#597984" stroke-width=".32" stroke-dasharray="2 1.4" fill="none"/>
+<rect width="150" height="150" fill="none" stroke="#172c38" stroke-width=".4"/>
+<g fill="#123d50" text-anchor="middle" font-size="4" font-weight="bold"><circle cx="0" cy="150" r=".85"/><text x="4" y="146">A</text></g></svg>
+<div style="border-top:1px solid #789;padding:10px 0">實測　三角形邊長 ______ cm　 比第一張長 ______ cm</div>
+<svg viewBox="0 0 54 9" style="width:54mm;vertical-align:middle"><path d="M2 5h50 M2 1v6 M12 3v2 M22 3v2 M32 3v2 M42 3v2 M52 1v6" stroke="#222" stroke-width=".35"/></svg>　校正尺 5 cm　｜　A4 直向，請選 100% 實際大小
+</section><section class="foldcard" id="fold2">
+<div style="border-bottom:2px solid #146b71;padding-bottom:6px;letter-spacing:1px">數學摺紙　／　實作底圖 03　　 班級 ______　姓名 __________</div>
+<h3 style="font-size:1.35em;color:#124d5c;margin:10px 0">延伸練習｜最大正六邊形</h3>
+<div>① 沿兩條中線對摺後展開，標出中心 O。再沿斜虛線對摺，讓左下角與右上角重合。<br>② 依延伸示範，以 O 為頂點摺出最大正三角形，壓出底邊後攤開，找出六邊形。</div>
+<div style="margin-top:8px;font-size:.9em">沿實線剪下 15 × 15 cm 正方形　｜　虛線為摺痕參考，請勿剪開</div>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="延伸練習｜最大正六邊形，十五公分正方形底圖" viewBox="-5 -5 160 160" style="display:block;width:160mm;height:auto;max-width:100%;margin:auto">
+<path d="M75 0V150 M0 75H150 M0 0L150 150" stroke="#597984" stroke-width=".32" stroke-dasharray="2 1.4" fill="none"/>
+<rect width="150" height="150" fill="none" stroke="#172c38" stroke-width=".4"/>
+<g fill="#123d50" text-anchor="middle" font-size="4" font-weight="bold"><circle cx="75" cy="75" r=".85"/><text x="75" y="73">O</text></g></svg>
+<div style="border-top:1px solid #789;padding:10px 0">實測　量出相鄰兩邊 ______ cm、______ cm　 內角 ______ °</div>
+<svg viewBox="0 0 54 9" style="width:54mm;vertical-align:middle"><path d="M2 5h50 M2 1v6 M12 3v2 M22 3v2 M32 3v2 M42 3v2 M52 1v6" stroke="#222" stroke-width=".35"/></svg>　校正尺 5 cm　｜　A4 直向，請選 100% 實際大小
+</section><script>
+window.addEventListener('beforeprint',()=>{
+const mode=document.getElementById('foldchoice').value;
+if(mode)document.body.dataset.fold=mode;else delete document.body.dataset.fold;
+document.querySelectorAll('.foldcard').forEach(el=>el.classList.toggle('chosen',el.id===mode))
+})
+</script>
     </section>
 
   </main>

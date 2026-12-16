@@ -1222,7 +1222,16 @@
  .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
 }
 @media print, screen and (min-width:851px){.paper-tools{display:none}}
-</style></head>
+</style><style>
+.foldcard{box-sizing:border-box;background:white;color:#182e40;font:11pt/1.65 sans-serif;max-width:190mm;padding:4mm;margin:16px auto;border:1px solid #abbec4}
+#foldchoice{background:white;color:#153c52;padding:8px;border:1px solid #789;border-radius:8px;max-width:100%}
+@media print{
+.foldcard{display:none;border:none;margin:0 auto;break-inside:avoid}
+body[data-fold="all"] .foldcard,body[data-fold="both"] .foldcard,.foldcard.chosen{display:block}
+body[data-fold]:not([data-fold="both"]) #worksheet-root,#foldchoice{display:none!important}
+body[data-fold="both"] .foldcard,.foldcard+.foldcard:not(.chosen){break-before:page}
+.foldcard svg{max-width:none!important}
+}</style></head>
 <body>
 
   <!-- 滿分慶祝彩帶 Canvas -->
@@ -1773,14 +1782,14 @@
       <div class="ws-toolbar">
         <div>
           <h2 style="font-size:0.98rem;font-weight:800;color:#1e1b4b;">📝 課堂探究學習單（線上互動批改 / A4 紙本列印）</h2>
-          <p style="font-size:0.78rem;color:#4338ca;">學生可直接在空格填答並按「核對互動答案」；教師點擊「列印學習單 (A4)」即可輸出整齊紙本。</p>
+          <p style="font-size:0.78rem;color:#4338ca;">學生可直接在空格填答並按「核對互動答案」；教師點擊「列印 (A4)」即可輸出整齊紙本。</p>
         </div>
         <div class="ws-btn-group">
           <button class="ws-action-btn grade" onclick="gradeWorksheet()">✓ 核對互動答案</button>
           <button class="ws-action-btn ans" onclick="toggleAnswerKey()">👁 顯示/隱藏解答</button>
           <button id="ws-quiz-btn" class="ws-action-btn ans" onclick="toggleQuizMode()">📝 測驗模式</button>
           <button class="ws-action-btn ans" onclick="resetWorksheet()">↺ 清除重填</button>
-          <button class="ws-action-btn print" onclick="window.print()">🖨️ 列印學習單 (A4)</button>
+          <select aria-label="列印範圍" id="foldchoice"><option value="both">學習單＋全部底圖</option><option value="">只印學習單</option><option value="all">只印全部底圖</option><option value="fold0">只印底圖 1・三等分｜交叉摺痕法</option><option value="fold1">只印底圖 2・五等分｜交叉摺痕法</option><option value="fold2">只印底圖 3・七等分｜交叉摺痕法</option><option value="fold3">只印底圖 4・芳賀定理｜把角摺到中點</option></select><button class="ws-action-btn print" onclick="window.print()">🖨️ 列印學習單 (A4)</button>
         </div>
       </div>
 
@@ -2053,7 +2062,57 @@
         </div>
 
         <div id="grade-banner" class="grade-banner"></div>
-      </article>
+      </article><section class="foldcard" id="fold0">
+<div style="border-bottom:2px solid #146b71;padding-bottom:6px;letter-spacing:1px">數學摺紙　／　實作底圖 01　　 班級 ______　姓名 __________</div>
+<h3 style="font-size:1.35em;color:#124d5c;margin:10px 0">三等分｜交叉摺痕法</h3>
+<div>① 左右對摺找出上邊中點 M。沿 AC 和 BM 摺出交點 P。<br>② 通過 P 摺出垂直線，上下邊各自對齊。將左邊對齊新摺痕。</div>
+<div style="margin-top:8px;font-size:.9em">沿實線剪下 15 × 15 cm 正方形　｜　虛線為摺痕參考，請勿剪開</div>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三等分｜交叉摺痕法，十五公分正方形底圖" viewBox="-5 -5 160 160" style="display:block;width:160mm;height:auto;max-width:100%;margin:auto">
+<path d="M0 150L150 0 M150 150L75 0" stroke="#597984" stroke-width=".32" stroke-dasharray="2 1.4" fill="none"/>
+<rect width="150" height="150" fill="none" stroke="#172c38" stroke-width=".4"/>
+<g fill="#123d50" text-anchor="middle" font-size="4" font-weight="bold"><circle cx="0" cy="150" r=".85"/><text x="4" y="146">A</text><circle cx="150" cy="150" r=".85"/><text x="146" y="146">B</text><circle cx="150" cy="0" r=".85"/><text x="146" y="6">C</text><circle cx="0" cy="0" r=".85"/><text x="4" y="6">D</text><circle cx="75" cy="0" r=".85"/><text x="75" y="7">M</text></g></svg>
+<div style="border-top:1px solid #789;padding:10px 0">實測　最左一格 ______ cm　 最右一格 ______ cm　 兩者相差 ______ cm</div>
+<svg viewBox="0 0 54 9" style="width:54mm;vertical-align:middle"><path d="M2 5h50 M2 1v6 M12 3v2 M22 3v2 M32 3v2 M42 3v2 M52 1v6" stroke="#222" stroke-width=".35"/></svg>　校正尺 5 cm　｜　A4 直向，請選 100% 實際大小
+</section><section class="foldcard" id="fold1">
+<div style="border-bottom:2px solid #146b71;padding-bottom:6px;letter-spacing:1px">數學摺紙　／　實作底圖 02　　 班級 ______　姓名 __________</div>
+<h3 style="font-size:1.35em;color:#124d5c;margin:10px 0">五等分｜交叉摺痕法</h3>
+<div>① 左右對摺後展開，再把右邊對齊中線，找出 Q。沿 AC 和 BQ 摺出交點 R。<br>② 通過 R 摺出垂直線，上下邊各自對齊。將左側剩下的四份對半摺兩次。</div>
+<div style="margin-top:8px;font-size:.9em">沿實線剪下 15 × 15 cm 正方形　｜　虛線為摺痕參考，請勿剪開</div>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="五等分｜交叉摺痕法，十五公分正方形底圖" viewBox="-5 -5 160 160" style="display:block;width:160mm;height:auto;max-width:100%;margin:auto">
+<path d="M0 150L150 0 M150 150L112.5 0" stroke="#597984" stroke-width=".32" stroke-dasharray="2 1.4" fill="none"/>
+<rect width="150" height="150" fill="none" stroke="#172c38" stroke-width=".4"/>
+<g fill="#123d50" text-anchor="middle" font-size="4" font-weight="bold"><circle cx="0" cy="150" r=".85"/><text x="4" y="146">A</text><circle cx="150" cy="150" r=".85"/><text x="146" y="146">B</text><circle cx="150" cy="0" r=".85"/><text x="146" y="6">C</text><circle cx="0" cy="0" r=".85"/><text x="4" y="6">D</text><circle cx="112.5" cy="0" r=".85"/><text x="112.5" y="7">Q</text></g></svg>
+<div style="border-top:1px solid #789;padding:10px 0">實測　最左一格 ______ cm　 最右一格 ______ cm　 兩者相差 ______ cm</div>
+<svg viewBox="0 0 54 9" style="width:54mm;vertical-align:middle"><path d="M2 5h50 M2 1v6 M12 3v2 M22 3v2 M32 3v2 M42 3v2 M52 1v6" stroke="#222" stroke-width=".35"/></svg>　校正尺 5 cm　｜　A4 直向，請選 100% 實際大小
+</section><section class="foldcard" id="fold2">
+<div style="border-bottom:2px solid #146b71;padding-bottom:6px;letter-spacing:1px">數學摺紙　／　實作底圖 03　　 班級 ______　姓名 __________</div>
+<h3 style="font-size:1.35em;color:#124d5c;margin:10px 0">七等分｜交叉摺痕法</h3>
+<div>① 先摺出右側三分之一，再將該區對半摺，找出 S。沿 AC 和 BS 摺出交點 T。<br>② 通過 T 摺出垂直線，上下邊各自對齊。把左側剩餘部分對半摺，再各摺成三份。</div>
+<div style="margin-top:8px;font-size:.9em">沿實線剪下 15 × 15 cm 正方形　｜　虛線為摺痕參考，請勿剪開</div>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="七等分｜交叉摺痕法，十五公分正方形底圖" viewBox="-5 -5 160 160" style="display:block;width:160mm;height:auto;max-width:100%;margin:auto">
+<path d="M0 150L150 0 M150 150L125 0" stroke="#597984" stroke-width=".32" stroke-dasharray="2 1.4" fill="none"/>
+<rect width="150" height="150" fill="none" stroke="#172c38" stroke-width=".4"/>
+<g fill="#123d50" text-anchor="middle" font-size="4" font-weight="bold"><circle cx="0" cy="150" r=".85"/><text x="4" y="146">A</text><circle cx="150" cy="150" r=".85"/><text x="146" y="146">B</text><circle cx="150" cy="0" r=".85"/><text x="146" y="6">C</text><circle cx="0" cy="0" r=".85"/><text x="4" y="6">D</text><circle cx="125" cy="0" r=".85"/><text x="125" y="7">S</text></g></svg>
+<div style="border-top:1px solid #789;padding:10px 0">實測　最左一格 ______ cm　 最右一格 ______ cm　 兩者相差 ______ cm</div>
+<svg viewBox="0 0 54 9" style="width:54mm;vertical-align:middle"><path d="M2 5h50 M2 1v6 M12 3v2 M22 3v2 M32 3v2 M42 3v2 M52 1v6" stroke="#222" stroke-width=".35"/></svg>　校正尺 5 cm　｜　A4 直向，請選 100% 實際大小
+</section><section class="foldcard" id="fold3">
+<div style="border-bottom:2px solid #146b71;padding-bottom:6px;letter-spacing:1px">數學摺紙　／　實作底圖 04　　 班級 ______　姓名 __________</div>
+<h3 style="font-size:1.35em;color:#124d5c;margin:10px 0">芳賀定理｜把角摺到中點</h3>
+<div>① 左右對摺，在上邊中點 M 輕捏記號後展開。把右下角 B 精準摺到 M。<br>② 保持摺好，將翻起的底邊與左邊的交點記作 G。量出 DG 和 GA，再展開驗算。</div>
+<div style="margin-top:8px;font-size:.9em">沿實線剪下 15 × 15 cm 正方形　｜　虛線為摺痕參考，請勿剪開</div>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="芳賀定理｜把角摺到中點，十五公分正方形底圖" viewBox="-5 -5 160 160" style="display:block;width:160mm;height:auto;max-width:100%;margin:auto">
+<path d="M75 0v5" stroke="#597984" stroke-width=".32" stroke-dasharray="2 1.4" fill="none"/>
+<rect width="150" height="150" fill="none" stroke="#172c38" stroke-width=".4"/>
+<g fill="#123d50" text-anchor="middle" font-size="4" font-weight="bold"><circle cx="0" cy="150" r=".85"/><text x="4" y="146">A</text><circle cx="150" cy="150" r=".85"/><text x="146" y="146">B</text><circle cx="150" cy="0" r=".85"/><text x="146" y="6">C</text><circle cx="0" cy="0" r=".85"/><text x="4" y="6">D</text><circle cx="75" cy="0" r=".85"/><text x="75" y="7">M</text></g></svg>
+<div style="border-top:1px solid #789;padding:10px 0">實測　DG ＝ ______ cm　 GA ＝ ______ cm　 DG : GA ＝ ______ : ______</div>
+<svg viewBox="0 0 54 9" style="width:54mm;vertical-align:middle"><path d="M2 5h50 M2 1v6 M12 3v2 M22 3v2 M32 3v2 M42 3v2 M52 1v6" stroke="#222" stroke-width=".35"/></svg>　校正尺 5 cm　｜　A4 直向，請選 100% 實際大小
+</section><script>
+window.addEventListener('beforeprint',()=>{
+const mode=document.getElementById('foldchoice').value;
+if(mode)document.body.dataset.fold=mode;else delete document.body.dataset.fold;
+document.querySelectorAll('.foldcard').forEach(el=>el.classList.toggle('chosen',el.id===mode))
+})
+</script>
     </section>
 
   </main>
