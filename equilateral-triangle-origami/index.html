@@ -278,6 +278,33 @@
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
 
+    @media screen and (max-width: 374px) { .tab-bar .size-label { display: none; } }
+    @media screen and (max-width: 859px) {
+      .tab-bar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-auto-rows: 1fr;
+      }
+      .tab-bar > * {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-width: 0;
+        min-height: 44px;
+        padding: 6px 2px;
+        font-size: clamp(.75rem, 3.5vw, .875rem);
+        font-weight: 700;
+        line-height: 1.3;
+        white-space: normal;
+      }
+      .tab-bar .wide-label { display: none; }
+      .tab-bar .quiz-link { order: 1; }
+      .tab-bar #teach-mode-btn, .tab-bar #sfx-toggle-btn { order: 2; }
+    }
+    @media (min-width: 860px) {
+      .quiz-link { margin-left: 6px; padding: 10px; font-size: 14px; }
+    }
+
     /* ==================== 4. 主要版面容器 ==================== */
     main.container {
       max-width: 1220px;
@@ -1421,13 +1448,14 @@ body[data-fold="both"] .foldcard,.foldcard+.foldcard:not(.chosen){break-before:p
 
       <!-- 五大功能分頁 + 教學模式 + 音效 -->
       <nav class="tab-bar" role="tablist">
-        <a class="tab-btn" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;">← 課程總目錄</a><a href="../student.html#u1" style="margin-left:6px;background:#174997;color:white;padding:10px;border-radius:10px;font-size:14px;text-decoration:none">單元小測驗 →</a>
-        <button id="tab-btn-1" class="tab-btn active" onclick="switchTab(1)">① 底邊正△摺紙</button>
-        <button id="tab-btn-2" class="tab-btn" onclick="switchTab(2)">② 最大正△摺紙</button>
-        <button id="tab-btn-3" class="tab-btn" onclick="switchTab(3)">③ 雙法比較探索</button>
-        <button id="tab-btn-5" class="tab-btn" onclick="switchTab(5)">④ 延伸：最大正六邊形</button>
+        <a class="tab-btn" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;">← 課程總目錄</a>
+        <a class="quiz-link" href="../student.html#u1" style="background:#174997;color:white;border-radius:10px;text-decoration:none">單元小測驗 →</a>
+        <button id="tab-btn-1" class="tab-btn active" onclick="switchTab(1)"><span>① 底邊正△<span class="wide-label">摺紙</span></span></button>
+        <button id="tab-btn-2" class="tab-btn" onclick="switchTab(2)"><span>② 最大正△<span class="wide-label">摺紙</span></span></button>
+        <button id="tab-btn-3" class="tab-btn" onclick="switchTab(3)"><span>③ 雙法比較<span class="wide-label">探索</span></span></button>
+        <button id="tab-btn-5" class="tab-btn" onclick="switchTab(5)"><span>④ <span class="wide-label">延伸：</span><span class="size-label">最大</span>正六邊形</span></button>
         <button id="tab-btn-4" class="tab-btn" onclick="switchTab(4)">⑤ 課堂學習單</button>
-        <button id="teach-mode-btn" type="button" class="teach-mode-btn theory-on" onclick="toggleTeachMode()" title="切換「先純操作怎麼摺」或「完整原理證明」">💡 模式：完整原理</button>
+        <button id="teach-mode-btn" type="button" class="teach-mode-btn theory-on" onclick="toggleTeachMode()" title="切換「先純操作怎麼摺」或「完整原理證明」"><span>💡 <span class="wide-label">模式：</span>完整原理</span></button>
         <button id="sfx-toggle-btn" type="button" class="tab-btn" onclick="toggleSfx()" title="開啟或關閉摺紙音效" style="background:#f1f5f9;color:#0f172a;border-color:#cbd5e1;">🔊 音效：開</button>
       </nav>
     </div>
@@ -4333,7 +4361,9 @@ document.querySelectorAll('.foldcard').forEach(el=>el.classList.toggle('chosen',
       document.body.classList.toggle('pure-fold-mode', isPure);
       const btn = document.getElementById('teach-mode-btn');
       if (btn) {
-        btn.textContent = isPure ? '✋ 模式：純摺法（不劇透）' : '💡 模式：完整原理';
+        btn.innerHTML = isPure
+          ? '<span>✋ <span class="wide-label">模式：</span>純摺法<span class="wide-label">（不劇透）</span></span>'
+          : '<span>💡 <span class="wide-label">模式：</span>完整原理</span></span>';
         btn.className = isPure ? 'teach-mode-btn pure-on' : 'teach-mode-btn theory-on';
       }
       ['m1-show-notes', 'm2-show-notes', 'm3-show-notes'].forEach((id) => {
