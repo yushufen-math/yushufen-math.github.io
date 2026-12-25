@@ -102,6 +102,7 @@
 
   <div class="main">
     <aside class="sidebar">
+      <div id="paperOptions"></div>
       <div class="phase-tabs">
         <button id="tabP1" class="ptab active">✂️ 階段一：手作 4 步</button>
         <button id="tabP2" class="ptab">🔬 階段二：數學實驗室</button>
@@ -226,6 +227,7 @@
     </section>
   </div>
 
+  <script src="../paper.js"></script>
   <script>
     const cv = document.getElementById('cv');
     const ctx = cv.getContext('2d');
@@ -416,7 +418,7 @@
           const zAvg = (rQuad[0][2] + rQuad[1][2] + rQuad[2][2] + rQuad[3][2]) / 4;
 
           drawList.push({
-            type: 'quad',
+            type: 'quad', back: !facingFront,
             pts: quad,
             fill,
             stroke: solarCells ? 'rgba(251,191,36,0.55)' : (state.light ? 'rgba(15,23,42,0.35)' : 'rgba(255,255,255,0.28)'),
@@ -500,7 +502,7 @@
         if (n[2] < -0.15) return;
         const diff = Math.max(0.35, 0.5 + 0.65 * Math.max(0, (n[0]*lightDir[0]+n[1]*lightDir[1]+n[2]*lightDir[2])/lLen));
         drawList.push({
-          type: 'quad', pts, fill: shadeHex(colorHex, diff),
+          type: 'quad', hardware: true, pts, fill: shadeHex(colorHex, diff),
           stroke: 'rgba(15,23,42,0.55)', lw: 1.1,
           z: (rpts[0][2]+rpts[1][2]+rpts[2][2]+rpts[3][2])/4
         });
@@ -634,8 +636,7 @@
           ctx.moveTo(pp[0].x, pp[0].y);
           for (let k = 1; k < pp.length; k++) ctx.lineTo(pp[k].x, pp[k].y);
           ctx.closePath();
-          ctx.fillStyle = item.fill;
-          ctx.fill();
+          ctx.fillStyle = item.fill; if (item.solarCells || item.hardware) ctx.fill(); else paintPaper(ctx,pp,null,paperView.opacity(item.back));
           ctx.strokeStyle = item.stroke;
           ctx.lineWidth = item.lw;
           ctx.stroke();
@@ -711,7 +712,7 @@
         const diff = Math.max(0.38, 0.5 + 0.62 * Math.max(0, (nn[0]*lightDir[0]+nn[1]*lightDir[1]+nn[2]*lightDir[2])/lLen));
         const base = (kawOk && maeOk) ? cols[k] : badCols[k];
         drawList.push({
-          type: 'quad', pts: quad, fill: shadeHex(base, diff),
+          type: 'quad', back: n[2] < 0, pts: quad, fill: shadeHex(base, diff),
           stroke: 'rgba(255,255,255,0.45)', lw: 1.2,
           z: (rq[0][2]+rq[1][2]+rq[2][2]+rq[3][2])/4
         });
@@ -976,6 +977,7 @@
       render();
     }, { passive: false });
     window.addEventListener('resize', render);
+    window.addEventListener('paperchange', render);
 
     syncStepUI(); updateLab1Metrics(); updateLab2Metrics(); updateLab3Metrics(); render();
   </script>

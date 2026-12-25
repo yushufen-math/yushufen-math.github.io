@@ -701,6 +701,7 @@
     </div>
   </div>
 
+  <script src="../paper.js"></script>
   <script>
     (function () {
       const canvas = document.getElementById('canvas');
@@ -967,7 +968,7 @@
         qPrimeOffset: 0.42,
 
         layers: {
-          xray: true,
+          xray: chkXray.checked,
           foldArrows: true,
           curve: false,
           optics: false,
@@ -1132,7 +1133,7 @@
         hx /= hl; hy /= hl; hz /= hl;
         const spec = Math.pow(Math.max(0, nx * hx + ny * hy + nz * hz), 16);
         const lum = 0.56 + 0.40 * nDotL + 0.22 * spec;
-        const alphaVal = state.layers.xray ? (isBackside ? 0.80 : 0.88) : 0.98;
+        const alphaVal = state.layers.xray ? (paperView.opacity(isBackside)) : 1;
 
         if (!isDark) {
           // Two-tone origami paper: warm cream front (#fffdf5), clear sky-blue back (#bfdbfe)!
@@ -1497,7 +1498,7 @@
       function drawTablePoly(pts, fill, stroke, lw = 1.5, z = 0) {
         const sp = pts.map((p) => W2S(p.x, p.y, z));
         if (!traceScreenPoly(sp)) return;
-        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (fill) { ctx.fillStyle = fill; if(z===0) paintPaper(ctx,sp,pts,1); else ctx.fill(); }
         if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
       }
 
@@ -1647,13 +1648,14 @@
           const midAlpha = profile[i + 1].alpha;
           const nx = -Math.sin(midAlpha) * geom.u.x, ny = -Math.sin(midAlpha) * geom.u.y, nz = Math.cos(midAlpha);
           const isBack = (nx * vDir.x + ny * vDir.y + nz * vDir.z) < 0;
-          meshes.push({ sp, avgD, fill: shadeStrip(midAlpha, geom.u, pal.dark, isBack) });
+          meshes.push({ isBack, uv:strip2D, sp, avgD, fill: shadeStrip(midAlpha, geom.u, pal.dark, isBack) });
         }
         meshes.sort((a, b) => a.avgD - b.avgD);
 
         for (const m of meshes) {
           if (traceScreenPoly(m.sp)) {
             ctx.fillStyle = m.fill; ctx.fill();
+            paperGrain(ctx,m.sp,m.uv,.82*paperView.opacity(m.isBack));
             ctx.strokeStyle = m.fill; ctx.lineWidth = 0.7; ctx.stroke();
           }
         }

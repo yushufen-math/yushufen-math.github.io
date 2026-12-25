@@ -2106,7 +2106,8 @@ body[data-fold="both"] .foldcard,.foldcard+.foldcard:not(.chosen){break-before:p
 <g fill="#123d50" text-anchor="middle" font-size="4" font-weight="bold"><circle cx="0" cy="150" r=".85"/><text x="4" y="146">A</text><circle cx="150" cy="150" r=".85"/><text x="146" y="146">B</text><circle cx="150" cy="0" r=".85"/><text x="146" y="6">C</text><circle cx="0" cy="0" r=".85"/><text x="4" y="6">D</text><circle cx="75" cy="0" r=".85"/><text x="75" y="7">M</text></g></svg>
 <div style="border-top:1px solid #789;padding:10px 0">實測　DG ＝ ______ cm　 GA ＝ ______ cm　 DG : GA ＝ ______ : ______</div>
 <svg viewBox="0 0 54 9" style="width:54mm;vertical-align:middle"><path d="M2 5h50 M2 1v6 M12 3v2 M22 3v2 M32 3v2 M42 3v2 M52 1v6" stroke="#222" stroke-width=".35"/></svg>　校正尺 5 cm　｜　A4 直向，請選 100% 實際大小
-</section><script>
+</section><script src="../paper.js"></script>
+  <script>
 window.addEventListener('beforeprint',()=>{
 const mode=document.getElementById('foldchoice').value;
 if(mode)document.body.dataset.fold=mode;else delete document.body.dataset.fold;
@@ -2197,13 +2198,18 @@ document.querySelectorAll('.foldcard').forEach(el=>el.classList.toggle('chosen',
       if (side === 'front') dir = cz < 0 ? -1 : 1;
       else dir = cz > 0 ? -1 : 1;
 
-      const theta = dir * Math.PI * progress;
-      const cosT = Math.cos(theta);
-      const sinT = Math.sin(theta);
+      // Integrate a circular arc across the flap. Curvature vanishes at both endpoints.
       const dotUV = ux * vx + uy * vy + uz * vz;
+      const r = Math.hypot(cx,cy,cz);
+      const bend = .16 * Math.sin(Math.PI*progress) * r;
+      const theta = dir * (Math.PI * progress - bend);
+      const chord = Math.abs(bend)<1e-7 ? 1 : Math.sin(bend)/bend;
+      const cosT = chord*Math.cos(theta);
+      const sinT = chord*Math.sin(theta);
       const oneMinusCos = 1 - cosT;
 
       return {
+        _fold: {P,L1,L2,progress,side},
         x: a.x + vx * cosT + cx * sinT + ux * dotUV * oneMinusCos,
         y: a.y + vy * cosT + cy * sinT + uy * dotUV * oneMinusCos,
         z: a.z + vz * cosT + cz * sinT + uz * dotUV * oneMinusCos
@@ -2281,7 +2287,26 @@ document.querySelectorAll('.foldcard').forEach(el=>el.classList.toggle('chosen',
 
       function addPoly(pts, frontColor, backColor, stroke, lineWidth = 1.6, zBias = 0, castShadow = false, lineDash = null) {
         const camPts = pts.map((pt) => camera.toCam(pt));
-        const screenPts = pts.map((pt) => camera.project(pt));
+        // Sample sloping edges in the unfolded sheet before projecting them.
+        const hinge = pts.find(p=>p._fold)?._fold;
+        let outline=pts;
+        if (hinge && hinge.progress>0 && hinge.progress<1) {
+          const {L1,L2,progress,side}=hinge;
+          const onAxis=p=>Math.abs((p.x-L1.x)*(L2.y-L1.y)-(p.y-L1.y)*(L2.x-L1.x))<1e-7;
+          if(pts.every(p=>p._fold ? p._fold.L1===L1 && p._fold.L2===L2 && p._fold.progress===progress && p._fold.side===side : onAxis(p))){
+            outline=[];
+            pts.forEach((p,i)=>{
+              const q=pts[(i+1)%pts.length], a=p._fold?.P||p, b=q._fold?.P||q;
+              outline.push(p);
+              for(let j=1;j<12;j++){
+                const t=j/12;
+                const m=p3(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,(a.z||0)*(1-t)+(b.z||0)*t);
+                outline.push(fold3D(m,L1,L2,progress,side));
+              }
+            });
+          }
+        }
+        const screenPts = outline.map((pt) => camera.project(pt));
 
         let avgZ = 0, cx = 0, cy = 0, cz = 0;
         let maxWorldZ = -Infinity;
@@ -2316,12 +2341,12 @@ document.querySelectorAll('.foldcard').forEach(el=>el.classList.toggle('chosen',
         }
 
         if (castShadow && maxWorldZ > 0.04) {
-          const shPts = pts.map((pt) => {
+          const shPts = outline.map((pt) => {
             const lift = Math.max(0, pt.z || 0);
-            return camera.project(p3(pt.x + lift * 0.08, pt.y - lift * 0.06, -0.025));
+            return camera.project(p3(pt.x + lift * 0.23, pt.y - lift * 0.17, -0.025));
           });
           faces.push({
-            screenPts: shPts,
+            screenPts: shPts, blur: 2 + 9 * maxWorldZ,
             avgZ: -10,
             zBias: -100,
             fill: 'rgba(15, 23, 42, 0.13)',
@@ -2331,7 +2356,7 @@ document.querySelectorAll('.foldcard').forEach(el=>el.classList.toggle('chosen',
           });
         }
 
-        faces.push({ screenPts, avgZ, zBias, fill, stroke, lineWidth, lineDash });
+        faces.push({ isFront, base: zBias === 0 && !castShadow && pts.every(p => Math.abs(p.z || 0) < 1e-6), screenPts, avgZ, zBias, fill, stroke, lineWidth, lineDash });
       }
 
       function flush(ctx) {
@@ -2346,7 +2371,8 @@ document.querySelectorAll('.foldcard').forEach(el=>el.classList.toggle('chosen',
           ctx.closePath();
           if (f.fill) {
             ctx.fillStyle = f.fill;
-            ctx.fill();
+            if(f.blur){ ctx.shadowBlur=f.blur; ctx.shadowColor=f.fill; ctx.fill(); }
+            else paintPaper(ctx,f.screenPts,null,paperView.opacity(f.isFront === false,f.base));
           }
           if (f.stroke) {
             if (f.lineDash) ctx.setLineDash(f.lineDash);
@@ -4402,14 +4428,16 @@ document.querySelectorAll('.foldcard').forEach(el=>el.classList.toggle('chosen',
       canvas.addEventListener('pointercancel', stopDrag);
     }
 
-    window.addEventListener('resize', () => {
+    function redrawPaperViews() {
       renderM1();
       renderM2();
       renderM7();
       renderM3();
       renderCmp1();
       renderCmp2(Number(document.getElementById('haga-x-slider').value));
-    });
+    }
+    window.addEventListener('resize', redrawPaperViews);
+    window.addEventListener('paperchange', redrawPaperViews);
 
     window.onload = function () {
       selectM1Step(1, true, true);

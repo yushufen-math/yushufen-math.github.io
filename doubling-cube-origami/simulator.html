@@ -194,6 +194,7 @@
     </main>
   </div>
 
+  <script src="../paper.js"></script>
   <script>
     (function () {
       const CBRT2 = Math.cbrt(2); // 1.25992104989...
@@ -243,7 +244,7 @@
         const v = V3.sub(P, A), c = Math.cos(rad), s = Math.sin(rad), udv = V3.dot(U, v), ucv = V3.cross(U, v);
         return [A[0]+v[0]*c+ucv[0]*s+U[0]*udv*(1-c), A[1]+v[1]*c+ucv[1]*s+U[1]*udv*(1-c), A[2]+v[2]*c+ucv[2]*s+U[2]*udv*(1-c)];
       }
-      function easeInOut(t) { t = Math.max(0, Math.min(1, t)); return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2; }
+      function easeInOut(t) { t = Math.max(0, Math.min(1, t)); return t*t*(3-2*t); }
       function shadeHex(color, factor) {
         let r=128, g=128, b=128;
         if (color.startsWith('#')) { const n = parseInt(color.slice(1), 16); r=(n>>16)&255; g=(n>>8)&255; b=n&255; }
@@ -339,7 +340,7 @@
           const shade = 0.74 + 0.32 * Math.max(0, V3.dot(nn, V3.norm([0.35, 0.55, 0.85])));
           let zS = 0; for (const cp of camPts) zS += cp[2];
           const col = opts.doubleSided ? (ff ? (opts.frontColor||'#fffdf7') : (opts.backColor||'#db2777')) : (opts.color||opts.frontColor||'#db2777');
-          this.items.push({ kind: 'poly', z: zS/camPts.length + (opts.zBias||0), proj, fill: opts.noShade ? col : shadeHex(col, shade), alpha: opts.alpha!==undefined ? opts.alpha : 1, stroke: opts.stroke!==undefined ? opts.stroke : 'rgba(15,23,42,0.62)', lineWidth: opts.lineWidth || 1.5 });
+          this.items.push({ kind: 'poly', back: !ff, base: opts.doubleSided && !opts.zBias && pts.every(p => Math.abs(p[2]) < 1e-6),  z: zS/camPts.length + (opts.zBias||0), proj, fill: opts.noShade ? col : shadeHex(col, shade), alpha: opts.alpha!==undefined ? opts.alpha : 1, stroke: opts.stroke!==undefined ? opts.stroke : 'rgba(15,23,42,0.62)', lineWidth: opts.lineWidth || 1.5 });
         }
         addLine(a, b, opts = {}) {
           const pa = project(a), pb = project(b);
@@ -359,7 +360,7 @@
             if (it.kind === 'poly') {
               ctx.save(); ctx.globalAlpha = it.alpha; ctx.beginPath(); ctx.moveTo(it.proj[0].x, it.proj[0].y);
               for (let i = 1; i < it.proj.length; i++) ctx.lineTo(it.proj[i].x, it.proj[i].y);
-              ctx.closePath(); ctx.fillStyle = it.fill; ctx.fill();
+              ctx.closePath(); ctx.fillStyle = it.fill; paintPaper(ctx,it.proj,null,paperView.opacity(it.back,it.base));
               if (it.stroke && it.lineWidth > 0) { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.lineWidth; ctx.lineJoin = 'round'; ctx.stroke(); }
               ctx.restore();
             } else if (it.kind === 'line') {

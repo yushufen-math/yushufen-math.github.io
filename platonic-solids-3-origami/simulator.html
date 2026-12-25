@@ -384,6 +384,7 @@
     </main>
   </div>
 
+  <script src="../paper.js"></script>
   <script>
     (function () {
       const PHI = (1 + Math.sqrt(5)) / 2;
@@ -471,7 +472,7 @@
 
       function easeInOut(t) {
         t = Math.max(0, Math.min(1, t));
-        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        return t*t*(3-2*t);
       }
 
       function shadeHex(color, factor) {
@@ -770,7 +771,7 @@
             ? (facingFront ? (opts.frontColor || '#fffdf7') : (opts.backColor || '#7c3aed'))
             : (opts.color || opts.frontColor || '#7c3aed');
           this.items.push({
-            kind: 'poly', z: zAvg, proj,
+            kind: 'poly', back: !facingFront,  z: zAvg, proj,
             fill: opts.noShade ? baseColor : shadeHex(baseColor, shade),
             alpha: opts.alpha !== undefined ? opts.alpha : 1,
             stroke: opts.stroke !== undefined ? opts.stroke : 'rgba(15,23,42,0.52)',
@@ -811,8 +812,7 @@
               ctx.moveTo(it.proj[0].x, it.proj[0].y);
               for (let i = 1; i < it.proj.length; i++) ctx.lineTo(it.proj[i].x, it.proj[i].y);
               ctx.closePath();
-              ctx.fillStyle = it.fill;
-              ctx.fill();
+              ctx.fillStyle = it.fill; paintPaper(ctx,it.proj,null,paperView.opacity(it.back,it.base));
               if (it.stroke && it.lineWidth > 0) {
                 ctx.strokeStyle = it.stroke;
                 ctx.lineWidth = it.lineWidth;

@@ -22,7 +22,7 @@
       --purple: #7c3aed;
       --canvas-bg: #eef2f7;
       --paper-front: #fffdf5;
-      --paper-back: #bfdbfe;
+      --paper-back: #71abe4;
       --paper-border: #334155;
       --grid-line: rgba(148, 163, 184, 0.2);
     }
@@ -675,6 +675,7 @@
     </div>
   </div>
 
+  <script src="../paper.js"></script>
   <script>
     (function () {
       const canvas = document.getElementById('canvas');
@@ -997,7 +998,7 @@
         theme: 'light',
         layers: {
           foldArrows: false,
-          xray: true,
+          xray: chkXray.checked,
           protractor: false,
           triangles: false
         },
@@ -1077,7 +1078,7 @@
       function deg2rad(d) { return d * Math.PI / 180; }
       function rad2deg(r) { return r * 180 / Math.PI; }
       function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-      function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+      function easeInOut(t) { return t*t*(3-2*t); }
 
       function maxValidH(thetaDeg) {
         const beta = deg2rad(thetaDeg / 3);
@@ -1374,7 +1375,7 @@
           ctx.lineTo(pi.x, pi.y);
         }
         ctx.closePath();
-        if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
+        if (fillStyle) { ctx.fillStyle = fillStyle; if(fillStyle === getCSS('--paper-front')) paintPaper(ctx,pts.map(p=>W2S(p.x,p.y,p.z||0)),pts,1); else ctx.fill(); }
         if (strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = lineWidth; ctx.stroke(); }
       }
 
@@ -1499,20 +1500,21 @@
             baseRGB = isDark ? [44, 58, 82] : [255, 252, 242];
           } else {
             // Authentic Japanese origami sky-indigo colored back
-            baseRGB = isDark ? [48, 102, 204] : [154, 198, 252];
+            baseRGB = isDark ? [48, 102, 204] : [113, 171, 228];
           }
           const rC = Math.round(clamp(baseRGB[0] * shade + spec, 0, 255));
           const gC = Math.round(clamp(baseRGB[1] * shade + spec, 0, 255));
           const bC = Math.round(clamp(baseRGB[2] * shade + spec, 0, 255));
-          const alpha = state.layers.xray ? (frontFacing ? 0.84 : 0.66) : 0.98;
+          const alpha = state.layers.xray ? (paperView.opacity(!frontFacing)) : 1;
 
-          stripList.push({ pts3, depth, color: `rgba(${rC},${gC},${bC},${alpha.toFixed(3)})`, frontFacing });
+          stripList.push({ uv:poly, pts3, depth, color: `rgba(${rC},${gC},${bC},${alpha.toFixed(3)})`, frontFacing });
         }
 
         // Depth-sort back-to-front (Painter's algorithm)
         stripList.sort((a, b) => a.depth - b.depth);
         for (const st of stripList) {
           drawPoly(st.pts3, st.color, st.color, 0.75);
+          paperGrain(ctx,st.pts3.map(p=>W2S(p.x,p.y,p.z)),st.uv,.82*paperView.opacity(!st.frontFacing));
         }
 
         // 3. Draw curved creases painted directly ON the 3D flexing flap!
@@ -2013,9 +2015,9 @@
           ctx.setLineDash([5, 4]);
           drawPoly(sq, null, isDark ? 'rgba(148,163,184,0.38)' : 'rgba(100,116,139,0.40)', 1.3);
           ctx.restore();
-          drawPoly(stationaryPoly, getCSS('--paper-front'), getCSS('--paper-border'), 1.8);
+          drawPoly(stationaryPoly, null, getCSS('--paper-border'), 1.8);
         } else {
-          drawPoly(sq, getCSS('--paper-front'), getCSS('--paper-border'), 1.8);
+          drawPoly(sq, null, getCSS('--paper-border'), 1.8);
         }
 
         // 2. Theory Tab 3: Dual Parabolas

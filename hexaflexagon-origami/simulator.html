@@ -103,6 +103,7 @@
 
   <div class="main">
     <aside class="sidebar">
+      <div id="paperOptions"></div>
       <div class="phase-tabs">
         <button id="tabP1" class="ptab active">✂️ 階段一：手作 4 步</button>
         <button id="tabP2" class="ptab">🔬 階段二：拓撲實驗室</button>
@@ -205,6 +206,7 @@
     </section>
   </div>
 
+  <script src="../paper.js"></script>
   <script>
     const cv = document.getElementById('cv');
     const ctx = cv.getContext('2d');
@@ -339,7 +341,7 @@
       const col = shadeHex(front ? frontHex : backHex, diff);
       let zAvg = 0; for (const rp of rpts) zAvg += rp[2]; zAvg /= rpts.length;
       drawList.push({
-        type: 'poly', pts, fill: col,
+        type: 'poly', back: !front, pts, fill: col,
         stroke: strokeCol || 'rgba(15,23,42,0.55)', lw: 1.2, z: zAvg, label: label || ''
       });
     }
@@ -567,7 +569,7 @@
           ctx.moveTo(pp[0].x, pp[0].y);
           for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i].x, pp[i].y);
           ctx.closePath();
-          ctx.fillStyle = item.fill; ctx.fill();
+          ctx.fillStyle = item.fill; paintPaper(ctx,pp,null,paperView.opacity(item.back,item.base));
           ctx.strokeStyle = item.stroke; ctx.lineWidth = item.lw; ctx.stroke();
           if (item.label) {
             const mx = (pp[0].x + pp[1].x + pp[2].x) / 3;
@@ -841,6 +843,7 @@
     cv.addEventListener('pointerup', () => dragging = false);
     cv.addEventListener('wheel', e => { e.preventDefault(); state.zoom = Math.max(0.55, Math.min(2.0, state.zoom * (e.deltaY > 0 ? 0.92 : 1.08))); render(); }, { passive: false });
     window.addEventListener('resize', render);
+    window.addEventListener('paperchange', render);
 
     syncStepUI(); syncLab1UI(); syncLab2UI(); syncLab3UI(); render();
   </script>
