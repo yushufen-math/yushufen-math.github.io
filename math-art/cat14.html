@@ -17,12 +17,12 @@ function draw(k){
  $('input').value=n;$('#count').textContent='已繞 '+n.toLocaleString()+' ／ 4,200 筆';
  $('output').textContent=n?'第 '+n+' 筆　'+path[n-1]+' → '+path[n]+' 號':'起點　0 號';
  $('#back').disabled=!n;$('#next').disabled=n===total;
- $('#play').textContent=timer?'暫停':n===total?'從頭播放':n?'繼續':'播放'
+ $('#play').textContent=timer?'暫停':(n===0||n===total)?'從頭播放':'繼續'
 }
 function stop(){cancelAnimationFrame(timer);timer=0}
 function seek(k){stop();draw(k)}
 function frame(t){let dt=1000/Number($('select').value),m=Math.floor((t-last)/dt);if(m>0){last+=m*dt;draw(n+m)}if(n>=total)seek(total);else timer=requestAnimationFrame(frame)}
 $('#play').onclick=()=>{if(timer)return seek(n);last=performance.now();timer=requestAnimationFrame(frame);draw(n===total?0:n)};
 $('input').oninput=e=>seek(+e.target.value);$('#back').onclick=()=>seek(n-1);$('#next').onclick=()=>seek(n+1);
-$('#start').onclick=()=>seek(0);$('#end').onclick=()=>seek(total);draw(total)
+$('#start').onclick=()=>seek(0);$('#end').onclick=()=>seek(total);draw(0)
 </script></html>
