@@ -2,7 +2,7 @@
 <style>*{box-sizing:border-box}body{background:#f6f3eb;color:#182f42;font:17px/1.65 system-ui;margin:0}main{max-width:1260px;margin:auto;display:grid;grid-template-columns:1.8fr 1fr;gap:4vw;align-items:center;padding:3vw}canvas{width:100%;background:white;border-radius:50%;box-shadow:0 10px 40px #162c4110}h1{font-size:clamp(26px,3vw,42px);line-height:1.2;margin:14px 0}small,b{color:#006a68;font-weight:700;letter-spacing:.08em}article{background:white;padding:20px;border-radius:16px;margin:22px 0}output{display:block;color:#ac4218;font-weight:bold;font-size:21px}input{width:100%;accent-color:#006a68;margin:18px 0}button,select{font:inherit;padding:6px 10px;border:1px solid #bdcecd;background:white;border-radius:8px;color:inherit;cursor:pointer;margin:4px 1px}#play{background:#006a68;color:white}button:disabled{opacity:.4}p{margin:8px 0}footer{font-size:15px} @media(max-width:800px){main{grid-template-columns:1fr;max-width:610px;padding:5vw}article{margin:10px 0}}</style>
 <main><canvas width=3000 height=3000 aria-label="用一條連續折線織出的虎斑貓肖像"></canvas><section><small>畫出數學　／　弦線畫進階</small><h1>虎斑貓凝望</h1>
 <p>從正上方的 0 號釘出發，順時針編到 359。每繞過一根釘子，就從那裡拉出下一條弦。</p>
-<article><b id=count></b><output></output><input type=range min=0 max=4200 aria-label="繞線進度"><div><button id=play>從頭播放</button> <button id=back>上一筆</button> <button id=next>下一筆</button></div>
+<article><b id=count></b><output></output><input type=range min=0 max=4200 aria-label="繞線進度"><p id=playHint style="color:#944019;font-weight:700;margin:0 0 8px">請按下【自動播放】開始繞線。</p><div><button id=play aria-describedby="playHint">自動播放</button> <button id=back>上一筆</button> <button id=next>下一筆</button></div>
 <button id=start>起點</button> <button id=end>完成圖</button> <select aria-label="播放速度"><option value=1>每秒 1 筆</option><option value=20>每秒 20 筆</option><option value=100 selected>每秒 100 筆</option><option value=300>每秒 300 筆</option></select></article>
 <footer><b>眼睛裡的光點是怎麼織出來的？</b><p>線經過得越多，顏色越深。每一步都比較從當前釘子出發的候選直線，優先補上還不夠深的區域。瞳孔的線密，亮點的線疏。兩處明暗一對比，眼睛就有了光。</p><p>試著在第 500、2,000 和 4,200 筆暫停。哪個部位最先浮現？</p></footer></section></main>
 <script>
@@ -17,7 +17,8 @@ function draw(k){
  $('input').value=n;$('#count').textContent='已繞 '+n.toLocaleString()+' ／ 4,200 筆';
  $('output').textContent=n?'第 '+n+' 筆　'+path[n-1]+' → '+path[n]+' 號':'起點　0 號';
  $('#back').disabled=!n;$('#next').disabled=n===total;
- $('#play').textContent=timer?'暫停':(n===0||n===total)?'從頭播放':'繼續'
+ $('#play').textContent=timer?'暫停':n===0?'自動播放':n===total?'從頭播放':'繼續';
+ $('#playHint').hidden=n!==0||!!timer;
 }
 function stop(){cancelAnimationFrame(timer);timer=0}
 function seek(k){stop();draw(k)}
