@@ -41,9 +41,9 @@ let L=P(106,a-h/2),R=P(106,a+h/2),top=P(188,a),B=P(48,a)
 add(poly([B,L,top,R],C(0),'#b9e6de')+poly([B,top,R],C(0),C(1))+poly([O,L,B,R],C(0),'#f6bd62'),'沿 '+i+' 號射線找內、外圈兩點，連到左右最近的中圈短線端點。沿長對角線分色，再將下方兩側連回圓心。')})
 rule='長線上的內、外圈交點做花瓣兩端。兩側短線端點做左右角。連成風箏形，右半塗深色，靠圓心的空隙塗金色。';why='相鄰花瓣的旋轉角是 360° ÷ '+n+'。固定同一側上深色，整體會有旋轉感。';ask='轉過幾度，下一片花瓣會與原來的位置重合？'
 }else if(u===3){
-let k=v+2;title=k+' 倍數星軌';ring(48)
-A(48,i=>{let j=i*k%48;if(i!==j)add(line(P(187,i*T/48),P(187,j*T/48),C(Math.floor(i/8)),1.6),i+' × '+k+' ＝ '+(i*k)+'，除以 48 餘 '+j+'。連接 '+i+' 號和 '+j+' 號。')})
-rule='從 0 到 47 逐一乘以 '+k+'，將原數連到乘積除以 48 的餘數。起終點相同就跳過。';why='繞滿一圈回到 0，因此相差 48 的倍數會落在同一點。';ask='預測 17 號要連到哪裡，寫下算法。'
+let k=v+2;title=k+' 倍數星軌 · 72 等分';ring(72)
+A(72,i=>{let j=i*k%72;if(i!==j)add(line(P(187,i*T/72),P(187,j*T/72),C(Math.floor(i/12)),1.2),i+' × '+k+' ＝ '+(i*k)+'，除以 72 餘 '+j+'。連接 '+i+' 號和 '+j+' 號。')})
+rule='每格 5°。從 0 到 71 逐一乘以 '+k+'，將原數連到乘積除以 72 的餘數。起終點相同就跳過。';why='繞滿一圈回到 0，因此相差 72 的倍數會落在同一點。';ask='預測 17 號要連到哪裡，寫下算法。'
 }else if(u===4){
 let m=[5,7,8,9,10,11,12,13,15,17][v],k=[2,3,3,4,3,4,5,5,7,7][v];title=m+' 芒星 · 每次走 '+k+' 格';ring(m)
 A(m,i=>{let a=i*k%m,b=(a+k)%m;add(line(P(187,a*T/m),P(187,b*T/m),C(i%3),2.6),'從 '+a+' 號沿順時針走 '+k+' 格，畫一直線到 '+b+' 號。')})
@@ -93,7 +93,7 @@ $('art').innerHTML=svg((end?'':'<g opacity=".83">'+data.g+'</g>')+data.s.slice(0
 $('progress').value=pos;$('status').textContent=pos+' / '+data.s.length
 $('guide').textContent=pos?(end?'成品欣賞。按「播放」從底稿開始，或按「底稿」後逐步繪製。':data.tips[pos-1]):'準備底稿。'+data.rule
 $('prev').disabled=$('first').disabled=!pos;$('next').disabled=$('last').disabled=end
-if(end){if(!preview)guide.textContent=data.tips[pos-1]+'　完成！';stop()}
+if(end){if(!preview)$('guide').textContent=data.tips[pos-1]+'　完成！';stop()}
 }
 function choose(i){
 stop();index=i;data=all[i];$('variant').value=i;$('title').textContent=data.title
