@@ -6,16 +6,16 @@
 @page{size:A4;margin:13mm}
 @media print{body{background:white;color:#111;font:11pt/1.5 "Microsoft JhengHei",sans-serif}main{display:none}#sheets{display:block!important}.sheet{break-after:page}.sheet:last-child{break-after:auto}.sheet>svg{width:158mm;height:158mm}.sheet h2{font-size:16pt}.sheet p{margin-bottom:2mm}.sheet header{margin-bottom:3mm;padding:0 0 2mm}.sheet header svg{width:24mm;height:24mm;margin:0}.sheet small{color:black}}
 dialog{border:none;border-radius:14px;width:min(850px,98vw);padding:10px;background:#edf2f2}dialog::backdrop{background:#142d40a8}iframe{display:block;border:none;width:100%;height:78vh;margin-top:8px}@media print{dialog{display:none!important}}#keyIdea{background:#fff1d5;border-left:5px solid #b46520;border-radius:6px;padding:9px 13px;margin:10px 0 14px}#keyIdea b{display:block;font-size:20px;color:#783e10}#lesson{border-top:1px solid #b9ceca;padding-top:12px;margin:14px 0}#lesson p{margin-bottom:9px}figure{align-self:start}@media(min-width:801px) and (min-height:620px){figure{position:sticky;top:10px}}#phases{border-top:1px solid #cad6d4;padding-top:12px}#phases button{flex:auto;font-size:15px}#phases [aria-pressed=true]{background:#096d65;color:white}#focus{border-left:4px solid #d99722;padding:12px 16px;background:#fff7e8;margin:16px 0;font-size:18px}#focus h2{margin:5px 0}#advance{margin-bottom:8px}@media(max-width:650px){#phases button{flex:1 0 29%;font-size:14px}}#batch{max-width:670px;padding:22px;color:#183747}#pickList{max-height:39vh;overflow:auto;margin:12px 0;background:white;border-radius:10px}.batchRow{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid #e1e7e7}.batchRow details{margin:0;flex:1}.batchRow label{display:block;padding:6px 0;cursor:pointer}.batchRow input{width:18px;height:18px;margin:4px 8px 0 0;vertical-align:top;flex-shrink:0}#runBatch{margin-left:auto}@media print{.sheet.blank>svg{width:180mm;height:180mm;margin:17mm auto 0}.blank header{flex-wrap:nowrap}.blank h2{margin:0}.blank span{white-space:nowrap}}</style>
-<main><header><strong>畫出數學　<small>百圖教室</small></strong><div class="row"><button class="primary" id="batchOpen">一次列印底稿</button><button id="preview">預覽底圖學習單</button><button id="printOne">列印本張學習單</button><button id="printTen">列印單元 10 張</button></div></header>
+<main><header><strong>畫出數學　<small>百圖教室</small></strong><div class="row"><button class="primary" id="batchOpen">一次列印底稿</button><button id="preview">預覽底圖學習單</button><button id="printOne">列印本張學習單</button><button id="printTen">列印單元 5 張</button></div></header>
 <nav class="row" id="menu"></nav><div id="phases" class="row" aria-label="教學流程"></div>
 <section><figure><div id="art"></div><input type="range" id="progress" min="0" aria-label="作畫進度"><div class="row"><button id="first">底稿</button><button id="prev">上一步</button><button id="play" class="primary">播放</button><button id="next">下一步</button><button id="last">成品</button><b id="status"></b></div></figure>
 <article><b id="label"></b><h1 id="title"></h1><div id="keyIdea"></div><div class="row"><select id="density" aria-label="星形分點" hidden><option value="fine">細緻版</option><option value="basic">基礎版</option></select><select id="variant" aria-label="圖例"></select><select id="stride" aria-label="一筆畫步長" hidden></select><select id="speed" aria-label="播放速度"><option value="1200">慢速</option><option value="550" selected>一般速度</option><option value="140">快速</option></select></div>
-<div id="focus" hidden></div><button id="advance" class="primary" hidden></button><div id="guide" aria-live="polite"></div><div id="info"></div>
+<div id="focus" hidden></div><button id="advance" class="primary" hidden></button><div id="guide" aria-live="polite"></div><details id="radiusBox" hidden><summary>空白紙手繪法與半徑表</summary><div id="radiusText"></div><button id="radiusPrint">列印本款半徑表</button></details><div id="info"></div>
 </article></section>
 <h2 id="heading"></h2><div id="gallery"></div><footer>點選小圖切換作品。用鍵盤 ← → 逐步示範，空白鍵播放或暫停。列印請選 A4 直式、原尺寸，關閉頁首頁尾。</footer></main><dialog id="batch" aria-labelledby="batchTitle">
 <h2 id="batchTitle">一次列印底稿</h2>
 <p>每件作品一張 A4，保留標題、姓名欄和作畫底圖，不印成品與解說。</p>
-<div class="row"><button id="pickAll">全冊 100 張</button><button id="pickUnit">目前單元</button><button id="pickOne">目前作品</button><button id="clearPicks">清除</button></div>
+<div class="row"><button id="pickAll">全冊 95 張</button><button id="pickUnit">目前單元</button><button id="pickOne">目前作品</button><button id="clearPicks">清除</button></div>
 <div id="pickList"></div>
 <small id="starNote"></small>
 <p>建議選 A4 直式、原尺寸，關閉頁首頁尾。也可以選「另存為 PDF」。</p>
@@ -28,17 +28,18 @@ const svg=s=>'<svg viewBox="-225 -225 450 450" xmlns="http://www.w3.org/2000/svg
 const names=['直線的魔法','圓規的世界','旋轉對稱','數字的圖案','星形多邊形','幾何密鋪','數列與螺旋','碎形樹','視覺錯覺','函數藝術']
 let fine=true,steps=[]
 function gcd(a,b){return b?gcd(b,a%b):a}
+const sizeOf=u=>u===0?5:10,baseOf=u=>u===0?5:u*10
 function make(u,v){
 let theory,g='',s=[],tips=[],title,rule,why,ask,tool='直尺、鉛筆、色鉛筆',add=(shape,tip)=>{s.push(shape);tips.push(tip)},n=v+3
 const ring=(m,r=187)=>{g+=circle(O,r);A(m,i=>{g+=dot(P(r,i*T/m))+num(P(r+16,i*T/m),i)})}
 if(u===0){
-let m=3+v%5,k=v<5?20:32,R=192,pt=i=>P(R,i*T/m),d=(i,j,h)=>mix(pt(i),pt(j),h/k)
+let m=3+v%5,k=32,R=192,pt=i=>P(R,i*T/m),d=(i,j,h)=>mix(pt(i),pt(j),h/k)
 title=m+' 角弦線花 · '+k+' 等分'
-A(m,i=>{g+=line(pt(i),pt(i+1))+num(P(209,i*T/m),i+1);A(k,j=>g+=circle(d(i,i+1,j),j===0?2.45:j%(k===20?5:4)===0?1.95:1.12,'none',0,'#415f70'))})
+A(m,i=>{g+=line(pt(i),pt(i+1))+num(P(209,i*T/m),i+1);A(k,j=>g+=circle(d(i,i+1,j),j===0?2.45:j%4===0?1.95:1.12,'none',0,'#415f70'))})
 theory=[`直線的包絡線`,`每條線的兩端格數相加都是 ${k}。`,`從一角出發，配對 1 與 ${k-1}、2 與 ${k-2}，一直到 ${k-1} 與 1。每角有 ${k-1} 條線，共 ${m} × ${k-1} ＝ ${m*(k-1)} 條。`,`用直尺貼著一段弧邊，找出它是由哪些直線勾勒出來的。`]
-rule='每邊 '+k+' 等分，每 '+(k===20?5:4)+' 格有一個大點。從同一頂點沿兩邊數格。從 1 格連到 '+(k-1)+' 格，再從 2 格連到 '+(k-2)+' 格，依序畫完每個角。'
-A(m,i=>A(k-1,j=>add(line(d(i,i-1,j+1),d(i,i+1,k-j-1),C(i),k===20?1:.76),'從頂點 '+(i+1)+' 往逆時針數 '+(j+1)+' 格，往順時針數 '+(k-j-1)+' 格。用直尺連接兩點。')))
-why='一端每次向外移一格，另一端就向內移一格。直線的方向逐次改變，相鄰直線的交點排成近似拋物線的弧。這族直線在連續變化時所貼著的曲線，稱為包絡線。';ask='增加等分數，邊界看起來有什麼變化？'
+rule='每邊 '+k+' 等分，每 '+4+' 格有一個大點。從同一頂點沿兩邊數格。從 1 格連到 '+(k-1)+' 格，再從 2 格連到 '+(k-2)+' 格，依序畫完每個角。'
+A(m,i=>A(k-1,j=>add(line(d(i,i-1,j+1),d(i,i+1,k-j-1),C(i),.76),'從頂點 '+(i+1)+' 往逆時針數 '+(j+1)+' 格，往順時針數 '+(k-j-1)+' 格。用直尺連接兩點。')))
+why='一端每次向外移一格，另一端就向內移一格。直線的方向逐次改變，相鄰直線的交點排成近似拋物線的弧。這族直線在連續變化時所貼著的曲線，稱為包絡線。';ask='每邊分成 32 格，每個角要連幾條線？'
 }else if(u===1){
 tool='圓規、鉛筆、色鉛筆';title=n+' 瓣圓舞曲';ring(n,96);g+=dot(O)
 A(n,i=>add(circle(P(96,i*T/n),96,C(i),2),'針尖固定在 '+i+' 號點，筆尖對準中心點。保持開口，畫一個完整的圓。'))
@@ -71,7 +72,7 @@ add(poly([pts[a],pts[(a+1)%4],pts[(a+3)%4]],'white',C((Math.floor(j/2)+Math.floo
 theory=[`全等三角形與面積`,`每格沿對角線分成兩半，著色面積恆為全圖的一半。`,`對角線兩側的三角形可沿線對摺重合。這幅有 ${m} × ${m} ＝ ${m*m} 格，著色面積相當於 ${m*m/2} 格。`,`選四個相鄰方格，把四塊著色三角形剪下拼成兩個正方形。`]
 rule='從左上開始，每格畫一條對角線。前兩列的著色直角依序為'+(alt?'左上、右上／左下、右下':'右下、左下／右上、左上')+'。每兩格重複，邊緣照順序延伸。';why='整個方格由兩個全等直角三角形組成。重複排列時，每格都有一半著色。';ask='若把圖案擴大到 10 × 10 格，著色面積是多少格？'
 }else if(u===6){
-let m=6+v,k=2*m;title=m+' 向等角折線';let point=i=>P(47*Math.pow(2,i/m),T*i/m)
+tool='直尺、量角器、鉛筆、色鉛筆、圓規（選用）';let m=6+v,k=2*m;title=m+' 向等角折線';let point=i=>P(47*Math.pow(2,i/m),T*i/m)
 A(m,i=>g+=line(O,P(198,T*i/m)));A(k+1,i=>{let p=point(i);g+=dot(p)+num(P(Math.hypot(...p)+10,T*i/m),i)})
 A(k,i=>add(line(point(i),point(i+1),C(Math.floor(i/m)),2.4),'從 '+i+' 號連到 '+(i+1)+' 號。順時針轉一格，往外走。'))
 theory=[`等比數列與螺旋`,`每轉一圈，點到中心的距離就變成兩倍。`,`若每一步的距離倍率是 q，走 ${m} 步剛好一圈，所以 ${m} 個 q 相乘等於 2。對應的外圈線段也放大兩倍。`,`量 0、${m}、${2*m} 號點到中心的距離，分別算相鄰兩次測量值的比。`]
@@ -104,14 +105,21 @@ rule='以每條長射線為花瓣中線。由中心沿左側點連到瓣尖，�
 return {theory,g,s,tips,title,rule,why,ask,tool}
 }
 
-const lessons=[["弧線裡藏了幾條直線？","沿著弧邊找一條線，用手指追到兩端。畫這一筆需要圓規嗎？","只做一個角。先連三條線，和同桌交換底稿，請對方接第四條。","記下前三筆在兩邊的格數。把每一對相加，預測最後一筆。","同一個角比較 20 與 32 等分，畫出兩段疏密不同的弧。","能用格數和預測下一筆，並指出弧邊附近的直線。"],["圓規開口不變，花心在哪裡？","找一找，哪些圓看起來一樣大？試著指出其中一個圓心。","標出底圓中心 O。先以 0、1、2 號為圓心，各畫一個圓。","圈出三個新圓都經過的點。兩兩相交的另一個點也在第三個圓上嗎？","自行增加一個底圓上的圓心，再畫一圓。用不同顏色描出重疊的花瓣。","能指出圓心和圓周上的點，並用半徑解釋共同交點。"],["花窗轉多少度會重合？","用手遮住一瓣。你能根據旁邊的顏色補回來嗎？","先畫一瓣，再將描圖紙覆在上面，描下輪廓和深色面。","固定中心，轉到下一瓣。記下轉一圈遇到幾個相同位置，估計一次轉幾度。","只把一瓣的深淺對調。再轉一次，分別檢查輪廓和顏色。","能區分形狀重合與顏色也重合，並列出旋轉角的算式。"],["數字繞一圈去了哪裡？","找出三條線的端點。當乘積超過圓周最大的編號，要去哪裡找它？","先算 1、2、3 號的乘積並連線，再挑 41 號試一次。","把 41 號的乘積逐次減去 72，直到得到圓上的編號。換 42 號，終點移了幾格？","保持 72 點，換一個乘數。用兩色各畫前十個起點的連線，標出一組不同的終點。","能寫出乘積、整圈數和餘數，並把餘數對應到圓上的點。"],["能一筆走遍所有頂點嗎？","請用手指沿一條邊走。到了交叉處，該直走還是轉彎？","從 0 號開始，按選定步長走三筆。交叉處直走，只在圓周頂點轉彎。","先猜幾筆會回到 0，再畫完核對。另畫 18 點走 6 格的路徑，兩次走過的頂點數有何不同？","在 18 點圓上分別走 5 格和 7 格。疊成雙色星，說明兩條路徑各自怎樣回到起點。","能用最大公因數解釋回到起點的步數，並分辨走完一圈與走遍所有點。"],["花紋變了，面積也變嗎？","選相同格數的菱形磚與風車磚，猜哪張用的色紙多。","依圖畫左上方的四格。分別標出每格塗色的直角。","把兩個著色三角形拼在一起。四格的色塊相當於幾個完整方格？","重新排列四個三角形，做出另一種能重複鋪排的圖案，再算一次面積。","能用拼合或全等說明兩種花紋的著色比例。"],["螺旋每一圈增加多少？","沿同一條射線由內看到外，三個點之間的空隙一樣寬嗎？","從 0 號順序連到第二次回到同一條射線，每繞一圈換色。","量三點到中心的距離。先比較相鄰兩數的差，再比較它們的比。哪個較固定？","自訂最內圈距離，畫出同一射線上接下來的兩點，標出預測值。","能根據實測值區分等差與等比，並預測下一圈。"],["枝條越來越短，數量怎麼變？","用手遮住樹幹，只看一側的小樹。它跟整棵樹有哪些相同處？","描出主幹和前兩層分枝，在每次分叉處畫一個小圈。","分開記錄各層新增的枝數和一枝的長度。哪一項變大？哪一項變小？","保持原來的長度比例，改變分叉角，另畫一棵三層小樹。","能分別說明枝數和枝長的變化，並指出重複出現的形狀。"],["眼睛和直尺看到的一樣嗎？","先別用尺。選兩條灰線，描述它們看起來往哪邊傾斜，也可以記錄沒有傾斜感。","在相鄰兩列畫錯位深色磚，描出中間的灰線。","在左、中、右三處量相鄰橫線的垂直距離，遮住深色磚再看一次。","畫兩組相同間距的磚牆，只改深淺對比。請同學分別描述看到的效果。","能把個人觀感和測量結果分開記錄，並用幾何性質說明平行。"],["花瓣數只看倍數大小嗎？","比較相鄰兩款玫瑰線。瓣尖的正對面也有瓣尖嗎？","沿底稿從中心畫出一瓣，標記尖端，再補相鄰兩瓣。","依序選第 1 至 5 款，記下 k 為 2、3、4、5、6 的瓣數。把奇數與偶數分開觀察。","先預測 k 為 7 和 8 的瓣數，挑一款核對。保留瓣尖位置，再加一層小花瓣。","能從奇偶性預測花瓣數，並用半圈旋轉檢查。"]]
+const lessons=[["弧線裡藏了幾條直線？","沿著弧邊找一條線，用手指追到兩端。畫這一筆需要圓規嗎？","只做一個角。先連三條線，和同桌交換底稿，請對方接第四條。","記下前三筆在兩邊的格數。把每一對相加，預測最後一筆。","在同一個角先連奇數格，再用另一色補上偶數格，觀察弧邊的變化。","能用格數和預測下一筆，並指出弧邊附近的直線。"],["圓規開口不變，花心在哪裡？","找一找，哪些圓看起來一樣大？試著指出其中一個圓心。","標出底圓中心 O。先以 0、1、2 號為圓心，各畫一個圓。","圈出三個新圓都經過的點。兩兩相交的另一個點也在第三個圓上嗎？","自行增加一個底圓上的圓心，再畫一圓。用不同顏色描出重疊的花瓣。","能指出圓心和圓周上的點，並用半徑解釋共同交點。"],["花窗轉多少度會重合？","用手遮住一瓣。你能根據旁邊的顏色補回來嗎？","先畫一瓣，再將描圖紙覆在上面，描下輪廓和深色面。","固定中心，轉到下一瓣。記下轉一圈遇到幾個相同位置，估計一次轉幾度。","只把一瓣的深淺對調。再轉一次，分別檢查輪廓和顏色。","能區分形狀重合與顏色也重合，並列出旋轉角的算式。"],["數字繞一圈去了哪裡？","找出三條線的端點。當乘積超過圓周最大的編號，要去哪裡找它？","先算 1、2、3 號的乘積並連線，再挑 41 號試一次。","把 41 號的乘積逐次減去 72，直到得到圓上的編號。換 42 號，終點移了幾格？","保持 72 點，換一個乘數。用兩色各畫前十個起點的連線，標出一組不同的終點。","能寫出乘積、整圈數和餘數，並把餘數對應到圓上的點。"],["能一筆走遍所有頂點嗎？","請用手指沿一條邊走。到了交叉處，該直走還是轉彎？","從 0 號開始，按選定步長走三筆。交叉處直走，只在圓周頂點轉彎。","先猜幾筆會回到 0，再畫完核對。另畫 18 點走 6 格的路徑，兩次走過的頂點數有何不同？","在 18 點圓上分別走 5 格和 7 格。疊成雙色星，說明兩條路徑各自怎樣回到起點。","能用最大公因數解釋回到起點的步數，並分辨走完一圈與走遍所有點。"],["花紋變了，面積也變嗎？","選相同格數的菱形磚與風車磚，猜哪張用的色紙多。","依圖畫左上方的四格。分別標出每格塗色的直角。","把兩個著色三角形拼在一起。四格的色塊相當於幾個完整方格？","重新排列四個三角形，做出另一種能重複鋪排的圖案，再算一次面積。","能用拼合或全等說明兩種花紋的著色比例。"],["螺旋每一圈增加多少？","沿同一條射線由內看到外，三個點之間的空隙一樣寬嗎？","從 0 號順序連到第二次回到同一條射線，每繞一圈換色。","量三點到中心的距離。先比較相鄰兩數的差，再比較它們的比。哪個較固定？","自訂最內圈距離，畫出同一射線上接下來的兩點，標出預測值。","能根據實測值區分等差與等比，並預測下一圈。"],["枝條越來越短，數量怎麼變？","用手遮住樹幹，只看一側的小樹。它跟整棵樹有哪些相同處？","描出主幹和前兩層分枝，在每次分叉處畫一個小圈。","分開記錄各層新增的枝數和一枝的長度。哪一項變大？哪一項變小？","保持原來的長度比例，改變分叉角，另畫一棵三層小樹。","能分別說明枝數和枝長的變化，並指出重複出現的形狀。"],["眼睛和直尺看到的一樣嗎？","先別用尺。選兩條灰線，描述它們看起來往哪邊傾斜，也可以記錄沒有傾斜感。","在相鄰兩列畫錯位深色磚，描出中間的灰線。","在左、中、右三處量相鄰橫線的垂直距離，遮住深色磚再看一次。","畫兩組相同間距的磚牆，只改深淺對比。請同學分別描述看到的效果。","能把個人觀感和測量結果分開記錄，並用幾何性質說明平行。"],["花瓣數只看倍數大小嗎？","比較相鄰兩款玫瑰線。瓣尖的正對面也有瓣尖嗎？","沿底稿從中心畫出一瓣，標記尖端，再補相鄰兩瓣。","依序選第 1 至 5 款，記下 k 為 2、3、4、5、6 的瓣數。把奇數與偶數分開觀察。","先預測 k 為 7 和 8 的瓣數，挑一款核對。保留瓣尖位置，再加一層小花瓣。","能從奇偶性預測花瓣數，並用半圈旋轉檢查。"]]
 const stages=['完整解說','欣賞圖形','動手繪製','發現規律','理解原理','創作分享']
 let phase=0
+function radiusGuide(m){
+const angle=j=>+(360*j/m).toFixed(1)+'°', radius=i=>(2*2**(i/m)).toFixed(2)
+return '<h2>手繪半徑表 · 每圈 '+m+' 步</h2><p>用空白紙、直尺和量角器。預留半徑 8 公分，標中心 O，向上畫 0° 射線。從這條線順時針量下表角度，畫出各射線。'+(m===6?'也可用圓規畫一個圓，保持開口，沿圓周連續截取六段等長的弦，再連回 O。':'')+'</p><p>沿每條射線，從 O 量出兩個點，最後在 0° 補上 '+(2*m)+' 號（8 公分）。按編號依序連線，繞完一圈換色。若用已標點的底稿，直接連點即可，印刷尺寸可能不同。</p><table style="width:100%;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums"><thead><tr><th>順時針</th><th>第一圈（公分）</th><th>第二圈（公分）</th></tr></thead><tbody>'+A(m,j=>'<tr style="border-top:1px solid #bacaca"><td>'+angle(j)+'</td><td>'+j+' 號　'+radius(j)+'</td><td>'+(m+j)+' 號　'+radius(m+j)+'</td></tr>').join('')+'</tbody></table><p>表中數值已四捨五入，直尺量到最接近的毫米即可。第二圈也可用圓規從 O 沿同一射線連量兩次第一圈的長度。</p>'
+}
+$('radiusPrint').onclick=()=>{stop();$('sheets').innerHTML='<div class="sheet"><header>畫出數學　／　數列與螺旋　　姓名 __________</header>'+radiusGuide(index+6)+'</div>';printing=true;try{window.print()}finally{printing=false}}
 function showPhase(p){
 stop();phase=p
 const l=lessons[unit],full=p===0
 $('keyIdea').hidden=$('info').hidden=!full&&p!==4
 $('focus').hidden=full
+$('radiusBox').hidden=unit!==6||p===1
+if(unit===6){$('radiusText').innerHTML=radiusGuide(index+6);$('radiusBox').open=p===2}
 $('guide').hidden=false
 $('preview').textContent=p&&p<4?'預覽探究底稿':'預覽底圖學習單'
 $('printOne').textContent=p&&p<4?'列印探究底稿':'列印本張學習單'
@@ -146,7 +154,7 @@ $('stride').innerHTML=A(m,j=>j>1&&2*j<m&&gcd(m,j)===1?'<option value="'+j+'">走
 $('stride').value=k
 }
 $('variant').value=i;$('title').textContent=data.title
-$('label').textContent='作品 '+String(unit*10+i+1).padStart(3,'0')+'　／　'+names[unit]
+$('label').textContent='作品 '+String(baseOf(unit)+i+1).padStart(3,'0')+'　／　'+names[unit]
 const [topic,principle,example,test]=data.theory
 $('keyIdea').innerHTML='<b>'+topic+'</b>'+principle
 $('progress').max=data.s.length;$('info').innerHTML='<p><b>工具　</b>'+data.tool+'</p><p><b>畫法　</b>'+data.rule+'</p><div id="lesson"><h2>為什麼會這樣？</h2><p>'+example+'</p><p>'+data.why+'</p><p><b>動手驗證　</b>'+test+'</p></div><p><b>想一想　</b>'+data.ask+'</p><p><b>創作挑戰　</b>'+challenges[unit]+'</p>'
@@ -157,7 +165,7 @@ $('density').onchange=()=>{fine=$('density').value==='fine';steps=[];openUnit(4,
 $('stride').onchange=()=>{steps[index]=+$('stride').value;openUnit(4,index)}
 function openUnit(u,pick=0){
 $('density').hidden=$('stride').hidden=u!==4
-unit=u;all=A(10,i=>make(u,i));$('variant').innerHTML=all.map((d,i)=>'<option value="'+i+'">'+d.title+'</option>').join('')
+unit=u;$('printTen').textContent='列印單元 '+sizeOf(u)+' 張';all=A(sizeOf(u),i=>make(u,i));$('variant').innerHTML=all.map((d,i)=>'<option value="'+i+'">'+d.title+'</option>').join('')
 $('gallery').innerHTML='';$('heading').textContent=names[u]+'　選一張試畫'
 all.forEach((d,i)=>{let b=document.createElement('button');b.innerHTML=svg(d.s.join(''))+d.title;b.onclick=()=>{choose(i);$('art').scrollIntoView({block:'start'})};$('gallery').append(b)})
 Array.from($('menu').children).forEach((b,j)=>b.setAttribute('aria-pressed',u===j));choose(pick)
@@ -169,37 +177,37 @@ $('runBatch').textContent='列印底稿（'+picks.size+' 張）'
 $('runBatch').disabled=!picks.size
 for(let u=0;u<10;u++){
 let count=0
-for(let i=u*10;i<u*10+10;i++){
+for(let i=baseOf(u);i<baseOf(u)+sizeOf(u);i++){
 let mark=picks.has(i)
 $('pick'+i).checked=mark
 if(mark)count++
 }
-$('group'+u).checked=count===10
-$('group'+u).indeterminate=count>0&&count<10
-$('qty'+u).textContent=count+' / 10'
+$('group'+u).checked=count===sizeOf(u)
+$('group'+u).indeterminate=count>0&&count<sizeOf(u)
+$('qty'+u).textContent=count+' / '+sizeOf(u)
 }
 }
 function setPicks(start,size){picks=new Set(A(size,i=>i+start));updatePicks()}
 function batchPages(){
 return Array.from(picks).sort((a,b)=>a-b).map(i=>{
-let u=Math.floor(i/10),d=make(u,i%10)
+let u=Math.floor(i/10),d=make(u,i-baseOf(u))
 return '<div class="sheet blank"><header><div><small>畫出數學　／　'+names[u]+'　作品 '+String(i+1).padStart(3,'0')+'</small><h2>'+d.title+'</h2></div><span>班級 __________　姓名 __________</span></header>'+svg(d.g)+'</div>'
 }).join('')
 }
 $('batchOpen').onclick=()=>{
 stop()
-$('pickList').innerHTML=names.map((name,u)=>'<div class="batchRow"><input type="checkbox" id="group'+u+'" aria-label="全選'+name+'"><details><summary>'+String(u+1).padStart(2,'0')+'　'+name+'　<small id="qty'+u+'"></small></summary>'+A(10,j=>{let i=u*10+j;return '<label><input type="checkbox" id="pick'+i+'">'+String(i+1).padStart(3,'0')+'　'+make(u,j).title+'</label>'}).join('')+'</details></div>').join('')
+$('pickList').innerHTML=names.map((name,u)=>'<div class="batchRow"><input type="checkbox" id="group'+u+'" aria-label="全選'+name+'"><details><summary>'+String(u+1).padStart(2,'0')+'　'+name+'　<small id="qty'+u+'"></small></summary>'+A(sizeOf(u),j=>{let i=baseOf(u)+j;return '<label><input type="checkbox" id="pick'+i+'">'+String(i+1).padStart(3,'0')+'　'+make(u,j).title+'</label>'}).join('')+'</details></div>').join('')
 names.forEach((_,u)=>{
-$('group'+u).onchange=e=>{for(let j=0;j<10;j++){let i=u*10+j;e.target.checked?picks.add(i):picks.delete(i)}updatePicks()}
-for(let j=0;j<10;j++){let i=u*10+j;$('pick'+i).onchange=e=>{e.target.checked?picks.add(i):picks.delete(i);updatePicks()}}
+$('group'+u).onchange=e=>{for(let j=0;j<sizeOf(u);j++){let i=baseOf(u)+j;e.target.checked?picks.add(i):picks.delete(i)}updatePicks()}
+for(let j=0;j<sizeOf(u);j++){let i=baseOf(u)+j;$('pick'+i).onchange=e=>{e.target.checked?picks.add(i):picks.delete(i);updatePicks()}}
 })
 $('starNote').textContent='第 05 單元沿用目前的'+(fine?'細緻版':'基礎版')+'和步長設定。'
-setPicks(unit*10,10)
+setPicks(baseOf(unit),sizeOf(unit))
 $('batch').showModal()
 }
-$('pickAll').onclick=()=>setPicks(0,100)
-$('pickOne').onclick=()=>setPicks(unit*10+index,1)
-$('pickUnit').onclick=()=>setPicks(unit*10,10)
+$('pickAll').onclick=()=>setPicks(5,95)
+$('pickOne').onclick=()=>setPicks(baseOf(unit)+index,1)
+$('pickUnit').onclick=()=>setPicks(baseOf(unit),sizeOf(unit))
 $('clearPicks').onclick=()=>setPicks(0,0)
 $('quitBatch').onclick=()=>$('batch').close()
 $('runBatch').onclick=()=>{
@@ -210,7 +218,7 @@ printing=true
 try{window.print()}finally{printing=false}
 }
 function prepareSheets(many){
-stop();const explore=phase>0&&phase<4,l=lessons[unit];$('sheets').innerHTML=all.map((d,i)=>!many&&i!==index?'':'<div class="sheet"><header><div><small>畫出數學　／　'+names[unit]+(explore?'　探究底稿 ':'　作品 ')+(unit*10+i+1)+'</small><h2>'+d.title+'</h2>班級 __________　姓名 __________　日期 __________</div>'+svg(d.s.join(''))+'</header><p><b>'+(explore?l[0]:d.theory[0])+'</b>　'+(explore?'先觀察右上圖，圈出你想研究的地方。':d.theory[1])+'</p><p>工具　'+d.tool+'</p><p>畫法　'+(explore&&unit===4?d.rule.replace('直到回到 0 號。','記下何時回到 0 號。'):d.rule)+'</p>'+svg(d.g)+(explore?'<p>探究　'+l[3]+'</p><p>我的猜想 _______________________________________________</p><p>圖上的證據 _____________________________________________</p>':'<p>觀察　'+d.ask+'</p><hr><p>挑戰　'+challenges[unit]+'</p>')+'</div>').join('')
+stop();const explore=phase>0&&phase<4,l=lessons[unit];$('sheets').innerHTML=all.map((d,i)=>!many&&i!==index?'':'<div class="sheet"><header><div><small>畫出數學　／　'+names[unit]+(explore?'　探究底稿 ':'　作品 ')+(baseOf(unit)+i+1)+'</small><h2>'+d.title+'</h2>班級 __________　姓名 __________　日期 __________</div>'+svg(d.s.join(''))+'</header><p><b>'+(explore?l[0]:d.theory[0])+'</b>　'+(explore?'先觀察右上圖，圈出你想研究的地方。':d.theory[1])+'</p><p>工具　'+d.tool+'</p><p>畫法　'+(explore&&unit===4?d.rule.replace('直到回到 0 號。','記下何時回到 0 號。'):d.rule)+'</p>'+svg(d.g)+(explore?'<p>探究　'+l[3]+'</p><p>我的猜想 _______________________________________________</p><p>圖上的證據 _____________________________________________</p>':'<p>觀察　'+d.ask+'</p><hr><p>挑戰　'+challenges[unit]+'</p>')+'</div>').join('')
 }
 window.onbeforeprint=()=>{if(!printing)prepareSheets(false)}
 let printing=false
