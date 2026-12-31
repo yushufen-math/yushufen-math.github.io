@@ -5,12 +5,12 @@
 @media(max-width:800px){section{display:block}#gallery{grid-template-columns:repeat(2,1fr)}#menu button{flex:1 0 40%}button{padding:7px 9px}#status{font-size:13px}#art svg{max-height:46vh}article{padding-top:20px}}
 @page{size:A4;margin:13mm}
 @media print{body{background:white;color:#111;font:11pt/1.5 "Microsoft JhengHei",sans-serif}main{display:none}#sheets{display:block!important}.sheet{break-after:page}.sheet:last-child{break-after:auto}.sheet>svg{width:158mm;height:158mm}.sheet h2{font-size:16pt}.sheet p{margin-bottom:2mm}.sheet header{margin-bottom:3mm;padding:0 0 2mm}.sheet header svg{width:24mm;height:24mm;margin:0}.sheet small{color:black}}
-dialog{border:none;border-radius:14px;width:min(850px,98vw);padding:10px;background:#edf2f2}dialog::backdrop{background:#142d40a8}iframe{display:block;border:none;width:100%;height:78vh;margin-top:8px}@media print{dialog{display:none!important}}#keyIdea{background:#fff1d5;border-left:5px solid #b46520;border-radius:6px;padding:9px 13px;margin:10px 0 14px}#keyIdea b{display:block;font-size:20px;color:#783e10}#lesson{border-top:1px solid #b9ceca;padding-top:12px;margin:14px 0}#lesson p{margin-bottom:9px}figure{align-self:start}@media(min-width:801px) and (min-height:620px){figure{position:sticky;top:10px}}</style>
+dialog{border:none;border-radius:14px;width:min(850px,98vw);padding:10px;background:#edf2f2}dialog::backdrop{background:#142d40a8}iframe{display:block;border:none;width:100%;height:78vh;margin-top:8px}@media print{dialog{display:none!important}}#keyIdea{background:#fff1d5;border-left:5px solid #b46520;border-radius:6px;padding:9px 13px;margin:10px 0 14px}#keyIdea b{display:block;font-size:20px;color:#783e10}#lesson{border-top:1px solid #b9ceca;padding-top:12px;margin:14px 0}#lesson p{margin-bottom:9px}figure{align-self:start}@media(min-width:801px) and (min-height:620px){figure{position:sticky;top:10px}}#phases{border-top:1px solid #cad6d4;padding-top:12px}#phases button{flex:auto;font-size:15px}#phases [aria-pressed=true]{background:#096d65;color:white}#focus{border-left:4px solid #d99722;padding:12px 16px;background:#fff7e8;margin:16px 0;font-size:18px}#focus h2{margin:5px 0}#advance{margin-bottom:8px}@media(max-width:650px){#phases button{flex:1 0 29%;font-size:14px}}</style>
 <main><header><strong>畫出數學　<small>百圖教室</small></strong><div class="row"><button class="primary" id="preview">預覽底圖學習單</button><button id="printOne">列印本張學習單</button><button id="printTen">列印單元 10 張</button></div></header>
-<nav class="row" id="menu"></nav>
+<nav class="row" id="menu"></nav><div id="phases" class="row" aria-label="教學流程"></div>
 <section><figure><div id="art"></div><input type="range" id="progress" min="0" aria-label="作畫進度"><div class="row"><button id="first">底稿</button><button id="prev">上一步</button><button id="play" class="primary">播放</button><button id="next">下一步</button><button id="last">成品</button><b id="status"></b></div></figure>
 <article><b id="label"></b><h1 id="title"></h1><div id="keyIdea"></div><div class="row"><select id="density" aria-label="星形分點" hidden><option value="fine">細緻版</option><option value="basic">基礎版</option></select><select id="variant" aria-label="圖例"></select><select id="stride" aria-label="一筆畫步長" hidden></select><select id="speed" aria-label="播放速度"><option value="1200">慢速</option><option value="550" selected>一般速度</option><option value="140">快速</option></select></div>
-<div id="guide" aria-live="polite"></div><div id="info"></div>
+<div id="focus" hidden></div><button id="advance" class="primary" hidden></button><div id="guide" aria-live="polite"></div><div id="info"></div>
 </article></section>
 <h2 id="heading"></h2><div id="gallery"></div><footer>點選小圖切換作品。用鍵盤 ← → 逐步示範，空白鍵播放或暫停。列印請選 A4 直式、原尺寸，關閉頁首頁尾。</footer></main><dialog id="paper"><div class="row"><button id="back">返回教室</button><button class="primary" id="printPreview">列印這張</button></div><iframe title="A4 底圖學習單"></iframe></dialog><div id="sheets"></div>
 <script>
@@ -96,6 +96,31 @@ rule='以每條長射線為花瓣中線。由中心沿左側點連到瓣尖，�
 }
 return {theory,g,s,tips,title,rule,why,ask,tool}
 }
+
+const lessons=[["弧線裡藏了幾條直線？","沿著弧邊找一條線，用手指追到兩端。畫這一筆需要圓規嗎？","只做一個角。先連三條線，和同桌交換底稿，請對方接第四條。","記下前三筆在兩邊的格數。把每一對相加，預測最後一筆。","同一個角比較 20 與 32 等分，畫出兩段疏密不同的弧。","能用格數和預測下一筆，並指出弧邊附近的直線。"],["圓規開口不變，花心在哪裡？","找一找，哪些圓看起來一樣大？試著指出其中一個圓心。","標出底圓中心 O。先以 0、1、2 號為圓心，各畫一個圓。","圈出三個新圓都經過的點。兩兩相交的另一個點也在第三個圓上嗎？","自行增加一個底圓上的圓心，再畫一圓。用不同顏色描出重疊的花瓣。","能指出圓心和圓周上的點，並用半徑解釋共同交點。"],["花窗轉多少度會重合？","用手遮住一瓣。你能根據旁邊的顏色補回來嗎？","先畫一瓣，再將描圖紙覆在上面，描下輪廓和深色面。","固定中心，轉到下一瓣。記下轉一圈遇到幾個相同位置，估計一次轉幾度。","只把一瓣的深淺對調。再轉一次，分別檢查輪廓和顏色。","能區分形狀重合與顏色也重合，並列出旋轉角的算式。"],["數字繞一圈去了哪裡？","找出三條線的端點。當乘積超過圓周最大的編號，要去哪裡找它？","先算 1、2、3 號的乘積並連線，再挑 41 號試一次。","把 41 號的乘積逐次減去 72，直到得到圓上的編號。換 42 號，終點移了幾格？","保持 72 點，換一個乘數。用兩色各畫前十個起點的連線，標出一組不同的終點。","能寫出乘積、整圈數和餘數，並把餘數對應到圓上的點。"],["能一筆走遍所有頂點嗎？","請用手指沿一條邊走。到了交叉處，該直走還是轉彎？","從 0 號開始，按選定步長走三筆。交叉處直走，只在圓周頂點轉彎。","先猜幾筆會回到 0，再畫完核對。另畫 18 點走 6 格的路徑，兩次走過的頂點數有何不同？","在 18 點圓上分別走 5 格和 7 格。疊成雙色星，說明兩條路徑各自怎樣回到起點。","能用最大公因數解釋回到起點的步數，並分辨走完一圈與走遍所有點。"],["花紋變了，面積也變嗎？","選相同格數的菱形磚與風車磚，猜哪張用的色紙多。","依圖畫左上方的四格。分別標出每格塗色的直角。","把兩個著色三角形拼在一起。四格的色塊相當於幾個完整方格？","重新排列四個三角形，做出另一種能重複鋪排的圖案，再算一次面積。","能用拼合或全等說明兩種花紋的著色比例。"],["螺旋每一圈增加多少？","沿同一條射線由內看到外，三個點之間的空隙一樣寬嗎？","從 0 號順序連到第二次回到同一條射線，每繞一圈換色。","量三點到中心的距離。先比較相鄰兩數的差，再比較它們的比。哪個較固定？","自訂最內圈距離，畫出同一射線上接下來的兩點，標出預測值。","能根據實測值區分等差與等比，並預測下一圈。"],["枝條越來越短，數量怎麼變？","用手遮住樹幹，只看一側的小樹。它跟整棵樹有哪些相同處？","描出主幹和前兩層分枝，在每次分叉處畫一個小圈。","分開記錄各層新增的枝數和一枝的長度。哪一項變大？哪一項變小？","保持原來的長度比例，改變分叉角，另畫一棵三層小樹。","能分別說明枝數和枝長的變化，並指出重複出現的形狀。"],["眼睛和直尺看到的一樣嗎？","先別用尺。選兩條灰線，描述它們看起來往哪邊傾斜，也可以記錄沒有傾斜感。","在相鄰兩列畫錯位深色磚，描出中間的灰線。","在左、中、右三處量相鄰橫線的垂直距離，遮住深色磚再看一次。","畫兩組相同間距的磚牆，只改深淺對比。請同學分別描述看到的效果。","能把個人觀感和測量結果分開記錄，並用幾何性質說明平行。"],["花瓣數只看倍數大小嗎？","比較相鄰兩款玫瑰線。瓣尖的正對面也有瓣尖嗎？","沿底稿從中心畫出一瓣，標記尖端，再補相鄰兩瓣。","依序選第 1 至 5 款，記下 k 為 2、3、4、5、6 的瓣數。把奇數與偶數分開觀察。","先預測 k 為 7 和 8 的瓣數，挑一款核對。保留瓣尖位置，再加一層小花瓣。","能從奇偶性預測花瓣數，並用半圈旋轉檢查。"]]
+const stages=['完整解說','欣賞圖形','動手繪製','發現規律','理解原理','創作分享']
+let phase=0
+function showPhase(p){
+stop();phase=p
+const l=lessons[unit],full=p===0
+$('keyIdea').hidden=$('info').hidden=!full&&p!==4
+$('focus').hidden=full
+$('guide').hidden=false
+$('preview').textContent=p&&p<4?'預覽探究底稿':'預覽底圖學習單'
+$('printOne').textContent=p&&p<4?'列印探究底稿':'列印本張學習單'
+Array.from($('phases').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===p))
+if(!full){
+$('focus').innerHTML='<b>'+stages[p]+'　'+[0,5,15,8,7,10][p]+' 分鐘</b><h2>'+l[0]+'</h2><p>'+(p===4?'用剛才的觀察說明你的猜想，再和下方的推理比對。':l[p===5?4:p])+'</p>'+(p===2?'<p>工具　'+data.tool+'</p>':p===3?'<p>我的猜想是＿＿＿＿，我用＿＿＿＿來驗證。</p>':p===5?'<p><b>分享作品</b>　我改了＿＿＿，保留了＿＿＿。我從圖中看出＿＿＿。</p><p><b>自我檢核</b>　'+l[5]+'</p>':'')
+$('advance').textContent=p===5?'回到完整解說':'下一步　'+stages[p+1]
+}
+$('advance').hidden=full
+if(p===2)draw(0)
+else if(p!==3)draw(data.s.length,true)
+if(p===1)$('guide').textContent='先看成品，記下你的猜想。想動手試試時，請選「動手繪製」。'
+}
+stages.forEach((title,i)=>{let b=document.createElement('button');b.textContent=i?i+' '+title:title;b.onclick=()=>showPhase(i);$('phases').append(b)})
+$('advance').onclick=()=>showPhase((phase+1)%6)
+
 let unit=0,index=0,data,pos,timer,all
 function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}
 function draw(i,preview=false){
@@ -118,7 +143,7 @@ $('label').textContent='作品 '+String(unit*10+i+1).padStart(3,'0')+'　／　'
 const [topic,principle,example,test]=data.theory
 $('keyIdea').innerHTML='<b>'+topic+'</b>'+principle
 $('progress').max=data.s.length;$('info').innerHTML='<p><b>工具　</b>'+data.tool+'</p><p><b>畫法　</b>'+data.rule+'</p><div id="lesson"><h2>為什麼會這樣？</h2><p>'+example+'</p><p>'+data.why+'</p><p><b>動手驗證　</b>'+test+'</p></div><p><b>想一想　</b>'+data.ask+'</p><p><b>創作挑戰　</b>'+challenges[unit]+'</p>'
-Array.from($('gallery').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));draw(data.s.length,true)
+Array.from($('gallery').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));draw(data.s.length,true);showPhase(phase)
 }
 const challenges=['把相隔的角換成互補色，試著保留中央空白。','只描出圓與圓重疊的花瓣，再試著設計花邊。','改成左右不同色，找出還保留哪些對稱。','把乘數加一，再用另一色疊畫。','保持點數，換個步長並記下第一次回到 0 的步數。','設計新的四格拼法，讓每格仍有一半面積著色。','把描圖紙上的螺旋翻面，與原圖疊出雙旋紋。','把最後一層換成三角形葉片，數一數葉片。','試著改用兩種接近的顏色，比較錯覺強弱。','在每一瓣內畫一片長度減半的小花瓣。']
 $('density').onchange=()=>{fine=$('density').value==='fine';steps=[];openUnit(4,index)}
@@ -132,13 +157,13 @@ Array.from($('menu').children).forEach((b,j)=>b.setAttribute('aria-pressed',u===
 }
 function play(){if(timer)return stop();if(pos===data.s.length)draw(0);$('play').textContent='暫停';timer=setInterval(()=>draw(pos+1),+$('speed').value)}
 function prepareSheets(many){
-stop();$('sheets').innerHTML=all.map((d,i)=>!many&&i!==index?'':'<div class="sheet"><header><div><small>畫出數學　／　'+names[unit]+'　作品 '+(unit*10+i+1)+'</small><h2>'+d.title+'</h2>班級 __________　姓名 __________　日期 __________</div>'+svg(d.s.join(''))+'</header><p><b>'+d.theory[0]+'</b>　'+d.theory[1]+'</p><p>工具　'+d.tool+'</p><p>畫法　'+d.rule+'</p>'+svg(d.g)+'<p>觀察　'+d.ask+'</p><hr><p>挑戰　'+challenges[unit]+'</p></div>').join('')
+stop();const explore=phase>0&&phase<4,l=lessons[unit];$('sheets').innerHTML=all.map((d,i)=>!many&&i!==index?'':'<div class="sheet"><header><div><small>畫出數學　／　'+names[unit]+(explore?'　探究底稿 ':'　作品 ')+(unit*10+i+1)+'</small><h2>'+d.title+'</h2>班級 __________　姓名 __________　日期 __________</div>'+svg(d.s.join(''))+'</header><p><b>'+(explore?l[0]:d.theory[0])+'</b>　'+(explore?'先觀察右上圖，圈出你想研究的地方。':d.theory[1])+'</p><p>工具　'+d.tool+'</p><p>畫法　'+(explore&&unit===4?d.rule.replace('直到回到 0 號。','記下何時回到 0 號。'):d.rule)+'</p>'+svg(d.g)+(explore?'<p>探究　'+l[3]+'</p><p>我的猜想 _______________________________________________</p><p>圖上的證據 _____________________________________________</p>':'<p>觀察　'+d.ask+'</p><hr><p>挑戰　'+challenges[unit]+'</p>')+'</div>').join('')
 }
 window.onbeforeprint=()=>{if(!printing)prepareSheets(false)}
 let printing=false
 function sheets(many){printing=true;prepareSheets(many);window.print();printing=false
 }
-names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+'　'+name;b.onclick=()=>openUnit(i);$('menu').append(b)})
+names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+'　'+name;b.onclick=()=>{if(phase&&unit!==i)phase=1;openUnit(i)};$('menu').append(b)})
 $('variant').onchange=e=>choose(+e.target.value);$('play').onclick=play;$('speed').onchange=()=>{if(timer){stop();play()}}
 $('progress').oninput=e=>{stop();draw(+e.target.value)}
 for(let [id,f] of Object.entries({first:()=>0,prev:()=>pos-1,next:()=>pos+1,last:()=>data.s.length}))$(id).onclick=()=>{stop();draw(f())}
