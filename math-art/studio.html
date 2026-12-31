@@ -4,12 +4,12 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#183747;font:16px/1.65 "Microsoft JhengHei",sans-serif}main{max-width:1190px;margin:auto;padding:20px 4%}header,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;padding-bottom:14px;border-bottom:1px solid #ced7d5}strong{font-size:22px;letter-spacing:2px}small,b{color:#106e69}button,select{font:inherit;background:white;color:inherit;border:1px solid #cad6d4;border-radius:9px;padding:7px 13px;cursor:pointer}button:hover,button[aria-pressed=true]{border-color:#098477;background:#e4f3ef}button.primary{background:#096d65;color:white}button:disabled{opacity:.4;cursor:default}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(26px,3vw,38px);line-height:1.35}h2{font-size:21px}section{display:grid;grid-template-columns:1.2fr 1fr;gap:4%;margin:24px 0}article{padding-top:8px}figure{margin:0;background:white;border-radius:18px;border:1px solid #dee3df;padding:14px}svg{display:block;width:100%;margin:auto}#art svg{max-height:50vh}input{width:100%;accent-color:#0b766b;margin:12px 0}#guide{font-size:19px;min-height:98px;background:#e3efea;padding:13px 16px;border-radius:12px;margin:14px 0}ol{padding-left:25px}li{margin:7px 0}#gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}#gallery button{padding:8px;font-size:14px}#gallery svg{height:130px}#sheets,[hidden]{display:none!important}summary{cursor:pointer;color:#116b69;font-weight:bold}details{margin:12px 0}#menu{margin:18px 0}#menu button{flex:1 0 17%;white-space:nowrap;font-size:15px}#menu button[aria-pressed=true]{background:#183747;color:white}footer{margin:28px 0;color:#506670}#status{margin-left:auto}#label{letter-spacing:1px}#note{margin-top:14px}
 @media(max-width:800px){section{display:block}#gallery{grid-template-columns:repeat(2,1fr)}#menu button{flex:1 0 40%}button{padding:7px 9px}#status{font-size:13px}#art svg{max-height:46vh}article{padding-top:20px}}
 @page{size:A4;margin:13mm}
-@media print{body{background:white;color:#111;font:11pt/1.5 "Microsoft JhengHei",sans-serif}main{display:none}#sheets{display:block!important}.sheet{break-after:page}.sheet:last-child{break-after:auto}.sheet>svg{width:164mm;height:164mm}.sheet h2{font-size:16pt}.sheet p{margin-bottom:2mm}.sheet header{margin-bottom:3mm;padding:0 0 2mm}.sheet header svg{width:24mm;height:24mm;margin:0}.sheet small{color:black}}
-dialog{border:none;border-radius:14px;width:min(850px,98vw);padding:10px;background:#edf2f2}dialog::backdrop{background:#142d40a8}iframe{display:block;border:none;width:100%;height:78vh;margin-top:8px}@media print{dialog{display:none!important}}</style>
+@media print{body{background:white;color:#111;font:11pt/1.5 "Microsoft JhengHei",sans-serif}main{display:none}#sheets{display:block!important}.sheet{break-after:page}.sheet:last-child{break-after:auto}.sheet>svg{width:158mm;height:158mm}.sheet h2{font-size:16pt}.sheet p{margin-bottom:2mm}.sheet header{margin-bottom:3mm;padding:0 0 2mm}.sheet header svg{width:24mm;height:24mm;margin:0}.sheet small{color:black}}
+dialog{border:none;border-radius:14px;width:min(850px,98vw);padding:10px;background:#edf2f2}dialog::backdrop{background:#142d40a8}iframe{display:block;border:none;width:100%;height:78vh;margin-top:8px}@media print{dialog{display:none!important}}#keyIdea{background:#fff1d5;border-left:5px solid #b46520;border-radius:6px;padding:9px 13px;margin:10px 0 14px}#keyIdea b{display:block;font-size:20px;color:#783e10}#lesson{border-top:1px solid #b9ceca;padding-top:12px;margin:14px 0}#lesson p{margin-bottom:9px}figure{align-self:start}@media(min-width:801px) and (min-height:620px){figure{position:sticky;top:10px}}</style>
 <main><header><strong>畫出數學　<small>百圖教室</small></strong><div class="row"><button class="primary" id="preview">預覽底圖學習單</button><button id="printOne">列印本張學習單</button><button id="printTen">列印單元 10 張</button></div></header>
 <nav class="row" id="menu"></nav>
 <section><figure><div id="art"></div><input type="range" id="progress" min="0" aria-label="作畫進度"><div class="row"><button id="first">底稿</button><button id="prev">上一步</button><button id="play" class="primary">播放</button><button id="next">下一步</button><button id="last">成品</button><b id="status"></b></div></figure>
-<article><b id="label"></b><h1 id="title"></h1><div class="row"><select id="density" aria-label="星形分點" hidden><option value="fine">細緻版</option><option value="basic">基礎版</option></select><select id="variant" aria-label="圖例"></select><select id="stride" aria-label="一筆畫步長" hidden></select><select id="speed" aria-label="播放速度"><option value="1200">慢速</option><option value="550" selected>一般速度</option><option value="140">快速</option></select></div>
+<article><b id="label"></b><h1 id="title"></h1><div id="keyIdea"></div><div class="row"><select id="density" aria-label="星形分點" hidden><option value="fine">細緻版</option><option value="basic">基礎版</option></select><select id="variant" aria-label="圖例"></select><select id="stride" aria-label="一筆畫步長" hidden></select><select id="speed" aria-label="播放速度"><option value="1200">慢速</option><option value="550" selected>一般速度</option><option value="140">快速</option></select></div>
 <div id="guide" aria-live="polite"></div><div id="info"></div>
 </article></section>
 <h2 id="heading"></h2><div id="gallery"></div><footer>點選小圖切換作品。用鍵盤 ← → 逐步示範，空白鍵播放或暫停。列印請選 A4 直式、原尺寸，關閉頁首頁尾。</footer></main><dialog id="paper"><div class="row"><button id="back">返回教室</button><button class="primary" id="printPreview">列印這張</button></div><iframe title="A4 底圖學習單"></iframe></dialog><div id="sheets"></div>
@@ -22,18 +22,20 @@ const names=['直線的魔法','圓規的世界','旋轉對稱','數字的圖案
 let fine=true,steps=[]
 function gcd(a,b){return b?gcd(b,a%b):a}
 function make(u,v){
-let g='',s=[],tips=[],title,rule,why,ask,tool='直尺、鉛筆、色鉛筆',add=(shape,tip)=>{s.push(shape);tips.push(tip)},n=v+3
+let theory,g='',s=[],tips=[],title,rule,why,ask,tool='直尺、鉛筆、色鉛筆',add=(shape,tip)=>{s.push(shape);tips.push(tip)},n=v+3
 const ring=(m,r=187)=>{g+=circle(O,r);A(m,i=>{g+=dot(P(r,i*T/m))+num(P(r+16,i*T/m),i)})}
 if(u===0){
 let m=3+v%5,k=v<5?20:32,R=192,pt=i=>P(R,i*T/m),d=(i,j,h)=>mix(pt(i),pt(j),h/k)
 title=m+' 角弦線花 · '+k+' 等分'
 A(m,i=>{g+=line(pt(i),pt(i+1))+num(P(209,i*T/m),i+1);A(k,j=>g+=circle(d(i,i+1,j),j===0?2.45:j%(k===20?5:4)===0?1.95:1.12,'none',0,'#415f70'))})
+theory=[`直線的包絡線`,`每條線的兩端格數相加都是 ${k}。`,`從一角出發，配對 1 與 ${k-1}、2 與 ${k-2}，一直到 ${k-1} 與 1。每角有 ${k-1} 條線，共 ${m} × ${k-1} ＝ ${m*(k-1)} 條。`,`用直尺貼著一段弧邊，找出它是由哪些直線勾勒出來的。`]
 rule='每邊 '+k+' 等分，每 '+(k===20?5:4)+' 格有一個大點。從同一頂點沿兩邊數格。從 1 格連到 '+(k-1)+' 格，再從 2 格連到 '+(k-2)+' 格，依序畫完每個角。'
 A(m,i=>A(k-1,j=>add(line(d(i,i-1,j+1),d(i,i+1,k-j-1),C(i),k===20?1:.76),'從頂點 '+(i+1)+' 往逆時針數 '+(j+1)+' 格，往順時針數 '+(k-j-1)+' 格。用直尺連接兩點。')))
-why='兩邊的格數和固定，直線的方向逐次改變，密集線段勾出近似拋物線的邊界。';ask='增加等分數，邊界看起來有什麼變化？'
+why='一端每次向外移一格，另一端就向內移一格。直線的方向逐次改變，相鄰直線的交點排成近似拋物線的弧。這族直線在連續變化時所貼著的曲線，稱為包絡線。';ask='增加等分數，邊界看起來有什麼變化？'
 }else if(u===1){
 tool='圓規、鉛筆、色鉛筆';title=n+' 瓣圓舞曲';ring(n,96);g+=dot(O)
 A(n,i=>add(circle(P(96,i*T/n),96,C(i),2),'針尖固定在 '+i+' 號點，筆尖對準中心點。保持開口，畫一個完整的圓。'))
+theory=[`圓的定義與等距`,`圓上每一點到圓心的距離都等於半徑。`,`設底圓圓心為 O，半徑為 r。任取編號點 A，都有 AO ＝ r。以 A 為圓心、r 為半徑作圓，O 就在新圓上。這對 ${n} 個編號點都成立。`,`把圓規固定在同一個開口，依次量三個編號點到 O 的距離。`]
 rule='量取中心到 0 號點的距離作為半徑。依序以每個編號點為圓心畫等大的圓。';why='外圈各點到中心等距，所以新畫的每一個圓都會通過中心。';ask='哪一點是所有新圓的共同交點？為什麼？'
 }else if(u===2){
 title=n+' 向琉璃花窗';let h=T/n
@@ -41,26 +43,31 @@ title=n+' 向琉璃花窗';let h=T/n
 A(n,i=>{let a=h*i;g+=line(O,P(188,a))+line(O,P(106,a+h/2))+num(P(204,a),i)
 let L=P(106,a-h/2),R=P(106,a+h/2),top=P(188,a),B=P(48,a)
 add(poly([B,L,top,R],C(0),'#b9e6de')+poly([B,top,R],C(0),C(1))+poly([O,L,B,R],C(0),'#f6bd62'),'沿 '+i+' 號射線找內、外圈兩點，連到左右最近的中圈短線端點。沿長對角線分色，再將下方兩側連回圓心。')})
+theory=[`旋轉對稱`,`繞中心旋轉一個花瓣的角度，圖案就與原圖重合。`,`一圈分成 ${n} 份，每份 360° ÷ ${n} ${360%n?'≈':'＝'} ${+((360/n).toFixed(2))}°。轉動時，花瓣的位置和深色面一起移到下一瓣。`,`在描圖紙描一瓣和深色面，固定中心，轉到相鄰花瓣上比對。`]
 rule='長線上的內、外圈交點做花瓣兩端。兩側短線端點做左右角。連成風箏形，右半塗深色，靠圓心的空隙塗金色。';why='相鄰花瓣的旋轉角是 360° ÷ '+n+'。固定同一側上深色，整體會有旋轉感。';ask='轉過幾度，下一片花瓣會與原來的位置重合？'
 }else if(u===3){
 let k=v+2;title=k+' 倍數星軌 · 72 等分';ring(72)
 A(72,i=>{let j=i*k%72;if(i!==j)add(line(P(187,i*T/72),P(187,j*T/72),C(Math.floor(i/12)),1.2),i+' × '+k+' ＝ '+(i*k)+'，除以 72 餘 '+j+'。連接 '+i+' 號和 '+j+' 號。')})
+theory=[`模運算與週期`,`每繞 72 格就回到同一點，終點只看除以 72 的餘數。`,`以 41 號為例，41 × ${k} ＝ ${41*k} ＝ 72 × ${Math.floor(41*k/72)} ＋ ${41*k%72}。扣掉整圈後，從 41 號連到 ${41*k%72} 號。`,`把起點改成 42 號，試試看終點是否也從原來的終點前進 ${k} 格。`]
 rule='每格 5°。從 0 到 71 逐一乘以 '+k+'，將原數連到乘積除以 72 的餘數。起終點相同就跳過。';why='繞滿一圈回到 0，因此相差 72 的倍數會落在同一點。';ask='預測 17 號要連到哪裡，寫下算法。'
 }else if(u===4){
 let m=(fine?[18,19,21,24,25,28,31,34,37,40]:[5,7,8,9,10,11,12,13,15,17])[v],k=steps[v]||(fine?[7,8,8,11,11,11,13,15,16,17]:[2,3,3,4,3,4,5,5,7,7])[v];title=m+' 芒星 · 每次走 '+k+' 格';ring(m)
 A(m,i=>{let a=i*k%m,b=(a+k)%m;add(line(P(187,a*T/m),P(187,b*T/m),C(i%3),fine?1.45:2.6),'從 '+a+' 號沿順時針走 '+k+' 格，畫一直線到 '+b+' 號。')})
-rule='從 0 號出發，每次順時針前進 '+k+' 格，用直線連接，再從終點繼續，直到回到 0 號。';why='步長 '+k+' 和點數 '+m+' 的最大公因數是 1，稱為互質。因此畫 '+m+' 條線才會第一次回到 0。選單列出大於 1、小於點數一半且與點數互質的步長。步長越接近一半，線越靠近圓心，星角越尖。';ask='改成每次走 2 格，會走遍全部的點嗎？'
+theory=[`一筆畫完成｜互質與循環`,`本圖不抬筆、不重畫，走遍 ${m} 個頂點後回到起點。`,`從 0 出發，走 t 步後共前進 ${k} × t 格。要回到 0，這個數必須是 ${m} 的倍數。因為 ${k} 和 ${m} 互質，最小正整數 t 就是 ${m}。若途中重訪同一點，兩次之間就已走了整圈的倍數，這和最少要走 ${m} 步矛盾。`,`沿著 0 → ${k} → ${2*k%m} → ${3*k%m} 開始畫。遇到線段交叉處直走，只在圓周的點轉彎。`]
+rule='從 0 號出發，每次順時針前進 '+k+' 格，用直線連接，再從終點繼續，直到回到 0 號。';why='一般來說，點數為 n、步長為 k，令 d 為兩數的最大公因數，第一次返回起點要走 n ÷ d 步。例如 18 點走 6 格，只會走 0 → 6 → 12 → 0。選單只列能一筆走遍的星形步長。';ask='改成每次走 2 格，會走遍全部的點嗎？'
 }
 else if(u===5){
 let m=4+v%5,h=384/m,alt=v>=5;title=m+' × '+m+(alt?' 風車磚':' 菱形磚')
 A(m+1,i=>{let x=-192+i*h;g+=line([x,-192],[x,192])+line([-192,x],[192,x])})
 A(m,r=>A(m,j=>{let x=-192+j*h,y=-192+r*h,pts=[[x,y],[x+h,y],[x+h,y+h],[x,y+h]],a=alt?(j%2?(r%2?2:1):(r%2?3:0)):(r%2?(j%2?0:1):(j%2?3:2))
 add(poly([pts[a],pts[(a+1)%4],pts[(a+3)%4]],'white',C((Math.floor(j/2)+Math.floor(r/2))%3)),'第 '+(r+1)+' 列、第 '+(j+1)+' 格，連接「'+['左上','右上','右下','左下'][a]+'角」旁的兩個頂點，塗滿包含這個角的三角形。')}))
+theory=[`全等三角形與面積`,`每格沿對角線分成兩半，著色面積恆為全圖的一半。`,`對角線兩側的三角形可沿線對摺重合。這幅有 ${m} × ${m} ＝ ${m*m} 格，著色面積相當於 ${m*m/2} 格。`,`選四個相鄰方格，把四塊著色三角形剪下拼成兩個正方形。`]
 rule='從左上開始，每格畫一條對角線。前兩列的著色直角依序為'+(alt?'左上、右上／左下、右下':'右下、左下／右上、左上')+'。每兩格重複，邊緣照順序延伸。';why='整個方格由兩個全等直角三角形組成。重複排列時，每格都有一半著色。';ask='若把圖案擴大到 10 × 10 格，著色面積是多少格？'
 }else if(u===6){
 let m=6+v,k=2*m;title=m+' 向等角折線';let point=i=>P(47*Math.pow(2,i/m),T*i/m)
 A(m,i=>g+=line(O,P(198,T*i/m)));A(k+1,i=>{let p=point(i);g+=dot(p)+num(P(Math.hypot(...p)+10,T*i/m),i)})
 A(k,i=>add(line(point(i),point(i+1),C(Math.floor(i/m)),2.4),'從 '+i+' 號連到 '+(i+1)+' 號。順時針轉一格，往外走。'))
+theory=[`等比數列與螺旋`,`每轉一圈，點到中心的距離就變成兩倍。`,`若每一步的距離倍率是 q，走 ${m} 步剛好一圈，所以 ${m} 個 q 相乘等於 2。對應的外圈線段也放大兩倍。`,`量 0、${m}、${2*m} 號點到中心的距離，分別算相鄰兩次測量值的比。`]
 rule='由最內圈的 0 號開始，依序連到 '+k+' 號。繞完一圈換色，注意同一射線上有不同圈的點。';why='每步轉過相同角度，半徑乘以 2 的 1/'+m+' 次方。走 '+m+' 步，半徑就變成兩倍。';ask='第二圈結束時，半徑是起初的幾倍？'
 }else if(u===7){
 let deg=15+v*5,a=deg*T/360,branches=[],points=[]
@@ -68,6 +75,7 @@ function tree(p,len,t,l){let q=P(len,t,...p);points.push(p,q);branches.push([p,q
 tree(O,100,0,0);let bounds=[0,1].map(i=>{let z=points.map(p=>p[i]);return [Math.min(...z),Math.max(...z)]}),scale=376/Math.max(...bounds.map(([a,b])=>b-a)),fit=p=>p.map((x,i)=>scale*(x-(bounds[i][0]+bounds[i][1])/2))
 title=deg+'° 雙枝樹';branches.sort((a,b)=>a[2]-b[2]);g+=num([0,209],'根')
 for(let [a,b,l] of branches){let p=fit(a),q=fit(b);g+=dot(p)+dot(q)+line(p,q,'#dbe2e2',.65);add(line(p,q,['#754937','#896232','#13636c','#108470','#5c9b47'][l],7-l*1.2),l?'第 '+l+' 層分枝。沿淡線從上一層端點向外描，左右各偏轉 '+deg+'°，長度取母枝的七成。':'從「根」上方的點往上描出主幹。')}
+theory=[`自相似與指數成長`,`每分叉一次，枝數加倍，單枝長度變成上一層的 70%。`,`每一枝都往左右各轉 ${deg}°。若主幹長 10 公分，前兩層的單枝長分別是 7 和 4.9 公分。第 4 層有 2⁴ ＝ 16 枝。`,`圈出一組分叉，再找較小的一組。比較夾角是否同為 ${2*deg}°。`]
 rule='先描主幹，沿底稿逐層分叉。每次相對原方向向左、右各轉 '+deg+'°，枝長縮成七成，共分叉四次。';why='每一枝分成兩枝，新枝數依序是 2、4、8、16。有限次重複呈現自相似。';ask='如果再分叉一次，需要新增幾枝？'
 }else if(u===8){
 let m=6+2*(v%5),h=384/m,f=v<5?.25:.5;title=m+' 列錯位磚 · '+(v<5?'¼':'½')+' 格'
@@ -76,15 +84,17 @@ for(let j=-1;j<m;j++){let a=Math.max(-192,-192+j*h+shift),b=Math.min(192,-192+(j
 let pts=[[a,y],[b,y],[b,y+h],[a,y+h]];g+=poly(pts,grey,'none',.7);if(j%2===0)part+=poly(pts,'none','#152d40')}
 add(part,'第 '+(r+1)+' 列從左邊第一個'+(r%2?'完整方格開始，最左側的窄格留白':'方格開始')+'，隔一格塗深色。')})
 let bars=A(m+1,i=>line([-192,i*h-192],[192,i*h-192],'#889196',3)).join('');add(bars,'用灰筆沿所有橫線加粗，退後兩步觀察。')
+theory=[`平移與平行線`,`左右平移只改變水平位置，橫線仍然平行。`,`每列高度相同，偶數列向右移 ${f===.25?'¼':'½'} 格。橫線上每一點的高度都沒改變，因此任兩條相鄰橫線的垂直距離處處相同。`,`遮住深色磚，再沿一條灰線放上直尺，比對看起來的斜度和實際方向。`]
 rule='每列從第一個完整方格開始，深淺相間。偶數列向右平移 '+(f===.25?'四分之一':'半')+' 格。最後用灰筆描粗水平線。';why='明暗交界錯開，會讓部分人覺得灰線傾斜，這是咖啡牆錯覺。';ask='用直尺量同一列左右兩端的高度，結果如何？'
 }else{
 let k=v+2,m=k%2?k:2*k,h=T/m;title=m+' 瓣玫瑰線 · k = '+k
 A(5,i=>g+=circle(O,38*(i+1)));g+=dot(O)
 A(m,i=>{let a=i*h,pts=A(13,j=>P(190*Math.sin(Math.PI*j/12),a+(j-6)*Math.PI/(12*k)));g+=line(O,P(190,a))+num(P(205,a),i+1);pts.slice(1,-1).forEach(p=>g+=dot(p))
 add(poly(pts,C(i%3),['#d1ebed','#c5eddd','#fbd9c5'][i%3],2),'第 '+(i+1)+' 瓣。從中心出發，沿射線左側的點走向頂端，再經右側的點回中心。')})
-rule='以每條長射線為花瓣中線。由中心沿左側點連到瓣尖，再從右側回到中心。每完成一瓣就順時針移到下一條射線。';why='底稿取自極座標 r = cos('+k+'θ)，最大半徑放大到外圈。負半徑往反方向畫，k 為奇數有 k 瓣，偶數有 2k 瓣。';ask='比較 k = 5 和 k = 6，花瓣數各是多少？'
+theory=[`極座標與花瓣數`,`玫瑰線 r ＝ cos(kθ) 的花瓣數取決於正整數 k 的奇偶性。`,`θ 是轉角，r 是帶正負號的半徑。轉半圈後，方向反轉，${k%2?'k 為奇數，半徑也反號，兩次反轉落在同一位置，後半圈重描前半圈。':'k 為偶數，半徑同號，會在對面畫出另一瓣。'}所以 k ＝ ${k} 時有 ${m} 瓣。`,`把紙轉半圈，檢查每個花瓣尖端的正對面是否也有尖端。`]
+rule='以每條長射線為花瓣中線。由中心沿左側點連到瓣尖，再從右側回到中心。每完成一瓣就順時針移到下一條射線。';why='一整圈內，餘弦有 k 次到達 1，也有 k 次到達 −1。負半徑往反方向畫。奇數時兩組瓣尖重合，偶數時兩組交錯。底稿用折線近似曲線。';ask='比較 k = 5 和 k = 6，花瓣數各是多少？'
 }
-return {g,s,tips,title,rule,why,ask,tool}
+return {theory,g,s,tips,title,rule,why,ask,tool}
 }
 let unit=0,index=0,data,pos,timer,all
 function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}
@@ -105,7 +115,9 @@ $('stride').value=k
 }
 $('variant').value=i;$('title').textContent=data.title
 $('label').textContent='作品 '+String(unit*10+i+1).padStart(3,'0')+'　／　'+names[unit]
-$('progress').max=data.s.length;$('info').innerHTML='<p><b>工具　</b>'+data.tool+'</p><p><b>畫法　</b>'+data.rule+'</p><p><b>數學原理　</b>'+data.why+'</p><p><b>想一想　</b>'+data.ask+'</p><p><b>創作挑戰　</b>'+challenges[unit]+'</p>'
+const [topic,principle,example,test]=data.theory
+$('keyIdea').innerHTML='<b>'+topic+'</b>'+principle
+$('progress').max=data.s.length;$('info').innerHTML='<p><b>工具　</b>'+data.tool+'</p><p><b>畫法　</b>'+data.rule+'</p><div id="lesson"><h2>為什麼會這樣？</h2><p>'+example+'</p><p>'+data.why+'</p><p><b>動手驗證　</b>'+test+'</p></div><p><b>想一想　</b>'+data.ask+'</p><p><b>創作挑戰　</b>'+challenges[unit]+'</p>'
 Array.from($('gallery').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));draw(data.s.length,true)
 }
 const challenges=['把相隔的角換成互補色，試著保留中央空白。','只描出圓與圓重疊的花瓣，再試著設計花邊。','改成左右不同色，找出還保留哪些對稱。','把乘數加一，再用另一色疊畫。','保持點數，換個步長並記下第一次回到 0 的步數。','設計新的四格拼法，讓每格仍有一半面積著色。','把描圖紙上的螺旋翻面，與原圖疊出雙旋紋。','把最後一層換成三角形葉片，數一數葉片。','試著改用兩種接近的顏色，比較錯覺強弱。','在每一瓣內畫一片長度減半的小花瓣。']
@@ -120,7 +132,7 @@ Array.from($('menu').children).forEach((b,j)=>b.setAttribute('aria-pressed',u===
 }
 function play(){if(timer)return stop();if(pos===data.s.length)draw(0);$('play').textContent='暫停';timer=setInterval(()=>draw(pos+1),+$('speed').value)}
 function prepareSheets(many){
-stop();$('sheets').innerHTML=all.map((d,i)=>!many&&i!==index?'':'<div class="sheet"><header><div><small>畫出數學　／　'+names[unit]+'　作品 '+(unit*10+i+1)+'</small><h2>'+d.title+'</h2>班級 __________　姓名 __________　日期 __________</div>'+svg(d.s.join(''))+'</header><p>工具　'+d.tool+'</p><p>畫法　'+d.rule+'</p>'+svg(d.g)+'<p>觀察　'+d.ask+'</p><hr><p>挑戰　'+challenges[unit]+'</p></div>').join('')
+stop();$('sheets').innerHTML=all.map((d,i)=>!many&&i!==index?'':'<div class="sheet"><header><div><small>畫出數學　／　'+names[unit]+'　作品 '+(unit*10+i+1)+'</small><h2>'+d.title+'</h2>班級 __________　姓名 __________　日期 __________</div>'+svg(d.s.join(''))+'</header><p><b>'+d.theory[0]+'</b>　'+d.theory[1]+'</p><p>工具　'+d.tool+'</p><p>畫法　'+d.rule+'</p>'+svg(d.g)+'<p>觀察　'+d.ask+'</p><hr><p>挑戰　'+challenges[unit]+'</p></div>').join('')
 }
 window.onbeforeprint=()=>{if(!printing)prepareSheets(false)}
 let printing=false
@@ -134,13 +146,13 @@ $('printOne').onclick=()=>sheets(false);$('printTen').onclick=()=>sheets(true)
 document.onkeydown=e=>{if(['SELECT','INPUT'].includes(e.target.tagName))return
 if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();play()}
 if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stop();draw(pos+(e.key==='ArrowRight'?1:-1))}}
-const pageHead="<!doctype html><html lang=\"zh-Hant\"><meta charset=\"utf-8\"><title>底圖學習單</title><style>\n*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#183747;font:16px/1.65 \"Microsoft JhengHei\",sans-serif}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #aaa}h2,p{margin:0}svg{display:block;margin:auto}body{background:white;color:#111;font:11pt/1.5 \"Microsoft JhengHei\",sans-serif}main{display:none}#sheets{display:block!important}.sheet{break-after:page}.sheet:last-child{break-after:auto}.sheet>svg{width:164mm;height:164mm}.sheet h2{font-size:16pt}.sheet p{margin-bottom:2mm}.sheet header{margin-bottom:3mm;padding:0 0 2mm}.sheet header svg{width:24mm;height:24mm;margin:0}.sheet small{color:black}body{margin:auto;width:210mm;padding:13mm}@page{size:A4;margin:0}@media screen{body{zoom:var(--ratio,1)}} </style><body><div id=\"sheets\">"
+const pageHead="<!doctype html><html lang=\"zh-Hant\"><meta charset=\"utf-8\"><title>底圖學習單</title><style>\n*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#183747;font:16px/1.65 \"Microsoft JhengHei\",sans-serif}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #aaa}h2,p{margin:0}svg{display:block;margin:auto}body{background:white;color:#111;font:11pt/1.5 \"Microsoft JhengHei\",sans-serif}main{display:none}#sheets{display:block!important}.sheet{break-after:page}.sheet:last-child{break-after:auto}.sheet>svg{width:158mm;height:158mm}.sheet h2{font-size:16pt}.sheet p{margin-bottom:2mm}.sheet header{margin-bottom:3mm;padding:0 0 2mm}.sheet header svg{width:24mm;height:24mm;margin:0}.sheet small{color:black}body{margin:auto;width:210mm;padding:13mm}@page{size:A4;margin:0}@media screen{body{zoom:var(--ratio,1)}} </style><body><div id=\"sheets\">"
 $('preview').onclick=()=>{prepareSheets(false);let frame=document.querySelector('iframe');$('paper').showModal();frame.srcdoc=pageHead+$('sheets').innerHTML+'</div></body></html>'}
 function fitSheet(){const f=document.querySelector('iframe');if(f.clientWidth)f.contentDocument.documentElement.style.setProperty('--ratio',Math.min(1,(f.clientWidth-20)/794))}
 document.querySelector('iframe').onload=fitSheet;window.onresize=fitSheet
 $('back').onclick=()=>$('paper').close()
 $('printPreview').onclick=()=>{$('paper').close();sheets(false)}
-openUnit(location.hash==='#05'?4:0)
+openUnit(/^#(0[1-9]|10)$/.test(location.hash)?Number(location.hash.slice(1))-1:0)
 </script></html>
 
 
