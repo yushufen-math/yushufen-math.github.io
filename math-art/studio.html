@@ -5,14 +5,19 @@
 @media(max-width:800px){section{display:block}#gallery{grid-template-columns:repeat(2,1fr)}#menu button{flex:1 0 40%}button{padding:7px 9px}#status{font-size:13px}#art svg{max-height:46vh}article{padding-top:20px}}
 @page{size:A4;margin:13mm}
 @media print{body{background:white;color:#111;font:11pt/1.5 "Microsoft JhengHei",sans-serif}main{display:none}#sheets{display:block!important}.sheet{break-after:page}.sheet:last-child{break-after:auto}.sheet>svg{width:158mm;height:158mm}.sheet h2{font-size:16pt}.sheet p{margin-bottom:2mm}.sheet header{margin-bottom:3mm;padding:0 0 2mm}.sheet header svg{width:24mm;height:24mm;margin:0}.sheet small{color:black}}
-dialog{border:none;border-radius:14px;width:min(850px,98vw);padding:10px;background:#edf2f2}dialog::backdrop{background:#142d40a8}iframe{display:block;border:none;width:100%;height:78vh;margin-top:8px}@media print{dialog{display:none!important}}#keyIdea{background:#fff1d5;border-left:5px solid #b46520;border-radius:6px;padding:9px 13px;margin:10px 0 14px}#keyIdea b{display:block;font-size:20px;color:#783e10}#lesson{border-top:1px solid #b9ceca;padding-top:12px;margin:14px 0}#lesson p{margin-bottom:9px}figure{align-self:start}@media(min-width:801px) and (min-height:620px){figure{position:sticky;top:10px}}#phases{border-top:1px solid #cad6d4;padding-top:12px}#phases button{flex:auto;font-size:15px}#phases [aria-pressed=true]{background:#096d65;color:white}#focus{border-left:4px solid #d99722;padding:12px 16px;background:#fff7e8;margin:16px 0;font-size:18px}#focus h2{margin:5px 0}#advance{margin-bottom:8px}@media(max-width:650px){#phases button{flex:1 0 29%;font-size:14px}}#batch{max-width:670px;padding:22px;color:#183747}#pickList{max-height:39vh;overflow:auto;margin:12px 0;background:white;border-radius:10px}.batchRow{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid #e1e7e7}.batchRow details{margin:0;flex:1}.batchRow label{display:block;padding:6px 0;cursor:pointer}.batchRow input{width:18px;height:18px;margin:4px 8px 0 0;vertical-align:top;flex-shrink:0}#runBatch{margin-left:auto}@media print{.sheet.blank>svg{width:180mm;height:180mm;margin:17mm auto 0}.blank header{flex-wrap:nowrap}.blank h2{margin:0}.blank span{white-space:nowrap}}</style>
+dialog{border:none;border-radius:14px;width:min(850px,98vw);padding:10px;background:#edf2f2}dialog::backdrop{background:#142d40a8}iframe{display:block;border:none;width:100%;height:78vh;margin-top:8px}@media print{dialog{display:none!important}}#keyIdea{background:#fff1d5;border-left:5px solid #b46520;border-radius:6px;padding:9px 13px;margin:10px 0 14px}#keyIdea b{display:block;font-size:20px;color:#783e10}#lesson{border-top:1px solid #b9ceca;padding-top:12px;margin:14px 0}#lesson p{margin-bottom:9px}figure{align-self:start}@media(min-width:801px) and (min-height:620px){figure{position:sticky;top:10px}}#phases{border-top:1px solid #cad6d4;padding-top:12px}#phases button{flex:auto;font-size:15px}#phases [aria-pressed=true]{background:#096d65;color:white}#focus{border-left:4px solid #d99722;padding:12px 16px;background:#fff7e8;margin:16px 0;font-size:18px}#focus h2{margin:5px 0}#advance{margin-bottom:8px}@media(max-width:650px){#phases button{flex:1 0 29%;font-size:14px}}#batch{max-width:670px;padding:22px;color:#183747}#pickList{max-height:39vh;overflow:auto;margin:12px 0;background:white;border-radius:10px}.batchRow{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid #e1e7e7}.batchRow details{margin:0;flex:1}.batchRow label{display:block;padding:6px 0;cursor:pointer}.batchRow input{width:18px;height:18px;margin:4px 8px 0 0;vertical-align:top;flex-shrink:0}#runBatch{margin-left:auto}@media print{.sheet.blank>svg{width:180mm;height:180mm;margin:17mm auto 0}.blank header{flex-wrap:nowrap}.blank h2{margin:0}.blank span{white-space:nowrap}}#cpOpen{margin:12px 0 0;background:#095e58;color:white}#compassLab{width:min(1040px,97vw);max-height:95dvh;padding:20px;color:#17394b;background:#f8f7f2}#compassLab h2{margin:0}#compassLab header{padding-bottom:8px}#compassLab button,#compassLab select{padding:6px 12px}.cpTools{margin:10px 0}.cpGrid{display:grid;grid-template-columns:1.65fr 1fr;gap:10px}.cpGrid>div{background:white;border-radius:12px;text-align:center;padding:8px}.cpGrid svg{width:100%;height:min(37vh,345px)}#cpWords{margin:10px 0;padding:12px;background:#e2efea;border-radius:10px;font-size:19px}#cpWords b{margin-right:14px}#cpHint{font-size:15px;margin:10px 0 0}@media(max-width:690px){#compassLab{padding:10px}.cpGrid{grid-template-columns:1fr}.cpGrid svg{height:auto;max-height:28vh}#cpMap svg{height:18vh}#cpWords{font-size:16px}#compassLab button{padding:5px 8px}}</style>
 <main><header><strong>畫出數學　<small>百圖教室</small></strong><div class="row"><button class="primary" id="batchOpen">一次列印底稿</button><button id="preview">預覽底圖學習單</button><button id="printOne">列印本張學習單</button><button id="printTen">列印單元 5 張</button></div></header>
 <nav class="row" id="menu"></nav><div id="phases" class="row" aria-label="教學流程"></div>
 <section><figure><div id="art"></div><input type="range" id="progress" min="0" aria-label="作畫進度"><div class="row"><button id="first">底稿</button><button id="prev">上一步</button><button id="play" class="primary">播放</button><button id="next">下一步</button><button id="last">成品</button><b id="status"></b></div></figure>
 <article><b id="label"></b><h1 id="title"></h1><div id="keyIdea"></div><div class="row"><select id="density" aria-label="星形分點" hidden><option value="fine">細緻版</option><option value="basic">基礎版</option></select><select id="variant" aria-label="圖例"></select><select id="stride" aria-label="一筆畫步長" hidden></select><select id="speed" aria-label="播放速度"><option value="1200">慢速</option><option value="550" selected>一般速度</option><option value="140">快速</option></select></div>
-<div id="focus" hidden></div><button id="advance" class="primary" hidden></button><div id="guide" aria-live="polite"></div><details id="radiusBox" hidden><summary>空白紙手繪法與半徑表</summary><div id="radiusText"></div><button id="radiusPrint">列印本款半徑表</button></details><div id="info"></div>
+<button id="cpOpen" hidden>圓規動畫 · 從第一圈畫到第二圈</button><div id="focus" hidden></div><button id="advance" class="primary" hidden></button><div id="guide" aria-live="polite"></div><details id="radiusBox" hidden><summary>空白紙手繪法與半徑表</summary><div id="radiusText"></div><button id="radiusPrint">列印本款半徑表</button></details><div id="info"></div>
 </article></section>
-<h2 id="heading"></h2><div id="gallery"></div><footer>點選小圖切換作品。用鍵盤 ← → 逐步示範，空白鍵播放或暫停。列印請選 A4 直式、原尺寸，關閉頁首頁尾。</footer></main><dialog id="batch" aria-labelledby="batchTitle">
+<h2 id="heading"></h2><div id="gallery"></div><footer>點選小圖切換作品。用鍵盤 ← → 逐步示範，空白鍵播放或暫停。列印請選 A4 直式、原尺寸，關閉頁首頁尾。</footer></main><dialog id="compassLab" aria-labelledby="cpTitle"><header><h2 id="cpTitle">圓規操作｜把半徑加倍</h2><button id="cpClose">返回螺旋</button></header>
+<div class="row cpTools"><label>選擇射線 <select id="cpRay"></select></label><button id="cpForward">下一個點 →</button><label>速度 <select id="cpRate"><option value=".6">慢速</option><option value="1" selected>一般</option><option value="2">快速</option></select></label></div>
+<div class="cpGrid"><div><b>局部放大 · 把這條射線轉向右方</b><div id="cpDetail"></div></div><div><b id="cpMapTitle"></b><div id="cpMap"></div></div></div>
+<div id="cpWords" aria-live="polite"></div>
+<div class="row"><button id="cpStart">重來</button><button id="cpPrev">上一步</button><button id="cpNext" class="primary">下一步</button><button id="cpPlay">連續播放</button><button id="cpRepeat">重播這一步</button></div>
+<p id="cpHint">先依半徑表標好第一圈。每換一條射線，都要重新量取 OA。同一條射線上移動圓規時，保持開口不變。</p></dialog><dialog id="batch" aria-labelledby="batchTitle">
 <h2 id="batchTitle">一次列印底稿</h2>
 <p>每件作品一張 A4，保留標題、姓名欄和作畫底圖，不印成品與解說。</p>
 <div class="row"><button id="pickAll">全冊 95 張</button><button id="pickUnit">目前單元</button><button id="pickOne">目前作品</button><button id="clearPicks">清除</button></div>
@@ -118,6 +123,7 @@ stop();phase=p
 const l=lessons[unit],full=p===0
 $('keyIdea').hidden=$('info').hidden=!full&&p!==4
 $('focus').hidden=full
+$('cpOpen').hidden=unit!==6
 $('radiusBox').hidden=unit!==6||p===1
 if(unit===6){$('radiusText').innerHTML=radiusGuide(index+6);$('radiusBox').open=p===2}
 $('guide').hidden=false
@@ -229,7 +235,7 @@ $('variant').onchange=e=>choose(+e.target.value);$('play').onclick=play;$('speed
 $('progress').oninput=e=>{stop();draw(+e.target.value)}
 for(let [id,f] of Object.entries({first:()=>0,prev:()=>pos-1,next:()=>pos+1,last:()=>data.s.length}))$(id).onclick=()=>{stop();draw(f())}
 $('printOne').onclick=()=>sheets(false);$('printTen').onclick=()=>sheets(true)
-document.onkeydown=e=>{if($('batch').open)return;if(['SELECT','INPUT'].includes(e.target.tagName))return
+document.onkeydown=e=>{if($('compassLab').open||$('batch').open)return;if(['SELECT','INPUT'].includes(e.target.tagName))return
 if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();play()}
 if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stop();draw(pos+(e.key==='ArrowRight'?1:-1))}}
 const pageHead="<!doctype html><html lang=\"zh-Hant\"><meta charset=\"utf-8\"><title>底圖學習單</title><style>\n*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#183747;font:16px/1.65 \"Microsoft JhengHei\",sans-serif}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #aaa}h2,p{margin:0}svg{display:block;margin:auto}body{background:white;color:#111;font:11pt/1.5 \"Microsoft JhengHei\",sans-serif}main{display:none}#sheets{display:block!important}.sheet{break-after:page}.sheet:last-child{break-after:auto}.sheet>svg{width:158mm;height:158mm}.sheet h2{font-size:16pt}.sheet p{margin-bottom:2mm}.sheet header{margin-bottom:3mm;padding:0 0 2mm}.sheet header svg{width:24mm;height:24mm;margin:0}.sheet small{color:black}body{margin:auto;width:210mm;padding:13mm}@page{size:A4;margin:0}@media screen{body{zoom:var(--ratio,1)}} </style><body><div id=\"sheets\">"
@@ -238,7 +244,99 @@ function fitSheet(){const f=document.querySelector('iframe');if(f.clientWidth)f.
 document.querySelector('iframe').onload=fitSheet;window.onresize=fitSheet
 $('back').onclick=()=>$('paper').close()
 $('printPreview').onclick=()=>{$('paper').close();sheets(false)}
-openUnit(/^#(0[1-9]|10)$/.test(location.hash)?Number(location.hash.slice(1))-1:0)
+function initCompass(){
+const lab=$('compassLab'),teal='#087c70',orange='#c84a23',ink='#18394e'
+let m,j,step,t,id,auto,last
+const stages=['找出 A 點','量取 OA','移動針尖','畫弧定位','標出 B 點']
+const root=(w,h,s)=>'<svg viewBox="0 0 '+w+' '+h+'" stroke-linecap="round" stroke-linejoin="round">'+s+'</svg>'
+const txt=(x,y,s,c=ink,size=20)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" fill="'+c+'" font-weight="bold">'+s+'</text>'
+const spot=(p,c,r=5)=>circle(p,r,'white',1.6,c)
+function paint(){
+let f=t*t*(3-2*t),u=step+f,r=2*2**(j/m),B=j+m
+const y=252,x=84,d=209,a=x+d,b=a+d
+let s=line([40,y],[566,y],ink,1.6)+poly([[566,y],[555,y-5],[555,y+5]],ink,ink)
+s+=line([x,y],[a,y],teal,4)+txt((x+a)/2,y+53,'OA ≈ '+r.toFixed(2)+' 公分',teal,18)
+if(step>=4)s+=line([a,y],[b,y],orange,4)+txt((a+b)/2,y+53,'AB ＝ OA',orange,18)
+s+=spot([x,y],ink)+spot([a,y],teal)+txt(x,y+27,'O')+txt(a,y+27,'A',teal)
+if(step>=4)s+=spot([b,y],orange,6)+txt(b,y+27,'B',orange)
+let angle=step===3?f<.2?-2.3*f:-.46+.92*(f-.2)/.8:step>=4?.46:0
+if(step>3||step===3&&f>=.2){
+let path=A(61,i=>{let q=-.46+(angle+.46)*i/60;return [a+d*Math.cos(q),y+d*Math.sin(q)*.64]}).join(' ')
+s+='<polyline points="'+path+'" stroke="'+orange+'" stroke-width="3.5" fill="none"/>'
+}
+if(step>0&&u<5){
+let w=step===1?60+(d-60)*f:d,shift=step===2?f:step>2?1:0
+let lift=step===3&&f<.2?9*Math.sin(5*Math.PI*f):step===2?35*Math.sin(Math.PI*f):step===4?60*f:0
+let needle=[x+d*shift,y-(step===3?0:lift)],pen=[needle[0]+w*Math.cos(angle),needle[1]+w*Math.sin(angle)*.64-(step===3?lift:0)]
+let joint=[(needle[0]+pen[0])/2,(needle[1]+pen[1])/2-Math.sqrt(210**2-(w/2)**2)*.768]
+s+='<g opacity="'+(step===4?1-f:1)+'">'
+s+=line(joint,[joint[0],joint[1]-34],ink,13)
+for(let [p,color,label,side] of [[needle,ink,'針尖',-1],[pen,orange,'筆尖',1]]){
+let tip=mix(p,joint,.16)
+s+=poly([p,[tip[0]-6,tip[1]],[tip[0]+6,tip[1]]],color,color,1)+line(tip,joint,color,15)+line(tip,joint,side===1?'#eda56a':'#7fa2b4',6)
+s+=txt(p[0]+side*37,p[1]-18,label,color,17)}
+s+=circle(joint,16,ink,3,'#dce5e6')+circle(joint,6,ink,1,ink)+'</g>'
+}
+if(step===0)s+=txt(300,110,'從中心 O 經過 A，向外延長。',teal,23)
+if(u>=5)s+=txt(300,115,'OB ＝ 2 × OA ≈ '+(2*r).toFixed(2)+' 公分',orange,22)
+$('cpDetail').innerHTML=root(600,338,s)
+let center=[175,175],point=i=>P(37*2**(i/m),T*i/m,...center),end=B-(step>=4?0:1)
+let map=A(m,i=>line(center,P(151,T*i/m,...center),'#d0dddc',1.3)).join('')
+map+=line(center,P(151,T*j/m,...center),'#dd9632',3)
+for(let i=0;i<=end;i++){
+if(i)map+=line(point(i-1),point(i),i<=m?teal:orange,2)
+map+=spot(point(i),i<m?teal:orange,3.3)}
+map+=spot(center,ink)+txt(175,164,'O',ink,15)+spot(point(j),teal,6)
+let tag=(i,name,c)=>{let p=point(i),q=T*i/m;return txt(p[0]+16*Math.cos(q),p[1]+16*Math.sin(q)+5,name,c,16)}
+map+=tag(j,'A',teal)
+if(step>=4)map+=spot(point(B),orange,6)+tag(B,'B',orange)
+$('cpMap').innerHTML=root(350,350,map)
+}
+function controls(){
+$('cpPlay').textContent=id?'暫停':t<1?'繼續播放':'連續播放'
+$('cpPrev').disabled=!step&&!j
+$('cpNext').disabled=step===4&&j===m&&t===1
+$('cpForward').disabled=j===m
+}
+function pause(){cancelAnimationFrame(id);id=0;auto=false;controls()}
+function tick(now){
+if(!lab.open)return
+let span=[1300,2200,3000,3000,1400][step]
+let elapsed=(now-last)*Number($('cpRate').value)
+t=Math.min(1,elapsed/span);paint()
+if(t===1&&!auto){id=0;controls();return}
+if(elapsed>span+1250){id=0;if(step===4&&j===m){pause();return}advance(true);return}
+id=requestAnimationFrame(tick)
+}
+function run(continuous){auto=continuous;last=performance.now()-t*[1300,2200,3000,3000,1400][step]/Number($('cpRate').value);id=requestAnimationFrame(tick);controls()}
+function stage(n,animate=true,continuous=false){
+pause();step=n;t=animate?0:1
+$('cpRay').value=j
+$('cpMapTitle').textContent='整體位置 · '+j+' 號 → '+(j+m)+' 號'
+$('cpWords').innerHTML='<b>'+(step+1)+' / 5　'+stages[step]+'</b>'+[
+(j===m?'最後再回到 0°。':'')+'在 '+ +(360*j/m).toFixed(1)+'° 射線找出 '+j+' 號點 A。沿 OA 向外畫一條淡淡的延長線。',
+'針尖固定在中心 O，張開圓規，直到筆尖對準 A。此時兩尖的距離就是 OA。',
+'提起整支圓規，開口保持不變。把針尖從 O 移到 A，筆尖朝向遠離 O 的一側。',
+'針尖壓住 A，讓筆尖從延長線上方掃到下方。只要畫一小段弧，穿過延長線即可。',
+'弧與延長線的交點就是 '+(j+m)+' 號點 B。'+(j?'從 '+(j+m-1)+' 號連到 B。':'這也是第一圈的終點，請從 '+(m-1)+' 號連到 B。')+(j===m?'兩圈完成！':'換下一個點時，重新量 OA。')
+][step]
+paint();controls();if(animate)run(continuous)
+}
+function advance(c=false){if(step<4)stage(step+1,true,c);else if(j<m){j++;stage(0,c,c)}else stage(4,false)}
+$('cpOpen').onclick=()=>{stop();m=index+6;j=0;$('cpRay').innerHTML=A(m+1,i=>'<option value="'+i+'">'+i+' → '+(i+m)+' 號 · '+ +(360*i/m).toFixed(1)+'°</option>').join('');lab.showModal();stage(0,false)}
+$('cpNext').onclick=()=>{if(t<1)stage(step,false);else advance()}
+$('cpPrev').onclick=()=>{if(step)stage(step-1,false);else if(j){j--;stage(4,false)}}
+$('cpRepeat').onclick=()=>stage(step)
+$('cpStart').onclick=()=>{j=0;stage(0,false)}
+$('cpForward').onclick=()=>{if(j<m){j++;stage(0,false)}}
+$('cpRay').onchange=e=>{j=Number(e.target.value);stage(0,false)}
+$('cpRate').onchange=()=>{if(id){let c=auto;pause();run(c)}}
+$('cpPlay').onclick=()=>{if(id)pause();else if(t<1)run(true);else if(step===4&&j===m){j=0;stage(0,true,true)}else advance(true)}
+$('cpClose').onclick=()=>lab.close();lab.onclose=pause
+lab.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();$(e.key==='ArrowRight'?'cpNext':'cpPrev').click()}}
+}
+initCompass()
+if(location.hash==='#07-compass'){openUnit(6);$('cpOpen').onclick()}else openUnit(/^#(0[1-9]|10)$/.test(location.hash)?Number(location.hash.slice(1))-1:0)
 </script></html>
 
 
