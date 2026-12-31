@@ -9,7 +9,7 @@ dialog{border:none;border-radius:14px;width:min(850px,98vw);padding:10px;backgro
 <main><header><strong>畫出數學　<small>百圖教室</small></strong><div class="row"><button class="primary" id="preview">預覽底圖學習單</button><button id="printOne">列印本張學習單</button><button id="printTen">列印單元 10 張</button></div></header>
 <nav class="row" id="menu"></nav>
 <section><figure><div id="art"></div><input type="range" id="progress" min="0" aria-label="作畫進度"><div class="row"><button id="first">底稿</button><button id="prev">上一步</button><button id="play" class="primary">播放</button><button id="next">下一步</button><button id="last">成品</button><b id="status"></b></div></figure>
-<article><b id="label"></b><h1 id="title"></h1><div class="row"><select id="variant" aria-label="圖例"></select><select id="speed" aria-label="播放速度"><option value="1200">慢速</option><option value="550" selected>一般速度</option><option value="140">快速</option></select></div>
+<article><b id="label"></b><h1 id="title"></h1><div class="row"><select id="density" aria-label="星形分點" hidden><option value="fine">細緻版</option><option value="basic">基礎版</option></select><select id="variant" aria-label="圖例"></select><select id="stride" aria-label="一筆畫步長" hidden></select><select id="speed" aria-label="播放速度"><option value="1200">慢速</option><option value="550" selected>一般速度</option><option value="140">快速</option></select></div>
 <div id="guide" aria-live="polite"></div><div id="info"></div>
 </article></section>
 <h2 id="heading"></h2><div id="gallery"></div><footer>點選小圖切換作品。用鍵盤 ← → 逐步示範，空白鍵播放或暫停。列印請選 A4 直式、原尺寸，關閉頁首頁尾。</footer></main><dialog id="paper"><div class="row"><button id="back">返回教室</button><button class="primary" id="printPreview">列印這張</button></div><iframe title="A4 底圖學習單"></iframe></dialog><div id="sheets"></div>
@@ -19,6 +19,8 @@ const colors=['#14556c','#079786','#dc623e','#d99722','#684e98','#3683b0'],C=i=>
 const line=(a,b,c=grey,w=1)=>'<path d="M'+a+'L'+b+'" stroke="'+c+'" stroke-width="'+w+'"/>',circle=(a,r,c=grey,w=1,f='none')=>'<circle cx="'+a[0]+'" cy="'+a[1]+'" r="'+r+'" fill="'+f+'" stroke="'+c+'" stroke-width="'+w+'"/>',poly=(pts,c,f='none',w=1.7)=>'<polygon points="'+pts.join(' ')+'" stroke="'+c+'" fill="'+f+'" stroke-width="'+w+'"/>',dot=a=>circle(a,2,'none',0,'#526c77'),num=(a,i)=>'<text x="'+a[0]+'" y="'+(a[1]+4)+'" text-anchor="middle" font-size="11" fill="#375361">'+i+'</text>'
 const svg=s=>'<svg viewBox="-225 -225 450 450" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">'+s+'</svg>'
 const names=['直線的魔法','圓規的世界','旋轉對稱','數字的圖案','星形多邊形','幾何密鋪','數列與螺旋','碎形樹','視覺錯覺','函數藝術']
+let fine=true,steps=[]
+function gcd(a,b){return b?gcd(b,a%b):a}
 function make(u,v){
 let g='',s=[],tips=[],title,rule,why,ask,tool='直尺、鉛筆、色鉛筆',add=(shape,tip)=>{s.push(shape);tips.push(tip)},n=v+3
 const ring=(m,r=187)=>{g+=circle(O,r);A(m,i=>{g+=dot(P(r,i*T/m))+num(P(r+16,i*T/m),i)})}
@@ -45,9 +47,9 @@ let k=v+2;title=k+' 倍數星軌 · 72 等分';ring(72)
 A(72,i=>{let j=i*k%72;if(i!==j)add(line(P(187,i*T/72),P(187,j*T/72),C(Math.floor(i/12)),1.2),i+' × '+k+' ＝ '+(i*k)+'，除以 72 餘 '+j+'。連接 '+i+' 號和 '+j+' 號。')})
 rule='每格 5°。從 0 到 71 逐一乘以 '+k+'，將原數連到乘積除以 72 的餘數。起終點相同就跳過。';why='繞滿一圈回到 0，因此相差 72 的倍數會落在同一點。';ask='預測 17 號要連到哪裡，寫下算法。'
 }else if(u===4){
-let m=[5,7,8,9,10,11,12,13,15,17][v],k=[2,3,3,4,3,4,5,5,7,7][v];title=m+' 芒星 · 每次走 '+k+' 格';ring(m)
-A(m,i=>{let a=i*k%m,b=(a+k)%m;add(line(P(187,a*T/m),P(187,b*T/m),C(i%3),2.6),'從 '+a+' 號沿順時針走 '+k+' 格，畫一直線到 '+b+' 號。')})
-rule='從 0 號出發，每次順時針前進 '+k+' 格，用直線連接，再從終點繼續，直到回到 0 號。';why='步長 '+k+' 和點數 '+m+' 互質，所以回到起點前會走遍所有點。';ask='改成每次走 2 格，會走遍全部的點嗎？'
+let m=(fine?[18,19,21,24,25,28,31,34,37,40]:[5,7,8,9,10,11,12,13,15,17])[v],k=steps[v]||(fine?[7,8,8,11,11,11,13,15,16,17]:[2,3,3,4,3,4,5,5,7,7])[v];title=m+' 芒星 · 每次走 '+k+' 格';ring(m)
+A(m,i=>{let a=i*k%m,b=(a+k)%m;add(line(P(187,a*T/m),P(187,b*T/m),C(i%3),fine?1.45:2.6),'從 '+a+' 號沿順時針走 '+k+' 格，畫一直線到 '+b+' 號。')})
+rule='從 0 號出發，每次順時針前進 '+k+' 格，用直線連接，再從終點繼續，直到回到 0 號。';why='步長 '+k+' 和點數 '+m+' 的最大公因數是 1，稱為互質。因此畫 '+m+' 條線才會第一次回到 0。選單列出大於 1、小於點數一半且與點數互質的步長。步長越接近一半，線越靠近圓心，星角越尖。';ask='改成每次走 2 格，會走遍全部的點嗎？'
 }
 else if(u===5){
 let m=4+v%5,h=384/m,alt=v>=5;title=m+' × '+m+(alt?' 風車磚':' 菱形磚')
@@ -96,17 +98,25 @@ $('prev').disabled=$('first').disabled=!pos;$('next').disabled=$('last').disable
 if(end){if(!preview)$('guide').textContent=data.tips[pos-1]+'　完成！';stop()}
 }
 function choose(i){
-stop();index=i;data=all[i];$('variant').value=i;$('title').textContent=data.title
+stop();index=i;data=all[i];if(unit===4){
+let m=data.s.length,k=Number(data.title.match(/走 (\d+)/)[1])
+$('stride').innerHTML=A(m,j=>j>1&&2*j<m&&gcd(m,j)===1?'<option value="'+j+'">走 '+j+' 格</option>':'').join('')
+$('stride').value=k
+}
+$('variant').value=i;$('title').textContent=data.title
 $('label').textContent='作品 '+String(unit*10+i+1).padStart(3,'0')+'　／　'+names[unit]
 $('progress').max=data.s.length;$('info').innerHTML='<p><b>工具　</b>'+data.tool+'</p><p><b>畫法　</b>'+data.rule+'</p><p><b>數學原理　</b>'+data.why+'</p><p><b>想一想　</b>'+data.ask+'</p><p><b>創作挑戰　</b>'+challenges[unit]+'</p>'
 Array.from($('gallery').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));draw(data.s.length,true)
 }
 const challenges=['把相隔的角換成互補色，試著保留中央空白。','只描出圓與圓重疊的花瓣，再試著設計花邊。','改成左右不同色，找出還保留哪些對稱。','把乘數加一，再用另一色疊畫。','保持點數，換個步長並記下第一次回到 0 的步數。','設計新的四格拼法，讓每格仍有一半面積著色。','把描圖紙上的螺旋翻面，與原圖疊出雙旋紋。','把最後一層換成三角形葉片，數一數葉片。','試著改用兩種接近的顏色，比較錯覺強弱。','在每一瓣內畫一片長度減半的小花瓣。']
-function openUnit(u){
+$('density').onchange=()=>{fine=$('density').value==='fine';steps=[];openUnit(4,index)}
+$('stride').onchange=()=>{steps[index]=+$('stride').value;openUnit(4,index)}
+function openUnit(u,pick=0){
+$('density').hidden=$('stride').hidden=u!==4
 unit=u;all=A(10,i=>make(u,i));$('variant').innerHTML=all.map((d,i)=>'<option value="'+i+'">'+d.title+'</option>').join('')
 $('gallery').innerHTML='';$('heading').textContent=names[u]+'　選一張試畫'
 all.forEach((d,i)=>{let b=document.createElement('button');b.innerHTML=svg(d.s.join(''))+d.title;b.onclick=()=>{choose(i);$('art').scrollIntoView({block:'start'})};$('gallery').append(b)})
-Array.from($('menu').children).forEach((b,j)=>b.setAttribute('aria-pressed',u===j));choose(0)
+Array.from($('menu').children).forEach((b,j)=>b.setAttribute('aria-pressed',u===j));choose(pick)
 }
 function play(){if(timer)return stop();if(pos===data.s.length)draw(0);$('play').textContent='暫停';timer=setInterval(()=>draw(pos+1),+$('speed').value)}
 function prepareSheets(many){
@@ -130,7 +140,7 @@ function fitSheet(){const f=document.querySelector('iframe');if(f.clientWidth)f.
 document.querySelector('iframe').onload=fitSheet;window.onresize=fitSheet
 $('back').onclick=()=>$('paper').close()
 $('printPreview').onclick=()=>{$('paper').close();sheets(false)}
-openUnit(0)
+openUnit(location.hash==='#05'?4:0)
 </script></html>
 
 
