@@ -5,14 +5,21 @@
 @media(max-width:800px){section{display:block}#gallery{grid-template-columns:repeat(2,1fr)}#menu button{flex:1 0 40%}button{padding:7px 9px}#status{font-size:13px}#art svg{max-height:46vh}article{padding-top:20px}}
 @page{size:A4;margin:13mm}
 @media print{body{background:white;color:#111;font:11pt/1.5 "Microsoft JhengHei",sans-serif}main{display:none}#sheets{display:block!important}.sheet{break-after:page}.sheet:last-child{break-after:auto}.sheet>svg{width:158mm;height:158mm}.sheet h2{font-size:16pt}.sheet p{margin-bottom:2mm}.sheet header{margin-bottom:3mm;padding:0 0 2mm}.sheet header svg{width:24mm;height:24mm;margin:0}.sheet small{color:black}}
-dialog{border:none;border-radius:14px;width:min(850px,98vw);padding:10px;background:#edf2f2}dialog::backdrop{background:#142d40a8}iframe{display:block;border:none;width:100%;height:78vh;margin-top:8px}@media print{dialog{display:none!important}}#keyIdea{background:#fff1d5;border-left:5px solid #b46520;border-radius:6px;padding:9px 13px;margin:10px 0 14px}#keyIdea b{display:block;font-size:20px;color:#783e10}#lesson{border-top:1px solid #b9ceca;padding-top:12px;margin:14px 0}#lesson p{margin-bottom:9px}figure{align-self:start}@media(min-width:801px) and (min-height:620px){figure{position:sticky;top:10px}}#phases{border-top:1px solid #cad6d4;padding-top:12px}#phases button{flex:auto;font-size:15px}#phases [aria-pressed=true]{background:#096d65;color:white}#focus{border-left:4px solid #d99722;padding:12px 16px;background:#fff7e8;margin:16px 0;font-size:18px}#focus h2{margin:5px 0}#advance{margin-bottom:8px}@media(max-width:650px){#phases button{flex:1 0 29%;font-size:14px}}</style>
-<main><header><strong>畫出數學　<small>百圖教室</small></strong><div class="row"><button class="primary" id="preview">預覽底圖學習單</button><button id="printOne">列印本張學習單</button><button id="printTen">列印單元 10 張</button></div></header>
+dialog{border:none;border-radius:14px;width:min(850px,98vw);padding:10px;background:#edf2f2}dialog::backdrop{background:#142d40a8}iframe{display:block;border:none;width:100%;height:78vh;margin-top:8px}@media print{dialog{display:none!important}}#keyIdea{background:#fff1d5;border-left:5px solid #b46520;border-radius:6px;padding:9px 13px;margin:10px 0 14px}#keyIdea b{display:block;font-size:20px;color:#783e10}#lesson{border-top:1px solid #b9ceca;padding-top:12px;margin:14px 0}#lesson p{margin-bottom:9px}figure{align-self:start}@media(min-width:801px) and (min-height:620px){figure{position:sticky;top:10px}}#phases{border-top:1px solid #cad6d4;padding-top:12px}#phases button{flex:auto;font-size:15px}#phases [aria-pressed=true]{background:#096d65;color:white}#focus{border-left:4px solid #d99722;padding:12px 16px;background:#fff7e8;margin:16px 0;font-size:18px}#focus h2{margin:5px 0}#advance{margin-bottom:8px}@media(max-width:650px){#phases button{flex:1 0 29%;font-size:14px}}#batch{max-width:670px;padding:22px;color:#183747}#pickList{max-height:39vh;overflow:auto;margin:12px 0;background:white;border-radius:10px}.batchRow{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-bottom:1px solid #e1e7e7}.batchRow details{margin:0;flex:1}.batchRow label{display:block;padding:6px 0;cursor:pointer}.batchRow input{width:18px;height:18px;margin:4px 8px 0 0;vertical-align:top;flex-shrink:0}#runBatch{margin-left:auto}@media print{.sheet.blank>svg{width:180mm;height:180mm;margin:17mm auto 0}.blank header{flex-wrap:nowrap}.blank h2{margin:0}.blank span{white-space:nowrap}}</style>
+<main><header><strong>畫出數學　<small>百圖教室</small></strong><div class="row"><button class="primary" id="batchOpen">一次列印底稿</button><button id="preview">預覽底圖學習單</button><button id="printOne">列印本張學習單</button><button id="printTen">列印單元 10 張</button></div></header>
 <nav class="row" id="menu"></nav><div id="phases" class="row" aria-label="教學流程"></div>
 <section><figure><div id="art"></div><input type="range" id="progress" min="0" aria-label="作畫進度"><div class="row"><button id="first">底稿</button><button id="prev">上一步</button><button id="play" class="primary">播放</button><button id="next">下一步</button><button id="last">成品</button><b id="status"></b></div></figure>
 <article><b id="label"></b><h1 id="title"></h1><div id="keyIdea"></div><div class="row"><select id="density" aria-label="星形分點" hidden><option value="fine">細緻版</option><option value="basic">基礎版</option></select><select id="variant" aria-label="圖例"></select><select id="stride" aria-label="一筆畫步長" hidden></select><select id="speed" aria-label="播放速度"><option value="1200">慢速</option><option value="550" selected>一般速度</option><option value="140">快速</option></select></div>
 <div id="focus" hidden></div><button id="advance" class="primary" hidden></button><div id="guide" aria-live="polite"></div><div id="info"></div>
 </article></section>
-<h2 id="heading"></h2><div id="gallery"></div><footer>點選小圖切換作品。用鍵盤 ← → 逐步示範，空白鍵播放或暫停。列印請選 A4 直式、原尺寸，關閉頁首頁尾。</footer></main><dialog id="paper"><div class="row"><button id="back">返回教室</button><button class="primary" id="printPreview">列印這張</button></div><iframe title="A4 底圖學習單"></iframe></dialog><div id="sheets"></div>
+<h2 id="heading"></h2><div id="gallery"></div><footer>點選小圖切換作品。用鍵盤 ← → 逐步示範，空白鍵播放或暫停。列印請選 A4 直式、原尺寸，關閉頁首頁尾。</footer></main><dialog id="batch" aria-labelledby="batchTitle">
+<h2 id="batchTitle">一次列印底稿</h2>
+<p>每件作品一張 A4，保留標題、姓名欄和作畫底圖，不印成品與解說。</p>
+<div class="row"><button id="pickAll">全冊 100 張</button><button id="pickUnit">目前單元</button><button id="pickOne">目前作品</button><button id="clearPicks">清除</button></div>
+<div id="pickList"></div>
+<small id="starNote"></small>
+<p>建議選 A4 直式、原尺寸，關閉頁首頁尾。也可以選「另存為 PDF」。</p>
+<div class="row"><button id="quitBatch">取消</button><button class="primary" id="runBatch" aria-live="polite"></button></div></dialog><dialog id="paper"><div class="row"><button id="back">返回教室</button><button class="primary" id="printPreview">列印這張</button></div><iframe title="A4 底圖學習單"></iframe></dialog><div id="sheets"></div>
 <script>
 const $=x=>document.getElementById(x),T=2*Math.PI,A=(n,f)=>Array.from({length:n},(_,i)=>f(i)),P=(r,a,x=0,y=0)=>[x+r*Math.sin(a),y-r*Math.cos(a)].map(v=>+v.toFixed(3)),mix=(a,b,t)=>a.map((v,i)=>+(v+(b[i]-v)*t).toFixed(3))
 const colors=['#14556c','#079786','#dc623e','#d99722','#684e98','#3683b0'],C=i=>colors[i%6],grey='#98abae',O=[0,0]
@@ -156,6 +163,52 @@ all.forEach((d,i)=>{let b=document.createElement('button');b.innerHTML=svg(d.s.j
 Array.from($('menu').children).forEach((b,j)=>b.setAttribute('aria-pressed',u===j));choose(pick)
 }
 function play(){if(timer)return stop();if(pos===data.s.length)draw(0);$('play').textContent='暫停';timer=setInterval(()=>draw(pos+1),+$('speed').value)}
+let picks=new Set()
+function updatePicks(){
+$('runBatch').textContent='列印底稿（'+picks.size+' 張）'
+$('runBatch').disabled=!picks.size
+for(let u=0;u<10;u++){
+let count=0
+for(let i=u*10;i<u*10+10;i++){
+let mark=picks.has(i)
+$('pick'+i).checked=mark
+if(mark)count++
+}
+$('group'+u).checked=count===10
+$('group'+u).indeterminate=count>0&&count<10
+$('qty'+u).textContent=count+' / 10'
+}
+}
+function setPicks(start,size){picks=new Set(A(size,i=>i+start));updatePicks()}
+function batchPages(){
+return Array.from(picks).sort((a,b)=>a-b).map(i=>{
+let u=Math.floor(i/10),d=make(u,i%10)
+return '<div class="sheet blank"><header><div><small>畫出數學　／　'+names[u]+'　作品 '+String(i+1).padStart(3,'0')+'</small><h2>'+d.title+'</h2></div><span>班級 __________　姓名 __________</span></header>'+svg(d.g)+'</div>'
+}).join('')
+}
+$('batchOpen').onclick=()=>{
+stop()
+$('pickList').innerHTML=names.map((name,u)=>'<div class="batchRow"><input type="checkbox" id="group'+u+'" aria-label="全選'+name+'"><details><summary>'+String(u+1).padStart(2,'0')+'　'+name+'　<small id="qty'+u+'"></small></summary>'+A(10,j=>{let i=u*10+j;return '<label><input type="checkbox" id="pick'+i+'">'+String(i+1).padStart(3,'0')+'　'+make(u,j).title+'</label>'}).join('')+'</details></div>').join('')
+names.forEach((_,u)=>{
+$('group'+u).onchange=e=>{for(let j=0;j<10;j++){let i=u*10+j;e.target.checked?picks.add(i):picks.delete(i)}updatePicks()}
+for(let j=0;j<10;j++){let i=u*10+j;$('pick'+i).onchange=e=>{e.target.checked?picks.add(i):picks.delete(i);updatePicks()}}
+})
+$('starNote').textContent='第 05 單元沿用目前的'+(fine?'細緻版':'基礎版')+'和步長設定。'
+setPicks(unit*10,10)
+$('batch').showModal()
+}
+$('pickAll').onclick=()=>setPicks(0,100)
+$('pickOne').onclick=()=>setPicks(unit*10+index,1)
+$('pickUnit').onclick=()=>setPicks(unit*10,10)
+$('clearPicks').onclick=()=>setPicks(0,0)
+$('quitBatch').onclick=()=>$('batch').close()
+$('runBatch').onclick=()=>{
+if(!picks.size)return
+$('batch').close()
+$('sheets').innerHTML=batchPages()
+printing=true
+try{window.print()}finally{printing=false}
+}
 function prepareSheets(many){
 stop();const explore=phase>0&&phase<4,l=lessons[unit];$('sheets').innerHTML=all.map((d,i)=>!many&&i!==index?'':'<div class="sheet"><header><div><small>畫出數學　／　'+names[unit]+(explore?'　探究底稿 ':'　作品 ')+(unit*10+i+1)+'</small><h2>'+d.title+'</h2>班級 __________　姓名 __________　日期 __________</div>'+svg(d.s.join(''))+'</header><p><b>'+(explore?l[0]:d.theory[0])+'</b>　'+(explore?'先觀察右上圖，圈出你想研究的地方。':d.theory[1])+'</p><p>工具　'+d.tool+'</p><p>畫法　'+(explore&&unit===4?d.rule.replace('直到回到 0 號。','記下何時回到 0 號。'):d.rule)+'</p>'+svg(d.g)+(explore?'<p>探究　'+l[3]+'</p><p>我的猜想 _______________________________________________</p><p>圖上的證據 _____________________________________________</p>':'<p>觀察　'+d.ask+'</p><hr><p>挑戰　'+challenges[unit]+'</p>')+'</div>').join('')
 }
@@ -168,7 +221,7 @@ $('variant').onchange=e=>choose(+e.target.value);$('play').onclick=play;$('speed
 $('progress').oninput=e=>{stop();draw(+e.target.value)}
 for(let [id,f] of Object.entries({first:()=>0,prev:()=>pos-1,next:()=>pos+1,last:()=>data.s.length}))$(id).onclick=()=>{stop();draw(f())}
 $('printOne').onclick=()=>sheets(false);$('printTen').onclick=()=>sheets(true)
-document.onkeydown=e=>{if(['SELECT','INPUT'].includes(e.target.tagName))return
+document.onkeydown=e=>{if($('batch').open)return;if(['SELECT','INPUT'].includes(e.target.tagName))return
 if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();play()}
 if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stop();draw(pos+(e.key==='ArrowRight'?1:-1))}}
 const pageHead="<!doctype html><html lang=\"zh-Hant\"><meta charset=\"utf-8\"><title>底圖學習單</title><style>\n*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#183747;font:16px/1.65 \"Microsoft JhengHei\",sans-serif}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #aaa}h2,p{margin:0}svg{display:block;margin:auto}body{background:white;color:#111;font:11pt/1.5 \"Microsoft JhengHei\",sans-serif}main{display:none}#sheets{display:block!important}.sheet{break-after:page}.sheet:last-child{break-after:auto}.sheet>svg{width:158mm;height:158mm}.sheet h2{font-size:16pt}.sheet p{margin-bottom:2mm}.sheet header{margin-bottom:3mm;padding:0 0 2mm}.sheet header svg{width:24mm;height:24mm;margin:0}.sheet small{color:black}body{margin:auto;width:210mm;padding:13mm}@page{size:A4;margin:0}@media screen{body{zoom:var(--ratio,1)}} </style><body><div id=\"sheets\">"
