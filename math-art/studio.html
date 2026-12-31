@@ -23,11 +23,11 @@ function make(u,v){
 let g='',s=[],tips=[],title,rule,why,ask,tool='直尺、鉛筆、色鉛筆',add=(shape,tip)=>{s.push(shape);tips.push(tip)},n=v+3
 const ring=(m,r=187)=>{g+=circle(O,r);A(m,i=>{g+=dot(P(r,i*T/m))+num(P(r+16,i*T/m),i)})}
 if(u===0){
-let m=3+v%5,k=v<5?10:16,R=192,pt=i=>P(R,i*T/m),d=(i,j,h)=>mix(pt(i),pt(j),h/k)
+let m=3+v%5,k=v<5?20:32,R=192,pt=i=>P(R,i*T/m),d=(i,j,h)=>mix(pt(i),pt(j),h/k)
 title=m+' 角弦線花 · '+k+' 等分'
-A(m,i=>{g+=line(pt(i),pt(i+1))+num(P(209,i*T/m),i+1);A(k,j=>g+=dot(d(i,i+1,j)))})
-rule='面向每個頂點，往前一頂點與後一頂點各數格。從 1 格連到 '+(k-1)+' 格，再從 2 格連到 '+(k-2)+' 格，依序畫完每個角。'
-A(m,i=>A(k-1,j=>add(line(d(i,i-1,j+1),d(i,i+1,k-j-1),C(i),1.5),'從頂點 '+(i+1)+' 往逆時針數 '+(j+1)+' 格，往順時針數 '+(k-j-1)+' 格。用直尺連接兩點。')))
+A(m,i=>{g+=line(pt(i),pt(i+1))+num(P(209,i*T/m),i+1);A(k,j=>g+=circle(d(i,i+1,j),j===0?2.45:j%(k===20?5:4)===0?1.95:1.12,'none',0,'#415f70'))})
+rule='每邊 '+k+' 等分，每 '+(k===20?5:4)+' 格有一個大點。從同一頂點沿兩邊數格。從 1 格連到 '+(k-1)+' 格，再從 2 格連到 '+(k-2)+' 格，依序畫完每個角。'
+A(m,i=>A(k-1,j=>add(line(d(i,i-1,j+1),d(i,i+1,k-j-1),C(i),k===20?1:.76),'從頂點 '+(i+1)+' 往逆時針數 '+(j+1)+' 格，往順時針數 '+(k-j-1)+' 格。用直尺連接兩點。')))
 why='兩邊的格數和固定，直線的方向逐次改變，密集線段勾出近似拋物線的邊界。';ask='增加等分數，邊界看起來有什麼變化？'
 }else if(u===1){
 tool='圓規、鉛筆、色鉛筆';title=n+' 瓣圓舞曲';ring(n,96);g+=dot(O)
